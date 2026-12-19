@@ -765,13 +765,21 @@ html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inli
 </style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="shortcut icon" href="favicon.ico"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="membership.css">
 <style id="membership-ui">
-.mw-right{display:flex;align-items:center;gap:18px;flex:none}
-.mw-right a:not(.hjoin){color:#e2e8f0;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
-.mw-right a:not(.hjoin):hover{color:#fff}
-.mw-right .mw-signup{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 16px}
-.mw-right .mw-out{background:none;border:0;color:#94a3b8;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;padding:0}
-.mw-right .mw-out:hover{color:#fff}
-@media (max-width:640px){.mw-right{gap:10px}.mw-right a:not(.hjoin){font-size:13px}.mw-right .mw-signup{padding:6px 10px}.mw-right .mw-hide-sm{display:none}}
+.mw-right{display:flex;align-items:center;gap:10px;flex:none}
+/* every option is a box */
+.mw-right a:not(.hjoin),.mw-right .mw-out{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 18px;
+  border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#1e293b !important;
+  font:600 14px Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;
+  box-shadow:0 1px 2px rgba(15,23,42,.05);transition:background .2s,border-color .2s,color .2s}
+.mw-right a:not(.hjoin):hover,.mw-right .mw-out:hover{background:#f8fafc;border-color:#6366f1;color:#4f46e5 !important}
+/* Sign up stands out a little */
+.mw-right .mw-signup{background:#eef2ff;border-color:#c7d2fe;color:#4338ca !important}
+.mw-right .mw-signup:hover{background:#e0e7ff;border-color:#6366f1}
+@media (max-width:640px){
+  .mw-right{gap:6px}
+  .mw-right a:not(.hjoin),.mw-right .mw-out{height:38px;padding:0 11px;font-size:12.5px;border-radius:10px}
+  .mw-right .mw-hide-sm{display:none}
+}
 .pro-badge{position:absolute;top:10px;left:10px;z-index:5;background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;
   font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;padding:5px 9px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none}
 </style>
