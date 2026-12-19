@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pricing</title>
+<link rel="stylesheet" href="membership.css">
+</head><body>
+<div class="m-wrap m-wide">
+  <div style="text-align:center"><h1>Choose your plan</h1><p class="m-sub">Upgrade any time. Your access is activated as soon as your payment is confirmed.</p></div>
+  <div class="m-plans" id="plans"></div>
+
+  <div class="m-card" id="checkout" hidden style="max-width:520px;margin:0 auto">
+    <h2>Upgrade to <span id="coTier"></span></h2>
+    <div id="msg" class="m-msg" hidden></div>
+    <label class="m-field"><span>Payment method</span><select id="method"></select></label>
+    <p class="m-sub" id="instr"></p>
+    <a class="m-btn m-alt" id="payLink" target="_blank" rel="noopener" hidden style="margin-bottom:14px">Open checkout page</a>
+    <label class="m-field"><span>Transaction / order ID</span><input id="ref" placeholder="Paste your payment reference"></label>
+    <button class="m-btn" id="send" type="button">I've paid — submit for approval</button>
+  </div>
+</div>
+<script type="module">
+import { auth, requestUpgrade, getMember, effectiveTier, friendlyError, TIERS } from "./membership.js";
+import { PAYMENT_METHODS, PATHS } from "./membership-config.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const $ = id => document.getElementById(id);
+const say = (t, ok) => { const m=$("msg"); m.hidden=!t; m.textContent=t||""; m.className="m-msg "+(ok?"ok":"err"); };
+let chosen = null, current = null;
+
+function render(){
+  $("plans").innerHTML = Object.entries(TIERS).map(([id,t]) => `
+    <div class="m-card m-plan ${t.featured?"featured":""}">
+      ${t.featured?'<span class="m-badge">Most popular</span>':""}
+      <h2>${t.name}</h2>
+      <div class="m-price">${t.price}<small>${t.period}</small></div>
+      <ul>${t.perks.map(p=>`<li>${p}</li>`).join("")}</ul>
+      <button class="m-btn ${id===current?"m-alt":""}" data-plan="${id}" ${id===current||id==="free"?"disabled":""}>
+        ${id===current?"Current plan":id==="free"?"Included":"Choose "+t.name}</button>
+    </div>`).join("");
+  document.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => pick(b.dataset.plan));
+}
+function pick(id){
+  if(!auth.currentUser){ location.href = PATHS.login + "?next=/" + location.pathname.split("/").pop() + "#signup"; return; }
+  chosen = id; $("coTier").textContent = TIERS[id].name; $("checkout").hidden = false; say(""); showMethod();
+  $("checkout").scrollIntoView({behavior:"smooth"});
+}
+$("method").innerHTML = PAYMENT_METHODS.map(m=>`<option value="${m.id}">${m.label}</option>`).join("");
+function showMethod(){
+  const m = PAYMENT_METHODS.find(x=>x.id===$("method").value);
+  const link = (m.links && m.links[chosen]) || m.link;   // per-plan link wins over a single link
+  $("instr").textContent = m.instructions || ""; $("payLink").hidden = !link; if(link) $("payLink").href = link;
+}
+$("method").onchange = showMethod; showMethod();
+$("send").onclick = async () => {
+  const ref = $("ref").value.trim(); if(!ref) return say("Please paste your transaction ID so we can verify the payment.");
+  $("send").disabled = true;
+  try{ await requestUpgrade(chosen, ref, $("method").value);
+    say("Request sent! You'll get access once we verify your payment (usually within a few hours).", true); $("ref").value="";
+  }catch(e){ say(friendlyError(e)); } $("send").disabled = false;
+};
+onAuthStateChanged(auth, async u => { current = u ? effectiveTier(await getMember(u.uid)) : null; render(); });
+render();
+</script>
+</body></html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin</title>
+<link rel="stylesheet" href="membership.css">
+</head><body>
+<div class="m-wrap m-wide">
+  <h1>Membership admin</h1>
+  <div id="denied" class="m-msg err" hidden>You don't have access to this page.</div>
+  <div id="app" hidden>
+    <div class="m-card" style="margin-bottom:24px">
+      <h2>Pending upgrade requests</h2>
+      <table class="m-table"><thead><tr><th>Email</th><th>Plan</th><th>Method</th><th>Payment ref</th><th>Status</th><th></th></tr></thead><tbody id="reqs"></tbody></table>
+    </div>
+    <div class="m-card">
+      <h2>Members</h2>
+      <label class="m-field"><input id="q" placeholder="Search by email or name"></label>
+      <table class="m-table"><thead><tr><th>Email</th><th>Name</th><th>Plan</th><th>Expires</th><th>Set plan</th></tr></thead><tbody id="users"></tbody></table>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { requireLogin, adminListUsers, adminListRequests, adminSetTier, adminResolveRequest, TIERS } from "./membership.js";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const me = await requireLogin();
+if (me.role !== "admin") { $("denied").hidden = false; }
+else {
+  $("app").hidden = false;
+  let users = [];
+  const opts = sel => Object.entries(TIERS).map(([k,t])=>`<option value="${k}" ${k===sel?"selected":""}>${t.name}</option>`).join("");
+  async function load(){
+    users = await adminListUsers(); drawUsers();
+    const reqs = await adminListRequests();
+    $("reqs").innerHTML = reqs.map(r => `<tr>
+      <td>${esc(r.email)}</td><td>${esc(TIERS[r.tier]?.name||r.tier)}</td><td>${esc(r.method)}</td><td>${esc(r.paymentRef)}</td><td>${esc(r.status)}</td>
+      <td>${r.status==="pending" ? `<button class="m-btn m-sm" data-ok="${r.id}" data-uid="${r.uid}" data-tier="${r.tier}">Approve 30d</button>
+        <button class="m-btn m-sm m-alt" data-yr="${r.id}" data-uid="${r.uid}" data-tier="${r.tier}">365d</button>
+        <button class="m-btn m-sm m-alt" data-no="${r.id}">Reject</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="6">No requests.</td></tr>`;
+    document.querySelectorAll("[data-ok],[data-yr]").forEach(b => b.onclick = async () => {
+      const id = b.dataset.ok || b.dataset.yr; b.disabled = true;
+      await adminSetTier(b.dataset.uid, b.dataset.tier, b.dataset.yr ? 365 : 30);
+      await adminResolveRequest(id, "approved"); load(); });
+    document.querySelectorAll("[data-no]").forEach(b => b.onclick = async () => { await adminResolveRequest(b.dataset.no, "rejected"); load(); });
+  }
+  function drawUsers(){
+    const q = $("q").value.toLowerCase();
+    $("users").innerHTML = users.filter(u => (u.email+" "+u.displayName).toLowerCase().includes(q)).map(u => `<tr>
+      <td>${esc(u.email)}</td><td>${esc(u.displayName)}</td><td>${esc(TIERS[u.tier]?.name||u.tier)}</td>
+      <td>${u.tierExpires?.toDate ? u.tierExpires.toDate().toLocaleDateString() : "—"}</td>
+      <td><select data-uid="${u.uid}">${opts(u.tier)}</select>
+          <select data-days="${u.uid}"><option value="30">30 days</option><option value="365">1 year</option><option value="0">No expiry</option></select>
+          <button class="m-btn m-sm" data-set="${u.uid}">Apply</button></td></tr>`).join("");
+    document.querySelectorAll("[data-set]").forEach(b => b.onclick = async () => {
+      const uid = b.dataset.set;
+      await adminSetTier(uid, document.querySelector(`[data-uid="${uid}"]`).value, +document.querySelector(`[data-days="${uid}"]`).value);
+      load(); });
+  }
+  $("q").oninput = drawUsers; load();
+}
+</script>
+</body></html>
