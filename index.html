@@ -763,14 +763,33 @@ html body footer a .logo-svg{height:44px;width:auto;display:block;color:#fff}
 html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inline-flex !important;align-items:center;gap:0 !important}
 @media (max-width:640px){html body header a .logo-svg{height:34px}}
 </style>
-<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="shortcut icon" href="favicon.ico"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="shortcut icon" href="favicon.ico"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="membership.css">
+<style id="membership-ui">
+.mw-right{display:flex;align-items:center;gap:18px;flex:none}
+.mw-right a:not(.hjoin){color:#e2e8f0;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.mw-right a:not(.hjoin):hover{color:#fff}
+.mw-right .mw-signup{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 16px}
+.mw-right .mw-out{background:none;border:0;color:#94a3b8;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;padding:0}
+.mw-right .mw-out:hover{color:#fff}
+@media (max-width:640px){.mw-right{gap:10px}.mw-right a:not(.hjoin){font-size:13px}.mw-right .mw-signup{padding:6px 10px}.mw-right .mw-hide-sm{display:none}}
+.pro-badge{position:absolute;top:10px;left:10px;z-index:5;background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;
+  font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;padding:5px 9px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none}
+</style>
+</head>
 <body>
 <header class="sticky z-50 bg-black border-b border-white/10" style="top:env(safe-area-inset-top,0px)">
   <div class="max-w-[1500px] mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
     <a href="#top" class="flex items-center gap-3 shrink-0"><img src="./wing.svg" alt="" style="height:40px;width:auto;margin-right:10px"><img src="./logo.svg?v=12" alt="Templatewing" class="logo-svg"></a>
     
     <div id="socials" class="order-last w-full xl:order-none xl:w-auto flex flex-wrap items-center justify-center gap-2.5"></div>
-    <a href="#templates" class="hjoin">Create</a>
+    <div class="mw-right">
+      <a href="pricing.html" class="mw-hide-sm">Pricing</a>
+      <a data-auth="login" href="login.html">Log in</a>
+      <a data-auth="login" class="mw-signup" href="login.html#signup">Sign up</a>
+      <a data-auth="account" href="account.html" hidden>Hi, <span data-member="name"></span></a>
+      <button data-auth="logout" class="mw-out mw-hide-sm" type="button" hidden>Log out</button>
+      <a href="#templates" class="hjoin">Create</a>
+    </div>
   </div>
 </header>
 
@@ -809,7 +828,7 @@ html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inli
     <div class="fc-grid">
       <div class="fc-brandcol">
         <a href="#top" aria-label="Templatewing home" style="display:inline-flex;align-items:center"><img src="./wing-white.svg" alt="" style="height:40px;width:auto;margin-right:10px"><img src="./logo-white.svg?v=12" alt="Templatewing" style="height:44px;width:auto;display:block"></a>
-        <p class="fc-desc">Create story videos from templates. Your photos stay in your browser, with no sign-up needed.</p>
+        <p class="fc-desc">Create story videos from templates. Your photos stay in your browser, and free templates need no sign-up.</p>
         <div id="ideaFoot" class="fc-btns"><button type="button" data-idea="suggest">Suggest an idea</button><button type="button" data-idea="submit">Submit your template</button></div>
       </div>
       <div class="fc-col"><h4>Templates</h4><ul><li><a href="editor.html?t=happy-new-year-2027.json">Happy New Year 2027</a></li><li><a href="editor.html?t=happy-birthday.json">Happy Birthday</a></li><li><a href="editor.html?t=eid-mubarak.json">Eid Mubarak</a></li><li><a href="editor.html?t=wedding.json">Our Wedding</a></li><li><a href="editor.html?t=graduation.json">Graduation</a></li><li><a href="editor.html?t=travel-more-2.json">Travel More</a></li></ul></div>
@@ -1448,5 +1467,48 @@ document.addEventListener('mousemove',e=>{
   html body #grid .tcard :has(> .tname){flex-direction:column !important;align-items:stretch !important}
 }
 </style>
+<script type="module" id="membership-js">
+import { wireUI, hasTier } from "./membership.js";
+import { LOCKED } from "./locked-templates.js";
+wireUI();
+
+let state = { user: null, member: null };
+let markReady; const ready = new Promise(r => markReady = r);
+document.addEventListener("member-ready", e => { state = e.detail; markReady(); });
+
+const byName = Object.fromEntries(Object.entries(LOCKED).map(([file, v]) => [v.name, { file, ...v }]));
+function lockOf(el) {
+  const a = el.closest && el.closest('a[href*="editor.html"]');
+  if (a) {
+    const f = new URL(a.href, location.href).searchParams.get("t");
+    return f && LOCKED[f] ? { file: f, ...LOCKED[f], url: a.href } : null;
+  }
+  const card = el.closest && el.closest(".tcard");
+  const v = card && byName[(card.querySelector(".tname")?.textContent || "").trim()];
+  return v ? { ...v, url: "editor.html?t=" + encodeURIComponent(v.file) } : null;
+}
+async function gate(e) {
+  const lock = lockOf(e.target); if (!lock) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  await ready;
+  if (hasTier(state.member, lock.tier)) location.href = lock.url;
+  else if (!state.user) location.href = "login.html?next=" + encodeURIComponent(location.pathname) + "#signup";
+  else location.href = "pricing.html";
+}
+document.addEventListener("click", gate, true);
+document.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") gate(e); }, true);
+
+function badges() {
+  document.querySelectorAll('#grid .tcard, #templates a[href*="editor.html"], .tg-card').forEach(el => {
+    if (el.querySelector(".pro-badge")) return;
+    const l = lockOf(el); if (!l) return;
+    if (getComputedStyle(el).position === "static") el.style.position = "relative";
+    const b = document.createElement("span"); b.className = "pro-badge";
+    b.textContent = "\u{1F512} " + l.tier.toUpperCase(); el.appendChild(b);
+  });
+}
+let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(badges, 60); }).observe(document.body, { childList: true, subtree: true });
+badges();
+</script>
 </body>
 </html>
