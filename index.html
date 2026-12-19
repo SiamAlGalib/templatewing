@@ -780,11 +780,11 @@ html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inli
   .mw-right a:not(.hjoin),.mw-right .mw-out{height:38px;padding:0 11px;font-size:12.5px;border-radius:10px}
   .mw-right .mw-hide-sm{display:none}
 }
-.pro-badge{position:absolute;top:10px;left:10px;z-index:5;display:inline-flex;align-items:center;gap:5px;
-  background:rgba(15,23,42,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-  border:1px solid rgba(255,255,255,.22);color:#fcd34d;
-  font:600 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;padding:6px 10px 6px 8px;border-radius:999px;pointer-events:none}
-.pro-badge svg{width:12px;height:12px;flex:none}
+.pro-badge{position:absolute;top:10px;left:10px;z-index:5;display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,#3b82f6,#7c3aed);color:#fff;
+  font:700 13px/1 Inter,system-ui,sans-serif;padding:6px 11px 6px 8px;border-radius:10px;
+  box-shadow:0 3px 10px rgba(30,27,75,.35);pointer-events:none}
+.pro-badge svg{width:18px;height:18px;flex:none}
 </style>
 </head>
 <body>
@@ -1515,7 +1515,7 @@ function badges() {
     const l = lockOf(el); if (!l) return;
     if (getComputedStyle(el).position === "static") el.style.position = "relative";
     const b = document.createElement("span"); b.className = "pro-badge";
-    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>' + l.tier.toUpperCase(); el.appendChild(b);
+    b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 8l4.6 4.2L12 4.5l4.4 7.7L21 8l-2 11.5H5L3 8z" fill="#fbbf24" stroke="#f59e0b" stroke-width="1" stroke-linejoin="round"/><rect x="5.5" y="19.6" width="13" height="1.8" rx=".9" fill="#f59e0b"/></svg>' + l.tier[0].toUpperCase() + l.tier.slice(1); el.appendChild(b);
   });
 }
 let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(badges, 60); }).observe(document.body, { childList: true, subtree: true });
