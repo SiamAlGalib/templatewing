@@ -14,6 +14,7 @@
 
 <div class="m-wrap m-wide">
   <div style="text-align:center"><h1>Choose your plan</h1><p class="m-sub">Upgrade any time. Your access is activated as soon as your payment is confirmed.</p></div>
+  <div id="paused" class="m-msg err" hidden style="max-width:520px;margin:0 auto 18px;text-align:center"></div>
   <div class="m-plans" id="plans"></div>
 
   <div class="m-card" id="checkout" hidden style="max-width:520px;margin:0 auto">
@@ -33,6 +34,8 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/f
 const $ = id => document.getElementById(id);
 const say = (t, ok) => { const m=$("msg"); m.hidden=!t; m.textContent=t||""; m.className="m-msg "+(ok?"ok":"err"); };
 let chosen = null, current = null;
+// Set to false to turn paid upgrades back on.
+const PAYMENTS_PAUSED = true;
 
 function render(){
   $("plans").innerHTML = Object.entries(TIERS).map(([id,t]) => `
@@ -48,6 +51,10 @@ function render(){
   document.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => pick(b.dataset.plan));
 }
 function pick(id){
+  if(PAYMENTS_PAUSED){
+    const p = $("paused"); p.textContent = "Payments are not open yet — we're working on it. Please check back soon!"; p.hidden = false;
+    p.scrollIntoView({behavior:"smooth", block:"center"}); return;
+  }
   if(!auth.currentUser){ location.href = PATHS.login + "?next=/" + location.pathname.split("/").pop() + "#signup"; return; }
   chosen = id; $("coTier").textContent = TIERS[id].name; $("checkout").hidden = false; say(""); showMethod();
   $("checkout").scrollIntoView({behavior:"smooth"});
