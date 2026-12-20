@@ -764,6 +764,8 @@ html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inli
 @media (max-width:640px){html body header a .logo-svg{height:34px}}
 </style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="shortcut icon" href="favicon.ico"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="membership.css">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <style id="membership-ui">
 .mw-right{display:flex;align-items:center;gap:10px;flex:none}
 /* every option is a box */
@@ -1574,7 +1576,7 @@ document.addEventListener('mousemove',e=>{
 }
 </style>
 <script type="module" id="membership-js">
-import { wireUI, hasTier, effectiveTier, getNotifications } from "./membership.js";
+import { wireUI, hasTier, effectiveTier, getNotifications, auth } from "./membership.js";
 import { LOCKED } from "./locked-templates.js";
 wireUI();
 
@@ -1614,6 +1616,10 @@ document.addEventListener("member-ready", e => {
     return d.toLocaleDateString();
   };
   let items = [];
+  const CACHE = "tw_notes";
+  const readCache = () => { try { return JSON.parse(localStorage.getItem(CACHE) || "[]"); } catch (_) { return []; } };
+  const forTier = (a, mine) => !a || a === "all" || a === mine || (a === "paid" && mine !== "free");
+  const toItem = n => ({ id: "n-" + n.id, title: n.title, body: n.body, link: n.link, time: n.time ? new Date(n.time) : null });
   function draw() {
     const isOpen = !box.hidden, rs = readSet();
     list.textContent = "";
@@ -1640,6 +1646,16 @@ document.addEventListener("member-ready", e => {
     box.hidden = !open; btn.setAttribute("aria-expanded", String(open));
     if (open) { draw(); const rs = readSet(); items.forEach(n => rs.add(n.id)); saveRead(rs); dot.hidden = true; btn.classList.remove("nb-has"); }
   }
+  // Show the last messages straight away (saved from the previous visit) while Firebase loads
+  try {
+    if (localStorage.getItem("tw_user")) {
+      const t0 = localStorage.getItem("tw_tier") || "free";
+      items = readCache().filter(n => forTier(n.audience, t0)).map(toItem); draw();
+    }
+  } catch (_) {}
+  // Ask for the messages as soon as the login is known, in parallel with the profile record
+  let early = null;
+  auth.onAuthStateChanged(u => { early = u ? getNotifications(30).catch(() => null) : null; });
   btn.addEventListener("click", e => { e.stopPropagation(); setOpen(box.hidden); });
   document.addEventListener("click", e => { if (!box.hidden && !box.contains(e.target)) setOpen(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !box.hidden) { setOpen(false); btn.focus(); } });
@@ -1653,13 +1669,15 @@ document.addEventListener("member-ready", e => {
       if (effectiveTier(member) === "free") auto.unshift({ id: "expired-" + exp.getTime(), title: "Your " + name + " plan has ended", body: "You're back on the Free plan. Upgrade to get Pro and Premium templates again.", link: "/pricing" });
       else if (days <= 7) auto.unshift({ id: "expiring-" + exp.getTime(), title: "Your " + name + " plan ends in " + days + " day" + (days === 1 ? "" : "s"), body: "Renew to keep your Pro and Premium templates.", link: "/pricing" });
     }
-    items = auto; draw();
+    const mine = effectiveTier(member) || "free";
+    items = readCache().filter(n => forTier(n.audience, mine)).map(toItem).concat(auto); draw();
     try {
-      const posted = await getNotifications(30);
-      const mine = effectiveTier(member) || "free";
-      const forMe = a => !a || a === "all" || a === mine || (a === "paid" && mine !== "free");
+      let posted = early ? await early : null;
+      if (!posted) posted = await getNotifications(30);
+      const rows = posted.map(n => ({ id: n.id, title: n.title, body: n.body, link: n.link, audience: n.audience, time: n.createdAt && n.createdAt.toDate ? n.createdAt.toDate().getTime() : null }));
+      try { localStorage.setItem(CACHE, JSON.stringify(rows)); } catch (_) {}
       // newest posted message first, then plan reminders
-      items = posted.filter(n => forMe(n.audience)).map(n => ({ id: "n-" + n.id, title: n.title, body: n.body, link: n.link, time: n.createdAt && n.createdAt.toDate && n.createdAt.toDate() })).concat(auto);
+      items = rows.filter(n => forTier(n.audience, mine)).map(toItem).concat(auto);
       draw();
     } catch (err) { console.warn("Notifications unavailable:", err); }
   });

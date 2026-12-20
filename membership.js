@@ -173,7 +173,7 @@ export function requireLogin() {
 export function wireUI() {
   onAuthStateChanged(auth, async user => {
     // Update the header straight away from the login itself; the database record follows.
-    try { user ? localStorage.setItem("tw_user", JSON.stringify({ name: user.displayName || (user.email || "").split("@")[0] })) : (localStorage.removeItem("tw_user"), localStorage.removeItem("tw_photo")); } catch (_) {}
+    try { user ? localStorage.setItem("tw_user", JSON.stringify({ name: user.displayName || (user.email || "").split("@")[0] })) : (localStorage.removeItem("tw_user"), localStorage.removeItem("tw_photo"), localStorage.removeItem("tw_notes")); } catch (_) {}
     document.querySelectorAll("[data-auth='login'],[data-auth='signup']").forEach(e => e.hidden = !!user);
     document.querySelectorAll("[data-auth='account'],[data-auth='logout'],[data-auth='bell']").forEach(e => e.hidden = !user);
     if (user) document.querySelectorAll("[data-member='name']").forEach(e => e.textContent = user.displayName || (user.email || "").split("@")[0]);
