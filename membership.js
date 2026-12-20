@@ -140,13 +140,17 @@ export function requireLogin() {
        optional <div data-locked-msg> sibling inside gets shown instead.       */
 export function wireUI() {
   onAuthStateChanged(auth, async user => {
-    const member = user ? await getMember(user.uid) : null;
+    // Update the header straight away from the login itself; the database record follows.
+    try { user ? localStorage.setItem("tw_user", JSON.stringify({ name: user.displayName || (user.email || "").split("@")[0] })) : localStorage.removeItem("tw_user"); } catch (_) {}
     document.querySelectorAll("[data-auth='login'],[data-auth='signup']").forEach(e => e.hidden = !!user);
     document.querySelectorAll("[data-auth='account'],[data-auth='logout']").forEach(e => e.hidden = !user);
+    if (user) document.querySelectorAll("[data-member='name']").forEach(e => e.textContent = user.displayName || (user.email || "").split("@")[0]);
+    let member = null;
+    try { member = user ? await getMember(user.uid) : null; } catch (e) { console.error("Member record unavailable:", e); }
     document.querySelectorAll("[data-member]").forEach(e => {
       const k = e.dataset.member;
       e.textContent = !member ? "" :
-        k === "name" ? (member.displayName || member.email.split("@")[0]) :
+        k === "name" ? (member.displayName || (member.email || "").split("@")[0]) :
         k === "email" ? member.email :
         k === "tier" ? (TIERS[effectiveTier(member)]?.name || "") : "";
     });
