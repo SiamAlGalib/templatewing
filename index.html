@@ -797,35 +797,25 @@ html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inli
       <a href="/pricing" class="mw-hide-sm">Pricing</a>
       <a data-auth="login" href="/login">Log in</a>
       <a data-auth="login" class="mw-signup" href="/login#signup">Sign up</a>
-      <a data-auth="account" href="/account" hidden>Hi, <span data-member="name"></span></a>
+      <a data-auth="account" href="/account" hidden><span class="tw-plan">Account</span><span data-member="name" hidden></span></a>
       <button data-auth="logout" class="mw-out mw-hide-sm" type="button" hidden>Log out</button>
       <a href="#templates" class="hjoin">Create</a>
     </div>
   </div>
 </header>
 <style>
-/* Premium member look for the "Hi, name" button */
+/* Plan label on the account button: shows Premium / Pro / Free (no name) */
+html body a[data-auth="account"] .tw-plan{font-weight:700}
+html body a[data-auth="account"].tw-free{color:#475569}
+html body a[data-auth="account"].tw-pro{color:#4338ca !important;background:#eef2ff !important;border:1px solid #c7d2fe !important}
 html body a[data-auth="account"].tw-premium{
-  position:relative;overflow:hidden;color:#5a3b00 !important;font-weight:700;
-  background:linear-gradient(120deg,#fff3c4 0%,#ffd45c 45%,#f5b700 100%) !important;
-  border:1px solid #e0a800 !important;
-  box-shadow:0 0 0 2px rgba(255,200,60,.28),0 6px 18px rgba(245,183,0,.38);
-}
-html body a[data-auth="account"].tw-premium::before{content:"\1F451";margin-right:6px}
-html body a[data-auth="account"].tw-premium::after{
-  content:"PREMIUM";margin-left:8px;padding:2px 7px;border-radius:999px;
-  background:#5a3b00;color:#ffe08a;font-size:10px;letter-spacing:.08em;font-weight:800;vertical-align:middle;
-}
-html body a[data-auth="account"].tw-premium span[data-member="name"]{position:relative;z-index:1}
-html body a[data-auth="account"].tw-premium{background-size:200% 100%;animation:twgold 4s ease-in-out infinite}
-/* Free member: small grey tag so they know which plan they are on */
-html body a[data-auth="account"].tw-free::after{
-  content:"FREE";margin-left:8px;padding:2px 7px;border-radius:999px;
-  background:#e2e8f0;color:#475569;font-size:10px;letter-spacing:.08em;font-weight:800;vertical-align:middle;
+  color:#5a3b00 !important;
+  background:linear-gradient(120deg,#fff3c4 0%,#ffd45c 45%,#f5b700 100%) !important;background-size:200% 100%;
+  border:1px solid #e0a800 !important;box-shadow:0 0 0 2px rgba(255,200,60,.25),0 4px 12px rgba(245,183,0,.35);
+  animation:twgold 4s ease-in-out infinite;
 }
 @keyframes twgold{0%,100%{background-position:0 0}50%{background-position:100% 0}}
 @media (prefers-reduced-motion:reduce){html body a[data-auth="account"].tw-premium{animation:none}}
-@media (max-width:640px){html body a[data-auth="account"].tw-premium::after{display:none}}
 </style>
 <script>
 /* Keep the address bar clean: templatewing.com instead of /index.html#top */
@@ -844,8 +834,8 @@ try{var tw=JSON.parse(localStorage.getItem("tw_user")||"null");if(tw){
   document.querySelectorAll("[data-auth='login'],[data-auth='signup']").forEach(function(e){e.hidden=true});
   document.querySelectorAll("[data-auth='account'],[data-auth='logout']").forEach(function(e){e.hidden=false});
   document.querySelectorAll("[data-member='name']").forEach(function(e){e.textContent=tw.name||""});
-  var twt=localStorage.getItem("tw_tier");
-  if(twt==="premium"||twt==="free") document.querySelectorAll("[data-auth='account']").forEach(function(e){e.classList.add("tw-"+twt)});
+  var twt=localStorage.getItem("tw_tier"), twl={premium:"\u{1F451} Premium",pro:"Pro",free:"Free"};
+  if(twl[twt]) document.querySelectorAll("[data-auth='account']").forEach(function(e){e.classList.add("tw-"+twt);var p=e.querySelector(".tw-plan");if(p)p.textContent=twl[twt]});
 }}catch(_){}
 </script>
 
@@ -1532,15 +1522,15 @@ let state = { user: null, member: null };
 let markReady; const ready = new Promise(r => markReady = r);
 document.addEventListener("member-ready", e => {
   state = e.detail; markReady();
-  // Gold look for Premium members (remembered so it shows instantly next visit)
+  // Plan label on the account button (remembered so it shows instantly next visit)
   const tier = e.detail.member ? effectiveTier(e.detail.member) : null;
-  const isPremium = tier === "premium", isFree = tier === "free";
+  const labels = { premium: "\u{1F451} Premium", pro: "Pro", free: "Free" };
   document.querySelectorAll("[data-auth='account']").forEach(a => {
-    a.classList.toggle("tw-premium", isPremium);
-    a.classList.toggle("tw-free", isFree);
-    a.title = isFree ? "You're on the Free plan. Upgrade for Pro and Premium templates." : "";
+    ["premium", "pro", "free"].forEach(t => a.classList.toggle("tw-" + t, t === tier));
+    const p = a.querySelector(".tw-plan"); if (p && labels[tier]) p.textContent = labels[tier];
+    a.title = tier === "free" ? "You're on the Free plan. Upgrade for Pro and Premium templates." : "";
   });
-  try { (isPremium || isFree) ? localStorage.setItem("tw_tier", tier) : localStorage.removeItem("tw_tier"); } catch (_) {}
+  try { labels[tier] ? localStorage.setItem("tw_tier", tier) : localStorage.removeItem("tw_tier"); } catch (_) {}
 });
 
 const byName = Object.fromEntries(Object.entries(LOCKED).map(([file, v]) => [v.name, { file, ...v }]));
