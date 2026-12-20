@@ -797,7 +797,7 @@ html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inli
       <a href="/pricing" class="mw-hide-sm">Pricing</a>
       <a data-auth="login" href="/login">Log in</a>
       <a data-auth="login" class="mw-signup" href="/login#signup">Sign up</a>
-      <a data-auth="account" href="/account" hidden><span class="tw-plan">Account</span><span data-member="name" hidden></span></a>
+      <a data-auth="account" href="/account" hidden><span class="tw-plan">Account</span><span data-member="name" hidden></span><span class="tw-flames" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></a>
       <button data-auth="logout" class="mw-out mw-hide-sm" type="button" hidden>Log out</button>
       <a href="#templates" class="hjoin">Create</a>
     </div>
@@ -828,6 +828,41 @@ html body a[data-auth="account"].tw-pro .tw-plan::before{
   50%{transform:scale(1.18,1.3) rotate(5deg)}
   100%{transform:scale(.95,1.1) rotate(-3deg)}
 }
+/* keep text/border colours on hover (the header's generic hover rule is stronger otherwise) */
+html body .mw-right a[data-auth="account"].tw-pro:hover{color:#fff !important;border-color:#ff6a00 !important}
+html body .mw-right a[data-auth="account"].tw-premium:hover{color:#fff !important;border-color:#7c3aed !important}
+/* Rising flame tongues above the Pro button */
+html body a[data-auth="account"].tw-pro{position:relative;overflow:visible}
+html body a[data-auth="account"] .tw-flames{display:none;position:absolute;left:10px;right:10px;top:3px;height:0;pointer-events:none}
+html body a[data-auth="account"].tw-pro .tw-flames{display:block}
+.tw-flames i{
+  position:absolute;bottom:0;left:var(--x);width:var(--w,12px);height:var(--h,20px);
+  border-radius:50% 50% 50% 50% / 65% 65% 35% 35%;
+  background:radial-gradient(ellipse at 50% 85%,#fffbd0 0,#ffd23a 30%,#ff7a00 62%,rgba(255,50,0,0) 100%);
+  transform-origin:50% 100%;opacity:0;filter:blur(.5px);mix-blend-mode:normal;
+  animation:twrise var(--d,1.2s) ease-out var(--t,0s) infinite;
+}
+.tw-flames i:nth-child(1){--x:2%;--w:10px;--h:16px;--d:1.1s;--t:0s;--dx:-4px}
+.tw-flames i:nth-child(2){--x:17%;--w:14px;--h:24px;--d:1.3s;--t:.35s;--dx:3px}
+.tw-flames i:nth-child(3){--x:33%;--w:11px;--h:18px;--d:1s;--t:.7s;--dx:-3px}
+.tw-flames i:nth-child(4){--x:48%;--w:16px;--h:28px;--d:1.4s;--t:.15s;--dx:4px}
+.tw-flames i:nth-child(5){--x:64%;--w:11px;--h:19px;--d:1.1s;--t:.55s;--dx:-4px}
+.tw-flames i:nth-child(6){--x:79%;--w:14px;--h:24px;--d:1.25s;--t:.9s;--dx:3px}
+.tw-flames i:nth-child(7){--x:92%;--w:10px;--h:16px;--d:1s;--t:.3s;--dx:-3px}
+@keyframes twrise{
+  0%{transform:translate(0,2px) scale(.55,.4);opacity:0}
+  18%{opacity:.95;transform:translate(0,-3px) scale(1,1)}
+  60%{opacity:.7;transform:translate(var(--dx),-14px) scale(.8,1.15)}
+  100%{opacity:0;transform:translate(calc(var(--dx)*1.6),-30px) scale(.2,.5)}
+}
+/* a warm heat-haze glow under the button */
+html body a[data-auth="account"].tw-pro::after{
+  content:"";position:absolute;left:12%;right:12%;bottom:-4px;height:10px;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 0,rgba(255,120,0,.55),rgba(255,120,0,0) 70%);
+  filter:blur(3px);pointer-events:none;animation:twglow 1.2s ease-in-out infinite alternate;
+}
+@keyframes twglow{from{opacity:.5;transform:scaleX(.9)}to{opacity:1;transform:scaleX(1.05)}}
+@media (prefers-reduced-motion:reduce){html body a[data-auth="account"].tw-pro .tw-flames,html body a[data-auth="account"].tw-pro::after{display:none}}
 @media (prefers-reduced-motion:reduce){html body a[data-auth="account"].tw-pro,html body a[data-auth="account"].tw-pro .tw-plan::before{animation:none}}
 html body a[data-auth="account"].tw-premium{
   color:#fff !important;
