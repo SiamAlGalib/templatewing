@@ -18,13 +18,21 @@
   <div id="app" hidden>
     <div class="m-card" style="margin-bottom:24px">
       <h2>Notifications</h2>
-      <p class="m-sub">Posts here show in every member's bell box on the home page.</p>
+      <p class="m-sub">Posts show in the bell box on the home page. Pick who should get each one.</p>
       <div id="nmsg" class="m-msg" hidden></div>
+      <label class="m-field"><span>Send to</span>
+        <select id="naud">
+          <option value="all">All members</option>
+          <option value="free">Free members only</option>
+          <option value="pro">Pro members only</option>
+          <option value="premium">Premium members only</option>
+          <option value="paid">Paid members (Pro + Premium)</option>
+        </select></label>
       <label class="m-field"><span>Title</span><input id="ntitle" maxlength="100" placeholder="e.g. New templates added"></label>
       <label class="m-field"><span>Message (optional)</span><input id="nbody" maxlength="400" placeholder="A short message"></label>
       <label class="m-field"><span>Link (optional)</span><input id="nlink" maxlength="300" placeholder="/pricing or https://…"></label>
       <button class="m-btn" id="npost" type="button" style="width:auto;padding:10px 18px">Post notification</button>
-      <table class="m-table" style="margin-top:18px"><thead><tr><th>Posted</th><th>Title</th><th></th></tr></thead><tbody id="nlist"></tbody></table>
+      <table class="m-table" style="margin-top:18px"><thead><tr><th>Posted</th><th>Sent to</th><th>Title</th><th></th></tr></thead><tbody id="nlist"></tbody></table>
     </div>
     <div class="m-card" style="margin-bottom:24px">
       <h2>Pending upgrade requests</h2>
@@ -78,11 +86,12 @@ else {
 
   /* ---- notifications ---- */
   const nsay = (t, ok) => { const m = $("nmsg"); m.hidden = !t; m.className = "m-msg " + (ok ? "ok" : "err"); m.textContent = t || ""; };
+  const AUD = { all: "All members", free: "Free", pro: "Pro", premium: "Premium", paid: "Pro + Premium" };
   async function loadNotes(){
     try {
       const list = await getNotifications(30);
-      $("nlist").innerHTML = list.map(n => `<tr><td>${esc(n.createdAt?.toDate ? n.createdAt.toDate().toLocaleString() : "")}</td><td>${esc(n.title)}</td>
-        <td><button class="m-btn m-sm m-alt" data-del="${esc(n.id)}">Delete</button></td></tr>`).join("") || `<tr><td colspan="3">Nothing posted yet.</td></tr>`;
+      $("nlist").innerHTML = list.map(n => `<tr><td>${esc(n.createdAt?.toDate ? n.createdAt.toDate().toLocaleString() : "")}</td><td>${esc(AUD[n.audience] || "All members")}</td><td>${esc(n.title)}</td>
+        <td><button class="m-btn m-sm m-alt" data-del="${esc(n.id)}">Delete</button></td></tr>`).join("") || `<tr><td colspan="4">Nothing posted yet.</td></tr>`;
       document.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { b.disabled = true; try { await adminDeleteNotification(b.dataset.del); } catch (e) { nsay(friendlyError(e)); } loadNotes(); });
     } catch (e) { console.error(e); nsay("Couldn't load notifications. Check the Firestore rules for the notifications collection."); }
   }
@@ -91,7 +100,7 @@ else {
     if (!title) return nsay("Add a title.");
     if (link && !(/^\/(?!\/)/.test(link) || /^https:\/\//i.test(link))) return nsay("The link must start with / or https://");
     $("npost").disabled = true; nsay("");
-    try { await adminPostNotification(title, body, link); $("ntitle").value = $("nbody").value = $("nlink").value = ""; nsay("Posted. Members will see it in their bell.", true); loadNotes(); }
+    try { await adminPostNotification(title, body, link, $("naud").value); $("ntitle").value = $("nbody").value = $("nlink").value = ""; nsay("Posted to: " + AUD[$("naud").value] + ". They will see it in their bell.", true); loadNotes(); }
     catch (e) { console.error(e); nsay(friendlyError(e)); }
     $("npost").disabled = false;
   };

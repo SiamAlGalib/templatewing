@@ -145,9 +145,10 @@ export async function getNotifications(max = 20) {
   const s = await getDocs(query(collection(db, "notifications"), orderBy("createdAt", "desc"), limit(max)));
   return s.docs.map(d => ({ id: d.id, ...d.data() }));
 }
-export const adminPostNotification = (title, body, link) =>
+/* audience: "all" | "free" | "pro" | "premium" | "paid" (Pro + Premium) */
+export const adminPostNotification = (title, body, link, audience = "all") =>
   addDoc(collection(db, "notifications"), {
-    title, body: body || "", link: link || "", createdAt: serverTimestamp(), author: auth.currentUser.uid
+    title, body: body || "", link: link || "", audience, createdAt: serverTimestamp(), author: auth.currentUser.uid
   });
 export const adminDeleteNotification = id => deleteDoc(doc(db, "notifications", id));
 

@@ -1645,8 +1645,10 @@ document.addEventListener("member-ready", e => {
     }
     items = auto; draw();
     try {
-      const posted = await getNotifications(20);
-      items = auto.concat(posted.map(n => ({ id: "n-" + n.id, title: n.title, body: n.body, link: n.link, time: n.createdAt && n.createdAt.toDate && n.createdAt.toDate() })));
+      const posted = await getNotifications(30);
+      const mine = effectiveTier(member) || "free";
+      const forMe = a => !a || a === "all" || a === mine || (a === "paid" && mine !== "free");
+      items = auto.concat(posted.filter(n => forMe(n.audience)).map(n => ({ id: "n-" + n.id, title: n.title, body: n.body, link: n.link, time: n.createdAt && n.createdAt.toDate && n.createdAt.toDate() })));
       draw();
     } catch (err) { console.warn("Notifications unavailable:", err); }
   });
