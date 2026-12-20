@@ -39,8 +39,9 @@ function render(){
       <h2>${t.name}</h2>
       <div class="m-price">${t.price}<small>${t.period}</small></div>
       <ul>${t.perks.map(p=>`<li>${p}</li>`).join("")}</ul>
-      <button class="m-btn ${id===current?"m-alt":""}" data-plan="${id}" ${id===current||id==="free"?"disabled":""}>
-        ${id===current?"Current plan":id==="free"?"Included":"Choose "+t.name}</button>
+      ${id==="free"
+        ? `<a class="m-btn m-alt" href="${PATHS.home}">Continue with Free</a>`
+        : `<button class="m-btn ${id===current?"m-alt":""}" data-plan="${id}" ${id===current?"disabled":""}>${id===current?"Current plan":"Choose "+t.name}</button>`}
     </div>`).join("");
   document.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => pick(b.dataset.plan));
 }
