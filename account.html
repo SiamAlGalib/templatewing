@@ -18,49 +18,23 @@
   <p>Plan: <span class="m-pill" id="tier"></span> <span id="exp" class="m-sub"></span></p>
   <div id="verify" class="m-msg err" hidden>Your email isn't verified yet. Check your inbox for the verification link.</div>
   <div id="msg" class="m-msg" hidden></div>
-  <label class="m-field"><span>Display name</span><input id="name"></label>
-  <button class="m-btn" id="save" type="button">Save changes</button>
   <div style="display:grid;gap:10px;margin-top:16px">
     <a class="m-btn m-alt" id="upgrade" href="/pricing">Upgrade plan</a>
     <a class="m-btn m-alt" id="adminLink" href="/admin" hidden>Admin panel</a>
     <button class="m-btn m-alt" id="out" type="button">Log out</button>
   </div>
 </div></div>
-<div class="m-pop" id="saved" hidden role="status" aria-live="polite"><div class="m-pop-box">
-  <div class="m-tick"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-  <h2>Your name is saved!</h2>
-  <p class="m-sub" style="margin:0">Taking you to the plans…</p>
-</div></div>
 <script type="module">
-import { requireLogin, auth, effectiveTier, updateMyName, logOut, friendlyError, TIERS } from "./membership.js";
+import { requireLogin, auth, effectiveTier, logOut, TIERS } from "./membership.js";
 import { PATHS } from "./membership-config.js";
 const $ = id => document.getElementById(id);
 const m = await requireLogin();
 const t = effectiveTier(m);
-$("email").textContent = m.email; $("name").value = m.displayName || "";
+$("email").textContent = m.email;
 $("tier").textContent = TIERS[t].name;
 const exp = m.tierExpires?.toDate?.(); if (exp && t !== "free") $("exp").textContent = "· renews/expires " + exp.toLocaleDateString();
 $("verify").hidden = auth.currentUser.emailVerified;
 $("adminLink").hidden = m.role !== "admin";
-function showSaved(){
-  $("saved").hidden = false;
-  setTimeout(() => { location.href = PATHS.pricing; }, 1800);
-}
-$("save").onclick = async () => { const s=$("msg"), b=$("save"), label=b.textContent;
-  b.disabled = true; b.textContent = "Saving…"; s.hidden = true;
-  try{
-    await Promise.race([
-      updateMyName($("name").value.trim()),
-      new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 10000))
-    ]);
-    showSaved();
-  }catch(e){
-    console.error("Save failed:", e);
-    s.className="m-msg err";
-    s.textContent = e.message === "timeout" ? "Saving is taking too long. Check your connection and try again." : friendlyError(e);
-    s.hidden=false;
-  }
-  b.disabled = false; b.textContent = label; };
 $("out").onclick = async () => { await logOut(); location.href = PATHS.home; };
 </script>
 </body></html>
