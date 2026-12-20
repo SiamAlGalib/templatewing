@@ -818,6 +818,11 @@ html body a[data-auth="account"].tw-premium::after{
 }
 html body a[data-auth="account"].tw-premium span[data-member="name"]{position:relative;z-index:1}
 html body a[data-auth="account"].tw-premium{background-size:200% 100%;animation:twgold 4s ease-in-out infinite}
+/* Free member: small grey tag so they know which plan they are on */
+html body a[data-auth="account"].tw-free::after{
+  content:"FREE";margin-left:8px;padding:2px 7px;border-radius:999px;
+  background:#e2e8f0;color:#475569;font-size:10px;letter-spacing:.08em;font-weight:800;vertical-align:middle;
+}
 @keyframes twgold{0%,100%{background-position:0 0}50%{background-position:100% 0}}
 @media (prefers-reduced-motion:reduce){html body a[data-auth="account"].tw-premium{animation:none}}
 @media (max-width:640px){html body a[data-auth="account"].tw-premium::after{display:none}}
@@ -839,7 +844,8 @@ try{var tw=JSON.parse(localStorage.getItem("tw_user")||"null");if(tw){
   document.querySelectorAll("[data-auth='login'],[data-auth='signup']").forEach(function(e){e.hidden=true});
   document.querySelectorAll("[data-auth='account'],[data-auth='logout']").forEach(function(e){e.hidden=false});
   document.querySelectorAll("[data-member='name']").forEach(function(e){e.textContent=tw.name||""});
-  if(localStorage.getItem("tw_tier")==="premium") document.querySelectorAll("[data-auth='account']").forEach(function(e){e.classList.add("tw-premium")});
+  var twt=localStorage.getItem("tw_tier");
+  if(twt==="premium"||twt==="free") document.querySelectorAll("[data-auth='account']").forEach(function(e){e.classList.add("tw-"+twt)});
 }}catch(_){}
 </script>
 
@@ -1527,9 +1533,14 @@ let markReady; const ready = new Promise(r => markReady = r);
 document.addEventListener("member-ready", e => {
   state = e.detail; markReady();
   // Gold look for Premium members (remembered so it shows instantly next visit)
-  const isPremium = !!e.detail.member && effectiveTier(e.detail.member) === "premium";
-  document.querySelectorAll("[data-auth='account']").forEach(a => a.classList.toggle("tw-premium", isPremium));
-  try { isPremium ? localStorage.setItem("tw_tier", "premium") : localStorage.removeItem("tw_tier"); } catch (_) {}
+  const tier = e.detail.member ? effectiveTier(e.detail.member) : null;
+  const isPremium = tier === "premium", isFree = tier === "free";
+  document.querySelectorAll("[data-auth='account']").forEach(a => {
+    a.classList.toggle("tw-premium", isPremium);
+    a.classList.toggle("tw-free", isFree);
+    a.title = isFree ? "You're on the Free plan. Upgrade for Pro and Premium templates." : "";
+  });
+  try { (isPremium || isFree) ? localStorage.setItem("tw_tier", tier) : localStorage.removeItem("tw_tier"); } catch (_) {}
 });
 
 const byName = Object.fromEntries(Object.entries(LOCKED).map(([file, v]) => [v.name, { file, ...v }]));
