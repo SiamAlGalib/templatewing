@@ -804,57 +804,39 @@ html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inli
   </div>
 </header>
 <style>
-/* Plan label on the account button: shows Premium / Pro / Free (no name) */
-html body a[data-auth="account"] .tw-plan{font-weight:700}
-/* Profile icon next to the plan label */
-html body a[data-auth="account"] .tw-ico{width:28px;height:28px;flex:none;margin:0 8px 0 -6px}
-@media (max-width:640px){html body a[data-auth="account"] .tw-ico{width:22px;height:22px;margin:0 6px 0 -3px}}
-html body a[data-auth="account"] .tw-photo{display:none;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.7)}
+/* Profile avatar: a round picture with a small plan badge (Free / Pro / Premium) under it */
+html body .mw-right a[data-auth="account"]{position:relative;width:46px;height:46px;padding:0;border-radius:50%;
+  background:#e0e7ff;color:#6366f1 !important;border:2px solid #cbd5e1;box-shadow:none;margin-bottom:2px}
+html body .mw-right a[data-auth="account"]:hover{background:#e0e7ff;color:#6366f1 !important;border-color:#6366f1}
+html body a[data-auth="account"] .tw-ico{display:block;width:100%;height:100%;margin:0;flex:none;border-radius:50%}
+html body a[data-auth="account"] .tw-photo{display:none;object-fit:cover}
 html body a[data-auth="account"].tw-hasphoto .tw-photo{display:block}
 html body a[data-auth="account"].tw-hasphoto svg.tw-ico{display:none}
-html body a[data-auth="account"].tw-free{color:#475569}
-/* Pro: fire look with a flickering flame and a pulsing glow */
-html body a[data-auth="account"].tw-pro{
-  color:#fff !important;
-  background:linear-gradient(120deg,#ff9100 0%,#ff4d00 50%,#e11d00 100%) !important;background-size:200% 100%;
-  border:1px solid #ff6a00 !important;
-  box-shadow:0 0 0 2px rgba(255,120,0,.25),0 4px 14px rgba(255,80,0,.45);
-  animation:twfire 1.6s ease-in-out infinite alternate;
-}
-html body a[data-auth="account"].tw-pro .tw-plan::before{
-  content:"\1F525";display:inline-block;margin-right:5px;transform-origin:50% 90%;
-  animation:twflame 2.6s ease-in-out infinite;
-}
+html body a[data-auth="account"] .tw-plan{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);
+  font:700 10px/1 Inter,system-ui,sans-serif;letter-spacing:.2px;padding:3px 8px;border-radius:99px;white-space:nowrap;
+  background:#fff;color:#475569;border:1px solid #cbd5e1;box-shadow:0 1px 3px rgba(15,23,42,.15)}
+html body a[data-auth="account"]:not(.tw-free):not(.tw-pro):not(.tw-premium) .tw-plan{display:none}
+/* Pro: orange ring with a soft pulsing glow, flame on the badge */
+html body .mw-right a[data-auth="account"].tw-pro,html body .mw-right a[data-auth="account"].tw-pro:hover{border-color:#ff6a00;color:#ea580c !important;animation:twfire 1.6s ease-in-out infinite alternate}
+html body a[data-auth="account"].tw-pro .tw-plan{background:linear-gradient(120deg,#ff9100,#ff4d00 60%,#e11d00);color:#fff;border-color:#ff6a00}
+html body a[data-auth="account"].tw-pro .tw-plan::before{content:"\1F525";display:inline-block;margin-right:3px;transform-origin:50% 90%;animation:twflame 2.6s ease-in-out infinite}
 @keyframes twfire{
-  0%{box-shadow:0 0 0 2px rgba(255,120,0,.2),0 3px 10px rgba(255,80,0,.35);background-position:0 0}
-  100%{box-shadow:0 0 0 3px rgba(255,150,0,.35),0 6px 20px rgba(255,60,0,.65);background-position:100% 0}
+  0%{box-shadow:0 0 0 2px rgba(255,120,0,.18),0 2px 8px rgba(255,80,0,.3)}
+  100%{box-shadow:0 0 0 4px rgba(255,150,0,.32),0 4px 14px rgba(255,60,0,.55)}
 }
-@keyframes twflame{
-  0%,100%{transform:scale(1) rotate(-2deg)}
-  50%{transform:scale(1.08,1.14) rotate(2deg)}
+@keyframes twflame{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.08,1.14) rotate(2deg)}}
+/* Premium: purple ring, the crown on the badge turns like a coin */
+html body .mw-right a[data-auth="account"].tw-premium,html body .mw-right a[data-auth="account"].tw-premium:hover{border-color:#7c3aed;color:#7c3aed !important;box-shadow:0 0 0 3px rgba(139,92,246,.25),0 3px 12px rgba(124,58,237,.4)}
+html body a[data-auth="account"].tw-premium .tw-plan{background:linear-gradient(120deg,#6d4aff,#8b5cf6 45%,#c026d3);color:#fff;border-color:#7c3aed}
+html body a[data-auth="account"].tw-premium .tw-plan::before{content:"\1F451";display:inline-block;margin-right:3px;transform-origin:50% 50%;animation:twcrown 3s ease-in-out infinite}
+@keyframes twcrown{0%{transform:rotateY(0deg)}45%,100%{transform:rotateY(360deg)}}
+@media (prefers-reduced-motion:reduce){
+  html body .mw-right a[data-auth="account"].tw-pro,html body a[data-auth="account"].tw-pro .tw-plan::before,html body a[data-auth="account"].tw-premium .tw-plan::before{animation:none}
 }
-/* Premium: the crown spins on its own spot (like a turning coin), with a short pause */
-html body a[data-auth="account"].tw-premium .tw-plan::before{
-  content:"\1F451";display:inline-block;margin-right:7px;
-  transform-origin:50% 50%;animation:twcrown 3s ease-in-out infinite;
+@media (max-width:640px){
+  html body .mw-right a[data-auth="account"]{width:38px;height:38px;padding:0;border-radius:50%}
+  html body a[data-auth="account"] .tw-plan{font-size:9px;padding:2px 6px;bottom:-9px}
 }
-@keyframes twcrown{
-  0%{transform:rotateY(0deg)}
-  45%,100%{transform:rotateY(360deg)}
-}
-@media (prefers-reduced-motion:reduce){html body a[data-auth="account"].tw-premium .tw-plan::before{animation:none}}
-/* keep text/border colours on hover (the header's generic hover rule is stronger otherwise) */
-html body .mw-right a[data-auth="account"].tw-pro:hover{color:#fff !important;border-color:#ff6a00 !important}
-html body .mw-right a[data-auth="account"].tw-premium:hover{color:#fff !important;border-color:#7c3aed !important}
-@media (prefers-reduced-motion:reduce){html body a[data-auth="account"].tw-pro,html body a[data-auth="account"].tw-pro .tw-plan::before{animation:none}}
-html body a[data-auth="account"].tw-premium{
-  color:#fff !important;
-  background:linear-gradient(120deg,#6d4aff 0%,#8b5cf6 45%,#c026d3 100%) !important;background-size:200% 100%;
-  border:1px solid #7c3aed !important;box-shadow:0 0 0 2px rgba(139,92,246,.22),0 4px 14px rgba(124,58,237,.4);
-  animation:twgold 4s ease-in-out infinite;
-}
-@keyframes twgold{0%,100%{background-position:0 0}50%{background-position:100% 0}}
-@media (prefers-reduced-motion:reduce){html body a[data-auth="account"].tw-premium{animation:none}}
 </style>
 <script>
 /* Keep the address bar clean: templatewing.com instead of /index.html#top */
