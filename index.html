@@ -797,7 +797,7 @@ html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inli
       <a href="/pricing" class="mw-hide-sm">Pricing</a>
       <a data-auth="login" href="/login">Log in</a>
       <a data-auth="login" class="mw-signup" href="/login#signup">Sign up</a>
-      <a data-auth="account" href="/account" hidden><span class="tw-plan">Account</span><span data-member="name" hidden></span></a>
+      <a data-auth="account" href="/account" hidden aria-label="My account"><svg class="tw-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="currentColor" opacity=".14"/><circle cx="12" cy="9.2" r="3.6" fill="currentColor"/><path d="M4.9 19.6c1.3-3.3 4-5 7.1-5s5.8 1.7 7.1 5A11.9 11.9 0 0 1 12 24a11.9 11.9 0 0 1-7.1-4.4z" fill="currentColor"/></svg><span class="tw-plan">Account</span><span data-member="name" hidden></span></a>
       <button data-auth="logout" class="mw-out mw-hide-sm" type="button" hidden>Log out</button>
       <a href="#templates" class="hjoin">Create</a>
     </div>
@@ -806,6 +806,9 @@ html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inli
 <style>
 /* Plan label on the account button: shows Premium / Pro / Free (no name) */
 html body a[data-auth="account"] .tw-plan{font-weight:700}
+/* Profile icon next to the plan label */
+html body a[data-auth="account"] .tw-ico{width:28px;height:28px;flex:none;margin:0 8px 0 -6px}
+@media (max-width:640px){html body a[data-auth="account"] .tw-ico{width:22px;height:22px;margin:0 6px 0 -3px}}
 html body a[data-auth="account"].tw-free{color:#475569}
 /* Pro: fire look with a flickering flame and a pulsing glow */
 html body a[data-auth="account"].tw-pro{
