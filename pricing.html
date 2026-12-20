@@ -50,16 +50,16 @@ function render(){
     </div>`).join("");
   document.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => pick(b.dataset.plan));
 }
-async function promo(){
+async function promo(id){
   if(!auth.currentUser){ location.href = PATHS.login + "?next=/" + location.pathname.split("/").pop() + "#signup"; return; }
   const p = $("paused"); p.hidden = true;
   try{
-    const r = await claimPromoPremium();
+    const r = await claimPromoPremium(id);
     const until = r.expires ? r.expires.toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"}) : "";
     popup(r.already
       ? { icon:"💜", title:"You've already claimed it", text:"Your free Premium month was already activated on this account. Thank you for being with us!" }
-      : { icon:"🎉", title:"Congratulations!", text:"You just got Premium free for a month."+(until?" Enjoy every template until <strong>"+until+"</strong>.":"") });
-    current = "premium"; render();
+      : { icon:"🎉", title:"Congratulations!", text:"You just got "+TIERS[r.tier].name+" free for a month."+(until?" Enjoy every template until <strong>"+until+"</strong>.":"") });
+    current = r.tier; render();
   }catch(e){
     p.hidden = false; p.className = "m-msg err";
     p.textContent = "Sorry, we couldn't activate it right now. Please try again in a little while.";
@@ -83,7 +83,7 @@ function popup({icon,title,text}){
   o.querySelector("#twclose").onclick = close;
 }
 function pick(id){
-  if(PAYMENTS_PAUSED){ return promo(); }
+  if(PAYMENTS_PAUSED){ return promo(id); }
   if(!auth.currentUser){ location.href = PATHS.login + "?next=/" + location.pathname.split("/").pop() + "#signup"; return; }
   chosen = id; $("coTier").textContent = TIERS[id].name; $("checkout").hidden = false; say(""); showMethod();
   $("checkout").scrollIntoView({behavior:"smooth"});

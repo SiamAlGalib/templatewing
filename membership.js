@@ -102,15 +102,16 @@ export async function requestUpgrade(tier, paymentRef, method) {
   });
 }
 
-/* Launch promo: one free 30-day Premium per account. Needs a matching Firestore rule (see PROMO note in the repo). */
+/* Launch promo: one free 30-day plan (Pro or Premium, the one they picked) per account. Needs a matching Firestore rule. */
 export const PROMO_DAYS = 30;
-export async function claimPromoPremium() {
+export async function claimPromoPremium(tier = "premium") {
+  if (tier !== "pro" && tier !== "premium") throw new Error("bad-tier");
   const u = auth.currentUser; if (!u) throw new Error("not-signed-in");
   const m = await getMember(u.uid);
-  if (m && m.promoClaimed) return { already: true, expires: m.tierExpires?.toDate?.() || null };
+  if (m && m.promoClaimed) return { already: true, tier: m.tier, expires: m.tierExpires?.toDate?.() || null };
   const expires = new Date(Date.now() + PROMO_DAYS * 864e5);
-  await updateDoc(doc(db, "users", u.uid), { tier: "premium", tierExpires: expires, promoClaimed: true });
-  return { already: false, expires };
+  await updateDoc(doc(db, "users", u.uid), { tier, tierExpires: expires, promoClaimed: true });
+  return { already: false, tier, expires };
 }
 
 /* ---------- admin ---------- */
