@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My account</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="membership.css">
+<link rel="stylesheet" href="membership.css?v=3">
 </head><body class="m-page">
 <header class="m-header"><div class="m-header-in">
   <a class="m-brand" href="index.html" aria-label="Templatewing home"><img src="./wing.svg" alt=""><img src="./logo.svg?v=12" alt="Templatewing"></a>
@@ -44,11 +44,21 @@ function showSaved(){
   $("saved").hidden = false;
   setTimeout(() => { location.href = PATHS.pricing; }, 1800);
 }
-$("save").onclick = async () => { const s=$("msg");
-  $("save").disabled = true;
-  try{ await updateMyName($("name").value.trim()); s.hidden = true; showSaved(); }
-  catch(e){ s.className="m-msg err"; s.textContent=friendlyError(e); s.hidden=false; }
-  $("save").disabled = false; };
+$("save").onclick = async () => { const s=$("msg"), b=$("save"), label=b.textContent;
+  b.disabled = true; b.textContent = "Saving…"; s.hidden = true;
+  try{
+    await Promise.race([
+      updateMyName($("name").value.trim()),
+      new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 10000))
+    ]);
+    showSaved();
+  }catch(e){
+    console.error("Save failed:", e);
+    s.className="m-msg err";
+    s.textContent = e.message === "timeout" ? "Saving is taking too long. Check your connection and try again." : friendlyError(e);
+    s.hidden=false;
+  }
+  b.disabled = false; b.textContent = label; };
 $("out").onclick = async () => { await logOut(); location.href = PATHS.home; };
 </script>
 </body></html>
