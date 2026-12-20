@@ -35,7 +35,7 @@ import { PATHS } from "./membership-config.js";
 const $ = id => document.getElementById(id);
 let mode = "login";
 const next = new URLSearchParams(location.search).get("next");
-const go = () => location.href = (next && next.startsWith("/") && !next.startsWith("//")) ? next : PATHS.account;
+const go = () => location.href = (next && next.startsWith("/") && !next.startsWith("//")) ? next : PATHS.home;
 const say = (t, ok) => { const m = $("msg"); m.hidden = !t; m.textContent = t || ""; m.className = "m-msg " + (ok ? "ok" : "err"); };
 function setMode(m){
   mode = m; say("");
