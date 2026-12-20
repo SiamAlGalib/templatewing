@@ -8,7 +8,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp, collection, addDoc,
-  getDocs, query, orderBy, limit
+  getDocs, query, orderBy, limit, deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig, TIERS, PATHS } from "./membership-config.js";
 
@@ -139,6 +139,18 @@ export async function adminSetTier(uid, tier, days) {
 export const adminResolveRequest = (id, status) =>
   updateDoc(doc(db, "upgradeRequests", id), { status });
 
+/* ---------- notifications ----------
+   Messages you post from the admin page. Every signed-in member can read them. */
+export async function getNotifications(max = 20) {
+  const s = await getDocs(query(collection(db, "notifications"), orderBy("createdAt", "desc"), limit(max)));
+  return s.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+export const adminPostNotification = (title, body, link) =>
+  addDoc(collection(db, "notifications"), {
+    title, body: body || "", link: link || "", createdAt: serverTimestamp(), author: auth.currentUser.uid
+  });
+export const adminDeleteNotification = id => deleteDoc(doc(db, "notifications", id));
+
 /* ---------- page guards ---------- */
 export function requireLogin() {
   return new Promise(res => onAuthStateChanged(auth, async u => {
@@ -162,7 +174,7 @@ export function wireUI() {
     // Update the header straight away from the login itself; the database record follows.
     try { user ? localStorage.setItem("tw_user", JSON.stringify({ name: user.displayName || (user.email || "").split("@")[0] })) : (localStorage.removeItem("tw_user"), localStorage.removeItem("tw_photo")); } catch (_) {}
     document.querySelectorAll("[data-auth='login'],[data-auth='signup']").forEach(e => e.hidden = !!user);
-    document.querySelectorAll("[data-auth='account'],[data-auth='logout']").forEach(e => e.hidden = !user);
+    document.querySelectorAll("[data-auth='account'],[data-auth='logout'],[data-auth='bell']").forEach(e => e.hidden = !user);
     if (user) document.querySelectorAll("[data-member='name']").forEach(e => e.textContent = user.displayName || (user.email || "").split("@")[0]);
     let member = null;
     try { member = user ? await getMember(user.uid) : null; } catch (e) { console.error("Member record unavailable:", e); }

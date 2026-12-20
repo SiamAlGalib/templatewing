@@ -797,6 +797,13 @@ html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inli
       <a href="/pricing" class="mw-hide-sm">Pricing</a>
       <a data-auth="login" href="/login">Log in</a>
       <a data-auth="login" class="mw-signup" href="/login#signup">Sign up</a>
+      <div class="tw-bell" data-auth="bell" hidden>
+        <button type="button" id="bellBtn" aria-label="Notifications" aria-expanded="false" aria-controls="bellBox"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span id="bellDot" hidden></span></button>
+        <div id="bellBox" role="dialog" aria-label="Notifications" hidden>
+          <div class="nb-head">Notifications</div>
+          <div id="bellList"></div>
+        </div>
+      </div>
       <a data-auth="account" href="/account" hidden aria-label="My account"><svg class="tw-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="currentColor" opacity=".14"/><circle cx="12" cy="9.2" r="3.6" fill="currentColor"/><path d="M4.9 19.6c1.3-3.3 4-5 7.1-5s5.8 1.7 7.1 5A11.9 11.9 0 0 1 12 24a11.9 11.9 0 0 1-7.1-4.4z" fill="currentColor"/></svg><img class="tw-ico tw-photo" alt="" width="28" height="28"><span class="tw-plan">Account</span><span data-member="name" hidden></span></a>
       <button data-auth="logout" class="mw-out mw-hide-sm" type="button" hidden>Log out</button>
       <a href="#templates" class="hjoin">Create</a>
@@ -838,6 +845,31 @@ html body a[data-auth="account"].tw-premium .tw-plan::before{content:"\1F451";di
   html body a[data-auth="account"] .tw-plan{font-size:9px;padding:2px 6px;bottom:-9px}
 }
 </style>
+<style>
+/* Notification bell */
+.tw-bell{position:relative;flex:none}
+#bellBtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border-radius:50%;
+  background:#fff;color:#334155;border:1px solid #cbd5e1;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:background .2s,border-color .2s,color .2s}
+#bellBtn:hover,#bellBtn[aria-expanded="true"]{background:#f8fafc;border-color:#6366f1;color:#4f46e5}
+#bellDot{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 4px;box-sizing:border-box;border-radius:99px;background:#ef4444;color:#fff;
+  border:2px solid #fff;font:700 10px/15px Inter,system-ui,sans-serif;text-align:center}
+#bellBox{position:absolute;right:0;top:calc(100% + 12px);z-index:70;width:350px;max-width:calc(100vw - 24px);max-height:70vh;overflow:auto;
+  background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 16px 40px -8px rgba(15,23,42,.28);font-family:Inter,system-ui,sans-serif}
+#bellBox .nb-head{position:sticky;top:0;background:#fff;padding:13px 16px;font-weight:800;font-size:15px;border-bottom:1px solid #e2e8f0}
+#bellBox .nb-item{display:block;padding:12px 16px 12px 30px;position:relative;border-bottom:1px solid #f1f5f9;text-decoration:none;color:inherit}
+#bellBox a.nb-item:hover{background:#f8fafc}
+#bellBox .nb-item:last-child{border-bottom:0}
+#bellBox .nb-item.nb-new{background:#eef2ff}
+#bellBox .nb-item.nb-new::before{content:"";position:absolute;left:13px;top:18px;width:8px;height:8px;border-radius:50%;background:#4f46e5}
+#bellBox .nb-t{font-weight:700;font-size:14px;line-height:1.3}
+#bellBox .nb-b{margin-top:3px;font-size:13px;line-height:1.45;color:#475569;white-space:pre-line;overflow-wrap:anywhere}
+#bellBox .nb-time{margin-top:5px;font-size:11.5px;color:#94a3b8}
+#bellBox .nb-empty{padding:26px 16px;text-align:center;color:#64748b;font-size:14px}
+@media (max-width:640px){
+  #bellBtn{width:38px;height:38px}
+  #bellBox{position:fixed;left:12px;right:12px;top:72px;width:auto;max-width:none}
+}
+</style>
 <script>
 /* Keep the address bar clean: templatewing.com instead of /index.html#top */
 (function(){
@@ -853,7 +885,7 @@ html body a[data-auth="account"].tw-premium .tw-plan::before{content:"\1F451";di
 /* Show the logged-in header instantly (before Firebase finishes loading) if this browser remembers a login */
 try{var tw=JSON.parse(localStorage.getItem("tw_user")||"null");if(tw){
   document.querySelectorAll("[data-auth='login'],[data-auth='signup']").forEach(function(e){e.hidden=true});
-  document.querySelectorAll("[data-auth='account'],[data-auth='logout']").forEach(function(e){e.hidden=false});
+  document.querySelectorAll("[data-auth='account'],[data-auth='logout'],[data-auth='bell']").forEach(function(e){e.hidden=false});
   document.querySelectorAll("[data-member='name']").forEach(function(e){e.textContent=tw.name||""});
   var twp=localStorage.getItem("tw_photo");
   if(twp) document.querySelectorAll("[data-auth='account']").forEach(function(e){var i=e.querySelector(".tw-photo");if(i){i.src=twp;e.classList.add("tw-hasphoto")}});
@@ -1537,7 +1569,7 @@ document.addEventListener('mousemove',e=>{
 }
 </style>
 <script type="module" id="membership-js">
-import { wireUI, hasTier, effectiveTier } from "./membership.js";
+import { wireUI, hasTier, effectiveTier, getNotifications } from "./membership.js";
 import { LOCKED } from "./locked-templates.js";
 wireUI();
 
@@ -1560,6 +1592,65 @@ document.addEventListener("member-ready", e => {
   try { pic ? localStorage.setItem("tw_photo", pic) : localStorage.removeItem("tw_photo"); } catch (_) {}
   try { labels[tier] ? localStorage.setItem("tw_tier", tier) : localStorage.removeItem("tw_tier"); } catch (_) {}
 });
+
+/* ---- Notification bell: your plan reminders + messages posted from the admin page ---- */
+(function () {
+  const btn = document.getElementById("bellBtn"), box = document.getElementById("bellBox"),
+        list = document.getElementById("bellList"), dot = document.getElementById("bellDot");
+  if (!btn || !box) return;
+  const readSet = () => { try { return new Set(JSON.parse(localStorage.getItem("tw_read") || "[]")); } catch (_) { return new Set(); } };
+  const saveRead = set => { try { localStorage.setItem("tw_read", JSON.stringify([...set].slice(-150))); } catch (_) {} };
+  const safeLink = u => (typeof u === "string" && (/^\/(?!\/)/.test(u) || /^https:\/\//i.test(u))) ? u : "";
+  const ago = d => {
+    if (!d) return "";
+    const s = Math.max(0, (Date.now() - d.getTime()) / 1000);
+    if (s < 60) return "Just now"; if (s < 3600) return Math.floor(s / 60) + " min ago";
+    if (s < 86400) return Math.floor(s / 3600) + " h ago"; if (s < 604800) return Math.floor(s / 86400) + " d ago";
+    return d.toLocaleDateString();
+  };
+  let items = [];
+  function draw() {
+    const isOpen = !box.hidden, rs = readSet();
+    list.textContent = "";
+    if (!items.length) { const e = document.createElement("div"); e.className = "nb-empty"; e.textContent = "You're all caught up."; list.appendChild(e); }
+    items.forEach(n => {
+      const href = safeLink(n.link), el = document.createElement(href ? "a" : "div");
+      el.className = "nb-item" + (!rs.has(n.id) ? " nb-new" : "");
+      if (href) { el.href = href; if (/^https:/i.test(href)) { el.target = "_blank"; el.rel = "noopener"; } }
+      const t = document.createElement("div"); t.className = "nb-t"; t.textContent = n.title || "";
+      el.appendChild(t);
+      if (n.body) { const b = document.createElement("div"); b.className = "nb-b"; b.textContent = n.body; el.appendChild(b); }
+      const when = ago(n.time); if (when) { const w = document.createElement("div"); w.className = "nb-time"; w.textContent = when; el.appendChild(w); }
+      list.appendChild(el);
+    });
+    const unread = isOpen ? 0 : items.filter(n => !rs.has(n.id)).length;
+    dot.hidden = !unread; dot.textContent = unread > 9 ? "9+" : String(unread);
+  }
+  function setOpen(open) {
+    box.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+    if (open) { draw(); const rs = readSet(); items.forEach(n => rs.add(n.id)); saveRead(rs); dot.hidden = true; }
+  }
+  btn.addEventListener("click", e => { e.stopPropagation(); setOpen(box.hidden); });
+  document.addEventListener("click", e => { if (!box.hidden && !box.contains(e.target)) setOpen(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !box.hidden) { setOpen(false); btn.focus(); } });
+  document.addEventListener("member-ready", async e => {
+    const { user, member } = e.detail; if (!user) return;
+    const auto = [{ id: "welcome", title: "Welcome to Templatewing", body: "Pick a template, change the words, add your photo and download your video." }];
+    if (!user.emailVerified) auto.unshift({ id: "verify-email", title: "Verify your email", body: "Check your inbox for the verification link." });
+    const exp = member && member.tierExpires && member.tierExpires.toDate && member.tierExpires.toDate();
+    if (exp && member.tier && member.tier !== "free") {
+      const days = Math.ceil((exp - Date.now()) / 864e5), name = member.tier === "premium" ? "Premium" : "Pro";
+      if (effectiveTier(member) === "free") auto.unshift({ id: "expired-" + exp.getTime(), title: "Your " + name + " plan has ended", body: "You're back on the Free plan. Upgrade to get Pro and Premium templates again.", link: "/pricing" });
+      else if (days <= 7) auto.unshift({ id: "expiring-" + exp.getTime(), title: "Your " + name + " plan ends in " + days + " day" + (days === 1 ? "" : "s"), body: "Renew to keep your Pro and Premium templates.", link: "/pricing" });
+    }
+    items = auto; draw();
+    try {
+      const posted = await getNotifications(20);
+      items = auto.concat(posted.map(n => ({ id: "n-" + n.id, title: n.title, body: n.body, link: n.link, time: n.createdAt && n.createdAt.toDate && n.createdAt.toDate() })));
+      draw();
+    } catch (err) { console.warn("Notifications unavailable:", err); }
+  });
+})();
 
 const byName = Object.fromEntries(Object.entries(LOCKED).map(([file, v]) => [v.name, { file, ...v }]));
 function lockOf(el) {
