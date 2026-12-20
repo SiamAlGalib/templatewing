@@ -1,49 +1,63 @@
-// EXAMPLE Firestore rules for the free-Premium launch promo.
-// Copy the `users` block into Firebase Console -> Firestore Database -> Rules and merge it
-// with your existing rules (keep your own rules for upgradeRequests etc.). Then press Publish.
-//
-// What this allows:
-//  - a member can edit only their own name / email / photo
-//  - a member can claim the promo ONCE: tier must become "premium", for at most 31 days
-//  - a member can NEVER change their own role (so nobody can make themselves admin)
-//  - admins (role == "admin") can change anything
-
+// Full Firestore rules for Templatewing (copy into Firebase Console -> Firestore Database -> Rules -> Publish).
+//  - members can edit only their own name and profile picture
+//  - one-time free promo claim, admin tier changes (unchanged)
+//  - notification bell: any signed-in member can read, only admins can post/delete
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isAdmin() {
-      return request.auth != null &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-
-    // Notification bell: any signed-in member can read; only admins can post or delete.
-    match /notifications/{id} {
-      allow read: if request.auth != null;
-      allow create, update, delete: if isAdmin();
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isAdmin() { return signedIn() && me().role == 'admin'; }
+    function rank(t) { return t == 'premium' ? 2 : (t == 'pro' ? 1 : 0); }
+    function activeTier() {
+      return ('tierExpires' in me() && me().tierExpires != null && me().tierExpires < request.time) ? 'free' : me().tier;
     }
 
     match /users/{uid} {
-      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
 
-      allow create: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.tier == 'free'
-        && request.resource.data.role == 'member';
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.tier == 'free' && request.resource.data.role == 'member';
 
-      allow update: if request.auth != null && (
-        isAdmin()
-        || (request.auth.uid == uid && (
-              request.resource.data.diff(resource.data).affectedKeys()
-                .hasOnly(['displayName', 'email', 'photoURL'])
-              ||
-              (resource.data.get('promoClaimed', false) == false
-                && request.resource.data.diff(resource.data).affectedKeys()
-                     .hasOnly(['tier', 'tierExpires', 'promoClaimed'])
-                && request.resource.data.tier == 'premium'
-                && request.resource.data.promoClaimed == true
-                && request.resource.data.tierExpires <= request.time + duration.value(31, 'd'))
-        ))
+      allow update: if signedIn() && (
+        // own name + profile picture (picture is a small resized image kept as text)
+        (request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'photoURL'])
+          && request.resource.data.get('photoURL', '').size() < 150000)
+
+        || (request.auth.uid == uid
+          && resource.data.get('promoClaimed', false) == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tier','tierExpires','promoClaimed'])
+          && request.resource.data.tier in ['pro','premium']
+          && request.resource.data.promoClaimed == true
+          && request.resource.data.tierExpires <= request.time + duration.value(31, 'd'))
+
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tier','tierExpires']))
       );
+
+      allow delete: if false;
+    }
+
+    match /upgradeRequests/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.tier in ['pro','premium'];
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /memberContent/{id} {
+      allow read: if signedIn() && rank(activeTier()) >= rank(resource.data.minTier);
+      allow write: if isAdmin();
+    }
+
+    // Notification bell
+    match /notifications/{id} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
     }
   }
 }
