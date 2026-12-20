@@ -797,7 +797,7 @@ html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inli
       <a href="/pricing" class="mw-hide-sm">Pricing</a>
       <a data-auth="login" href="/login">Log in</a>
       <a data-auth="login" class="mw-signup" href="/login#signup">Sign up</a>
-      <a data-auth="account" href="/account" hidden aria-label="My account"><svg class="tw-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="currentColor" opacity=".14"/><circle cx="12" cy="9.2" r="3.6" fill="currentColor"/><path d="M4.9 19.6c1.3-3.3 4-5 7.1-5s5.8 1.7 7.1 5A11.9 11.9 0 0 1 12 24a11.9 11.9 0 0 1-7.1-4.4z" fill="currentColor"/></svg><span class="tw-plan">Account</span><span data-member="name" hidden></span></a>
+      <a data-auth="account" href="/account" hidden aria-label="My account"><svg class="tw-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="currentColor" opacity=".14"/><circle cx="12" cy="9.2" r="3.6" fill="currentColor"/><path d="M4.9 19.6c1.3-3.3 4-5 7.1-5s5.8 1.7 7.1 5A11.9 11.9 0 0 1 12 24a11.9 11.9 0 0 1-7.1-4.4z" fill="currentColor"/></svg><img class="tw-ico tw-photo" alt="" width="28" height="28"><span class="tw-plan">Account</span><span data-member="name" hidden></span></a>
       <button data-auth="logout" class="mw-out mw-hide-sm" type="button" hidden>Log out</button>
       <a href="#templates" class="hjoin">Create</a>
     </div>
@@ -809,6 +809,9 @@ html body a[data-auth="account"] .tw-plan{font-weight:700}
 /* Profile icon next to the plan label */
 html body a[data-auth="account"] .tw-ico{width:28px;height:28px;flex:none;margin:0 8px 0 -6px}
 @media (max-width:640px){html body a[data-auth="account"] .tw-ico{width:22px;height:22px;margin:0 6px 0 -3px}}
+html body a[data-auth="account"] .tw-photo{display:none;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.7)}
+html body a[data-auth="account"].tw-hasphoto .tw-photo{display:block}
+html body a[data-auth="account"].tw-hasphoto svg.tw-ico{display:none}
 html body a[data-auth="account"].tw-free{color:#475569}
 /* Pro: fire look with a flickering flame and a pulsing glow */
 html body a[data-auth="account"].tw-pro{
@@ -870,6 +873,8 @@ try{var tw=JSON.parse(localStorage.getItem("tw_user")||"null");if(tw){
   document.querySelectorAll("[data-auth='login'],[data-auth='signup']").forEach(function(e){e.hidden=true});
   document.querySelectorAll("[data-auth='account'],[data-auth='logout']").forEach(function(e){e.hidden=false});
   document.querySelectorAll("[data-member='name']").forEach(function(e){e.textContent=tw.name||""});
+  var twp=localStorage.getItem("tw_photo");
+  if(twp) document.querySelectorAll("[data-auth='account']").forEach(function(e){var i=e.querySelector(".tw-photo");if(i){i.src=twp;e.classList.add("tw-hasphoto")}});
   var twt=localStorage.getItem("tw_tier"), twl={premium:"Premium",pro:"Pro",free:"Free"};
   if(twl[twt]) document.querySelectorAll("[data-auth='account']").forEach(function(e){e.classList.add("tw-"+twt);var p=e.querySelector(".tw-plan");if(p)p.textContent=twl[twt]});
 }}catch(_){}
@@ -1566,6 +1571,11 @@ document.addEventListener("member-ready", e => {
     const p = a.querySelector(".tw-plan"); if (p && labels[tier]) p.textContent = labels[tier];
     a.title = tier === "free" ? "You're on the Free plan. Upgrade for Pro and Premium templates." : "";
   });
+  const pic = (e.detail.member && e.detail.member.photoURL) || (e.detail.user && e.detail.user.photoURL) || "";
+  document.querySelectorAll("[data-auth='account']").forEach(a => {
+    const i = a.querySelector(".tw-photo"); if (i) { if (pic) i.src = pic; a.classList.toggle("tw-hasphoto", !!pic); }
+  });
+  try { pic ? localStorage.setItem("tw_photo", pic) : localStorage.removeItem("tw_photo"); } catch (_) {}
   try { labels[tier] ? localStorage.setItem("tw_tier", tier) : localStorage.removeItem("tw_tier"); } catch (_) {}
 });
 

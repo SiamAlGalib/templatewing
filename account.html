@@ -6,6 +6,15 @@
 <title>My account</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="membership.css?v=3">
+<style>
+.pf-top{display:flex;align-items:center;gap:18px;margin:4px 0 22px}
+.pf-avatar{position:relative;width:88px;height:88px;flex:none;border-radius:50%;overflow:hidden;background:#e0e7ff;color:#6366f1;border:2px solid #c7d2fe;display:flex;align-items:center;justify-content:center}
+.pf-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-avatar svg{width:100%;height:100%}
+.pf-btns{display:flex;flex-wrap:wrap;gap:8px}
+.pf-btns .m-btn{width:auto;padding:8px 14px;font-size:.85rem}
+.pf-hint{margin:8px 0 0;font-size:.8rem;color:#64748b}
+</style>
 </head><body class="m-page">
 <header class="m-header"><div class="m-header-in">
   <a class="m-brand" href="/" aria-label="Templatewing home"><img src="./wing.svg" alt=""><img src="./logo.svg?v=12" alt="Templatewing"></a>
@@ -17,7 +26,23 @@
   <p class="m-sub">Signed in as <strong id="email"></strong></p>
   <p>Plan: <span class="m-pill" id="tier"></span> <span id="exp" class="m-sub"></span></p>
   <div id="verify" class="m-msg err" hidden>Your email isn't verified yet. Check your inbox for the verification link.</div>
+
+  <div class="pf-top">
+    <div class="pf-avatar" id="avatar"></div>
+    <div>
+      <div class="pf-btns">
+        <button class="m-btn m-alt" id="pick" type="button">Change photo</button>
+        <button class="m-btn m-alt" id="removePhoto" type="button" hidden>Remove</button>
+      </div>
+      <p class="pf-hint">JPG or PNG. It is resized to fit.</p>
+      <input id="file" type="file" accept="image/*" hidden>
+    </div>
+  </div>
+
   <div id="msg" class="m-msg" hidden></div>
+  <label class="m-field"><span>Display name</span><input id="name" maxlength="60" autocomplete="name"></label>
+  <button class="m-btn" id="save" type="button">Save changes</button>
+
   <div style="display:grid;gap:10px;margin-top:16px">
     <a class="m-btn m-alt" id="upgrade" href="/pricing">Upgrade plan</a>
     <a class="m-btn m-alt" id="adminLink" href="/admin" hidden>Admin panel</a>
@@ -25,16 +50,80 @@
   </div>
 </div></div>
 <script type="module">
-import { requireLogin, auth, effectiveTier, logOut, TIERS } from "./membership.js";
+import { requireLogin, auth, effectiveTier, updateMyName, updateMyPhoto, logOut, friendlyError, TIERS } from "./membership.js";
 import { PATHS } from "./membership-config.js";
 const $ = id => document.getElementById(id);
 const m = await requireLogin();
 const t = effectiveTier(m);
-$("email").textContent = m.email;
+$("email").textContent = m.email; $("name").value = m.displayName || "";
 $("tier").textContent = TIERS[t].name;
 const exp = m.tierExpires?.toDate?.(); if (exp && t !== "free") $("exp").textContent = "· renews/expires " + exp.toLocaleDateString();
 $("verify").hidden = auth.currentUser.emailVerified;
 $("adminLink").hidden = m.role !== "admin";
+
+/* ---- profile picture ---- */
+const SILHOUETTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9.2" r="3.6" fill="currentColor"/><path d="M4.9 19.6c1.3-3.3 4-5 7.1-5s5.8 1.7 7.1 5A11.9 11.9 0 0 1 12 24a11.9 11.9 0 0 1-7.1-4.4z" fill="currentColor"/></svg>';
+let photo = m.photoURL || auth.currentUser.photoURL || "";   // what is shown now
+let photoChanged = false;
+function showPhoto(){
+  const box = $("avatar"); box.textContent = "";
+  if (photo) { const i = new Image(); i.alt = "Profile picture"; i.src = photo; box.appendChild(i); }
+  else box.innerHTML = SILHOUETTE;
+  $("removePhoto").hidden = !photo;
+}
+showPhoto();
+function say(text, ok){ const s = $("msg"); s.hidden = !text; s.className = "m-msg " + (ok ? "ok" : "err"); s.textContent = text || ""; }
+
+// Crop to a centred square and shrink to 256px so it stays small (about 15-30 KB).
+function resizeToDataUrl(file){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const side = Math.min(img.width, img.height), size = 256;
+      const c = document.createElement("canvas"); c.width = c.height = size;
+      c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad-image")); };
+    img.src = url;
+  });
+}
+$("pick").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const f = $("file").files[0]; $("file").value = "";
+  if (!f) return;
+  if (!f.type.startsWith("image/")) return say("Please choose an image file.");
+  if (f.size > 10 * 1024 * 1024) return say("That image is too big. Choose one under 10 MB.");
+  try { photo = await resizeToDataUrl(f); photoChanged = true; say(""); showPhoto(); }
+  catch (_) { say("Couldn't read that image. Try a JPG or PNG."); }
+};
+$("removePhoto").onclick = () => { photo = ""; photoChanged = true; showPhoto(); };
+
+/* ---- save name + picture ---- */
+$("save").onclick = async () => { const b = $("save"), label = b.textContent;
+  b.disabled = true; b.textContent = "Saving…"; say("");
+  try{
+    const name = $("name").value.trim();
+    await Promise.race([
+      (async () => {
+        if (name !== (m.displayName || "")) await updateMyName(name);
+        if (photoChanged) await updateMyPhoto(photo);
+      })(),
+      new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 15000))
+    ]);
+    m.displayName = name; photoChanged = false;
+    try { // keep the header in step on the home page
+      localStorage.setItem("tw_user", JSON.stringify({ name: name || (m.email || "").split("@")[0] }));
+      photo ? localStorage.setItem("tw_photo", photo) : localStorage.removeItem("tw_photo");
+    } catch (_) {}
+    say("Saved.", true);
+  }catch(e){
+    console.error("Save failed:", e);
+    say(e.message === "timeout" ? "Saving is taking too long. Check your connection and try again." : friendlyError(e));
+  }
+  b.disabled = false; b.textContent = label; };
+
 $("out").onclick = async () => { await logOut(); location.href = PATHS.home; };
 </script>
 </body></html>
