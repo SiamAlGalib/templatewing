@@ -30,3 +30,24 @@
 .m-table{width:100%;border-collapse:collapse;font-size:.9rem}.m-table th,.m-table td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--m-border)}
 .m-lock{text-align:center;padding:28px;border:2px dashed var(--m-border);border-radius:var(--m-radius)}
 [hidden]{display:none!important}
+
+/* ---- Site look for membership pages (scoped to body.m-page so the homepage is untouched) ---- */
+body.m-page{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#fff;color:#0f172a;-webkit-font-smoothing:antialiased}
+body.m-page h1,body.m-page h2{font-weight:800;letter-spacing:-.01em}
+body.m-page .m-btn,body.m-page input,body.m-page select,body.m-page button{font-family:inherit}
+.m-header{background:#fff;border-bottom:1px solid #eef0f2;position:sticky;top:0;z-index:50}
+.m-header-in{max-width:1440px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.m-brand{display:flex;align-items:center;text-decoration:none}
+.m-brand img:first-child{height:40px;width:auto;margin-right:10px}
+.m-brand img:last-child{height:44px;width:auto;display:block}
+.m-header-nav{display:flex;align-items:center;gap:10px}
+.m-header-nav a{display:inline-flex;align-items:center;height:42px;padding:0 16px;border-radius:10px;font-weight:600;font-size:14px;text-decoration:none;color:#0f172a;background:#fff;border:1px solid #e2e8f0;transition:.2s}
+.m-header-nav a:hover{background:#f8fafc;border-color:#6366f1;color:#4f46e5}
+.m-header-nav a.m-home{background:#0f172a;color:#fff;border-color:#334155}
+.m-header-nav a.m-home:hover{background:#334155;color:#fff}
+@media (max-width:640px){
+  .m-header-in{padding:10px 14px}
+  .m-brand img:first-child{height:32px;margin-right:6px}
+  .m-brand img:last-child{height:30px}
+  .m-header-nav a{height:38px;padding:0 12px;font-size:13px}
+}
