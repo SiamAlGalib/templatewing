@@ -827,6 +827,16 @@ html body a[data-auth="account"].tw-pro .tw-plan::before{
   0%,100%{transform:scale(1) rotate(-2deg)}
   50%{transform:scale(1.08,1.14) rotate(2deg)}
 }
+/* Premium: crown travels in a small circle (stays upright) */
+html body a[data-auth="account"].tw-premium .tw-plan::before{
+  content:"\1F451";display:inline-block;margin-right:7px;
+  animation:twcrown 2.8s linear infinite;
+}
+@keyframes twcrown{
+  from{transform:rotate(0deg) translateX(3px) rotate(0deg)}
+  to{transform:rotate(360deg) translateX(3px) rotate(-360deg)}
+}
+@media (prefers-reduced-motion:reduce){html body a[data-auth="account"].tw-premium .tw-plan::before{animation:none}}
 /* keep text/border colours on hover (the header's generic hover rule is stronger otherwise) */
 html body .mw-right a[data-auth="account"].tw-pro:hover{color:#fff !important;border-color:#ff6a00 !important}
 html body .mw-right a[data-auth="account"].tw-premium:hover{color:#fff !important;border-color:#7c3aed !important}
@@ -857,7 +867,7 @@ try{var tw=JSON.parse(localStorage.getItem("tw_user")||"null");if(tw){
   document.querySelectorAll("[data-auth='login'],[data-auth='signup']").forEach(function(e){e.hidden=true});
   document.querySelectorAll("[data-auth='account'],[data-auth='logout']").forEach(function(e){e.hidden=false});
   document.querySelectorAll("[data-member='name']").forEach(function(e){e.textContent=tw.name||""});
-  var twt=localStorage.getItem("tw_tier"), twl={premium:"\u{1F451} Premium",pro:"Pro",free:"Free"};
+  var twt=localStorage.getItem("tw_tier"), twl={premium:"Premium",pro:"Pro",free:"Free"};
   if(twl[twt]) document.querySelectorAll("[data-auth='account']").forEach(function(e){e.classList.add("tw-"+twt);var p=e.querySelector(".tw-plan");if(p)p.textContent=twl[twt]});
 }}catch(_){}
 </script>
@@ -1547,7 +1557,7 @@ document.addEventListener("member-ready", e => {
   state = e.detail; markReady();
   // Plan label on the account button (remembered so it shows instantly next visit)
   const tier = e.detail.member ? effectiveTier(e.detail.member) : null;
-  const labels = { premium: "\u{1F451} Premium", pro: "Pro", free: "Free" };
+  const labels = { premium: "Premium", pro: "Pro", free: "Free" };
   document.querySelectorAll("[data-auth='account']").forEach(a => {
     ["premium", "pro", "free"].forEach(t => a.classList.toggle("tw-" + t, t === tier));
     const p = a.querySelector(".tw-plan"); if (p && labels[tier]) p.textContent = labels[tier];
