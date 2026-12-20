@@ -54,3 +54,12 @@ body.m-page .m-btn,body.m-page input,body.m-page select,body.m-page button{font-
 
 .m-backlink{color:#64748b;font-weight:500;font-size:15px;text-decoration:none;white-space:nowrap}
 .m-backlink:hover{color:#4f46e5}
+
+/* ---- Clearer box edges on membership pages ---- */
+body.m-page{background:#f1f5f9}
+body.m-page .m-card{background:#fff;border:1.5px solid #cbd5e1;box-shadow:0 4px 6px -1px rgba(15,23,42,.08),0 12px 28px -6px rgba(15,23,42,.14)}
+body.m-page .m-plan.featured{border:2px solid var(--m-accent)}
+body.m-page .m-field input,body.m-page .m-field select{border:1.5px solid #94a3b8;background:#fff}
+body.m-page .m-field input:focus,body.m-page .m-field select:focus{border-color:var(--m-accent)}
+body.m-page .m-btn.m-alt{border:1.5px solid #94a3b8}
+body.m-page .m-tabs{background:#e2e8f0}
