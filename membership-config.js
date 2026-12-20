@@ -36,4 +36,4 @@ export const PAYMENT_METHODS = [
 ];
 
 // 4) Page paths (change if your files live in a folder)
-export const PATHS = { home: "/", login: "login.html", account: "account.html", pricing: "pricing.html" };
+export const PATHS = { home: "/", login: "/login", account: "/account", pricing: "/pricing" };

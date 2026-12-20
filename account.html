@@ -1,5 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
+<script>try{var p=location.pathname;if(/\.html$/.test(p)&&!/\/editor\.html$/.test(p)){history.replaceState(null,"",p.replace(/\.html$/,"")+location.search+location.hash)}}catch(_){}</script>
+
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My account</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
@@ -19,8 +21,8 @@
   <label class="m-field"><span>Display name</span><input id="name"></label>
   <button class="m-btn" id="save" type="button">Save changes</button>
   <div style="display:grid;gap:10px;margin-top:16px">
-    <a class="m-btn m-alt" id="upgrade" href="pricing.html">Upgrade plan</a>
-    <a class="m-btn m-alt" id="adminLink" href="admin.html" hidden>Admin panel</a>
+    <a class="m-btn m-alt" id="upgrade" href="/pricing">Upgrade plan</a>
+    <a class="m-btn m-alt" id="adminLink" href="/admin" hidden>Admin panel</a>
     <button class="m-btn m-alt" id="out" type="button">Log out</button>
   </div>
 </div></div>

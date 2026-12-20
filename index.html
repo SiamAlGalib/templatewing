@@ -794,10 +794,10 @@ html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inli
     
     <div id="socials" class="order-last w-full xl:order-none xl:w-auto flex flex-wrap items-center justify-center gap-2.5"></div>
     <div class="mw-right">
-      <a href="pricing.html" class="mw-hide-sm">Pricing</a>
-      <a data-auth="login" href="login.html">Log in</a>
-      <a data-auth="login" class="mw-signup" href="login.html#signup">Sign up</a>
-      <a data-auth="account" href="account.html" hidden>Hi, <span data-member="name"></span></a>
+      <a href="/pricing" class="mw-hide-sm">Pricing</a>
+      <a data-auth="login" href="/login">Log in</a>
+      <a data-auth="login" class="mw-signup" href="/login#signup">Sign up</a>
+      <a data-auth="account" href="/account" hidden>Hi, <span data-member="name"></span></a>
       <button data-auth="logout" class="mw-out mw-hide-sm" type="button" hidden>Log out</button>
       <a href="#templates" class="hjoin">Create</a>
     </div>
@@ -806,7 +806,7 @@ html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inli
 <script>
 /* Keep the address bar clean: templatewing.com instead of /index.html#top */
 (function(){
-  function clean(){ try{ var p=location.pathname.replace(/index\.html$/,""); if(p!==location.pathname||location.hash==="#top"){ history.replaceState(null,"",(p||"/")+location.search+(location.hash==="#top"?"":location.hash)); } }catch(_){} }
+  function clean(){ try{ var p=location.pathname.replace(/index\.html$/,"").replace(/\.html$/,""); if(p!==location.pathname||location.hash==="#top"){ history.replaceState(null,"",(p||"/")+location.search+(location.hash==="#top"?"":location.hash)); } }catch(_){} }
   clean();
   document.addEventListener("click",function(e){
     var a=e.target.closest&&e.target.closest('a[href="#top"]'); if(!a) return;
@@ -864,7 +864,7 @@ try{var tw=JSON.parse(localStorage.getItem("tw_user")||"null");if(tw){
       <div class="fc-col"><h4>Templates</h4><ul><li><a href="editor.html?t=happy-new-year-2027.json">Happy New Year 2027</a></li><li><a href="editor.html?t=happy-birthday.json">Happy Birthday</a></li><li><a href="editor.html?t=eid-mubarak.json">Eid Mubarak</a></li><li><a href="editor.html?t=wedding.json">Our Wedding</a></li><li><a href="editor.html?t=graduation.json">Graduation</a></li><li><a href="editor.html?t=travel-more-2.json">Travel More</a></li></ul></div>
       <div class="fc-col"><h4>Platforms</h4><ul><li><a href="#top">Instagram Stories</a></li><li><a href="#top">Facebook Stories</a></li><li><a href="#top">WhatsApp Status</a></li><li><a href="#top">TikTok Stories</a></li><li><a href="#top">Snapchat Stories</a></li></ul></div>
       <div class="fc-col"><h4>Company</h4><ul><li><a href="#top">About</a></li><li><a href="#top">Contact</a></li></ul></div>
-      <div class="fc-col"><h4>Legal</h4><ul><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms</a></li><li><a href="cookies.html">Cookies</a></li><li><a href="disclaimer.html">Disclaimer</a></li></ul></div>
+      <div class="fc-col"><h4>Legal</h4><ul><li><a href="/privacy">Privacy Policy</a></li><li><a href="/terms">Terms</a></li><li><a href="/cookies">Cookies</a></li><li><a href="/disclaimer">Disclaimer</a></li></ul></div>
     </div>
     <p class="fc-copy">Copyright © 2026 Templatewing. All rights reserved.</p>
   </div>
@@ -1206,7 +1206,7 @@ const T=[
   <h2 style="font-size:22px;font-weight:800;margin-bottom:10px">About Templatewing</h2>
   <p style="margin-bottom:10px">Templatewing helps you make vertical story designs from ready-made templates.</p>
   <p style="margin-bottom:16px">Pick a template, add your own photos and words, and make it yours.</p>
-  <p style="margin-bottom:16px;font-size:13px"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+  <p style="margin-bottom:16px;font-size:13px"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
   <form method="dialog"><button style="width:100%;height:40px;border:0;border-radius:10px;background:#0f172a;color:#fff;font-weight:600">Close</button></form>
 </dialog>
 <script id="about-menu">
@@ -1522,8 +1522,8 @@ async function gate(e) {
   e.preventDefault(); e.stopImmediatePropagation();
   await ready;
   if (hasTier(state.member, lock.tier)) location.href = lock.url;
-  else if (!state.user) location.href = "login.html?next=" + encodeURIComponent(location.pathname) + "#signup";
-  else location.href = "pricing.html";
+  else if (!state.user) location.href = "/login?next=" + encodeURIComponent(location.pathname) + "#signup";
+  else location.href = "/pricing";
 }
 document.addEventListener("click", gate, true);
 document.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") gate(e); }, true);
