@@ -28,7 +28,7 @@
   </div>
 </div>
 <script type="module">
-import { auth, requestUpgrade, getMember, effectiveTier, friendlyError, TIERS } from "./membership.js";
+import { auth, requestUpgrade, getMember, effectiveTier, friendlyError, claimPromoPremium, PROMO_DAYS, TIERS } from "./membership.js";
 import { PAYMENT_METHODS, PATHS } from "./membership-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const $ = id => document.getElementById(id);
@@ -50,11 +50,26 @@ function render(){
     </div>`).join("");
   document.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => pick(b.dataset.plan));
 }
-function pick(id){
-  if(PAYMENTS_PAUSED){
-    const p = $("paused"); p.textContent = "Payments are not open yet — we're working on it. Please check back soon!"; p.hidden = false;
-    p.scrollIntoView({behavior:"smooth", block:"center"}); return;
+async function promo(){
+  if(!auth.currentUser){ location.href = PATHS.login + "?next=/" + location.pathname.split("/").pop() + "#signup"; return; }
+  const p = $("paused"); p.hidden = false; p.className = "m-msg ok";
+  p.innerHTML = "<strong>Thank you for choosing TemplateWing! 💜</strong><br>Activating your free Premium…";
+  p.scrollIntoView({behavior:"smooth", block:"center"});
+  try{
+    const r = await claimPromoPremium();
+    const until = r.expires ? r.expires.toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"}) : "";
+    p.innerHTML = r.already
+      ? "<strong>You've already claimed your free Premium.</strong> Thank you for being with us! 💜"
+      : "<strong>Thank you! 🎉 Premium is free for you for "+PROMO_DAYS+" days.</strong><br>Enjoy all templates"+(until?" until "+until:"")+".<br><a class='m-btn' href='"+PATHS.home+"' style='margin-top:12px'>Start creating</a>";
+    current = "premium"; render();
+  }catch(e){
+    p.className = "m-msg err";
+    p.textContent = "Sorry, we couldn't activate it right now. Please try again in a little while.";
+    console.error(e);
   }
+}
+function pick(id){
+  if(PAYMENTS_PAUSED){ return promo(); }
   if(!auth.currentUser){ location.href = PATHS.login + "?next=/" + location.pathname.split("/").pop() + "#signup"; return; }
   chosen = id; $("coTier").textContent = TIERS[id].name; $("checkout").hidden = false; say(""); showMethod();
   $("checkout").scrollIntoView({behavior:"smooth"});

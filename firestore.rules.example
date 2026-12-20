@@ -1,0 +1,43 @@
+// EXAMPLE Firestore rules for the free-Premium launch promo.
+// Copy the `users` block into Firebase Console -> Firestore Database -> Rules and merge it
+// with your existing rules (keep your own rules for upgradeRequests etc.). Then press Publish.
+//
+// What this allows:
+//  - a member can edit only their own name / email / photo
+//  - a member can claim the promo ONCE: tier must become "premium", for at most 31 days
+//  - a member can NEVER change their own role (so nobody can make themselves admin)
+//  - admins (role == "admin") can change anything
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    match /users/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.tier == 'free'
+        && request.resource.data.role == 'member';
+
+      allow update: if request.auth != null && (
+        isAdmin()
+        || (request.auth.uid == uid && (
+              request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['displayName', 'email', 'photoURL'])
+              ||
+              (resource.data.get('promoClaimed', false) == false
+                && request.resource.data.diff(resource.data).affectedKeys()
+                     .hasOnly(['tier', 'tierExpires', 'promoClaimed'])
+                && request.resource.data.tier == 'premium'
+                && request.resource.data.promoClaimed == true
+                && request.resource.data.tierExpires <= request.time + duration.value(31, 'd'))
+        ))
+      );
+    }
+  }
+}
