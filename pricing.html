@@ -52,21 +52,35 @@ function render(){
 }
 async function promo(){
   if(!auth.currentUser){ location.href = PATHS.login + "?next=/" + location.pathname.split("/").pop() + "#signup"; return; }
-  const p = $("paused"); p.hidden = false; p.className = "m-msg ok";
-  p.innerHTML = "<strong>Thank you for choosing TemplateWing! 💜</strong><br>Activating your free Premium…";
-  p.scrollIntoView({behavior:"smooth", block:"center"});
+  const p = $("paused"); p.hidden = true;
   try{
     const r = await claimPromoPremium();
     const until = r.expires ? r.expires.toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"}) : "";
-    p.innerHTML = r.already
-      ? "<strong>You've already claimed your free Premium.</strong> Thank you for being with us! 💜"
-      : "<strong>Thank you! 🎉 Premium is free for you for "+PROMO_DAYS+" days.</strong><br>Enjoy all templates"+(until?" until "+until:"")+".<br><a class='m-btn' href='"+PATHS.home+"' style='margin-top:12px'>Start creating</a>";
+    popup(r.already
+      ? { icon:"💜", title:"You've already claimed it", text:"Your free Premium month was already activated on this account. Thank you for being with us!" }
+      : { icon:"🎉", title:"Congratulations!", text:"You just got Premium free for a month."+(until?" Enjoy every template until <strong>"+until+"</strong>.":"") });
     current = "premium"; render();
   }catch(e){
-    p.className = "m-msg err";
+    p.hidden = false; p.className = "m-msg err";
     p.textContent = "Sorry, we couldn't activate it right now. Please try again in a little while.";
     console.error(e);
   }
+}
+function popup({icon,title,text}){
+  const o = document.createElement("div");
+  o.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:20px";
+  o.innerHTML = `<div role="dialog" aria-modal="true" style="background:#fff;border-radius:20px;max-width:420px;width:100%;padding:34px 28px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:twpop .35s ease">
+    <div style="font-size:64px;line-height:1">${icon}</div>
+    <h2 style="margin:14px 0 8px;font-size:26px">${title}</h2>
+    <p style="margin:0 0 22px;color:#475569;font-size:16px;line-height:1.5">${text}</p>
+    <a class="m-btn" href="${PATHS.home}">Start creating</a>
+    <button type="button" id="twclose" style="display:block;margin:14px auto 0;background:none;border:0;color:#64748b;cursor:pointer;font-size:14px">Close</button>
+  </div>
+  <style>@keyframes twpop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}</style>`;
+  const close = () => o.remove();
+  o.onclick = e => { if(e.target===o) close(); };
+  document.body.appendChild(o);
+  o.querySelector("#twclose").onclick = close;
 }
 function pick(id){
   if(PAYMENTS_PAUSED){ return promo(); }
