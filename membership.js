@@ -89,7 +89,8 @@ export const hasTier = (member, needed) =>
 
 export async function updateMyName(name) {
   await updateProfile(auth.currentUser, { displayName: name });
-  await updateDoc(doc(db, "users", auth.currentUser.uid), { displayName: name });
+  const u = auth.currentUser;
+  await setDoc(doc(db, "users", u.uid), { displayName: name, email: u.email }, { merge: true });
 }
 
 /* Upgrade requests: the member submits a request + payment reference; an admin approves it. */
@@ -123,7 +124,10 @@ export const adminResolveRequest = (id, status) =>
 export function requireLogin() {
   return new Promise(res => onAuthStateChanged(auth, async u => {
     if (!u) { location.href = PATHS.login + "?next=" + encodeURIComponent(location.pathname); return; }
-    res(await getMember(u.uid));
+    // Create the member record if it is missing (older accounts); never hand the page a null.
+    let m = null;
+    try { m = await getMember(u.uid); if (!m) m = { uid: u.uid, ...(await ensureUserDoc(u)) }; } catch (e) { console.error("Member record unavailable:", e); }
+    res(m || { uid: u.uid, email: u.email, displayName: u.displayName || "", tier: "free", role: "member" });
   }));
 }
 
