@@ -807,7 +807,28 @@ html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inli
 /* Plan label on the account button: shows Premium / Pro / Free (no name) */
 html body a[data-auth="account"] .tw-plan{font-weight:700}
 html body a[data-auth="account"].tw-free{color:#475569}
-html body a[data-auth="account"].tw-pro{color:#4338ca !important;background:#eef2ff !important;border:1px solid #c7d2fe !important}
+/* Pro: fire look with a flickering flame and a pulsing glow */
+html body a[data-auth="account"].tw-pro{
+  color:#fff !important;
+  background:linear-gradient(120deg,#ff9100 0%,#ff4d00 50%,#e11d00 100%) !important;background-size:200% 100%;
+  border:1px solid #ff6a00 !important;
+  box-shadow:0 0 0 2px rgba(255,120,0,.25),0 4px 14px rgba(255,80,0,.45);
+  animation:twfire 1.6s ease-in-out infinite alternate;
+}
+html body a[data-auth="account"].tw-pro .tw-plan::before{
+  content:"\1F525";display:inline-block;margin-right:5px;transform-origin:50% 90%;
+  animation:twflame .7s ease-in-out infinite alternate;
+}
+@keyframes twfire{
+  0%{box-shadow:0 0 0 2px rgba(255,120,0,.2),0 3px 10px rgba(255,80,0,.35);background-position:0 0}
+  100%{box-shadow:0 0 0 3px rgba(255,150,0,.35),0 6px 20px rgba(255,60,0,.65);background-position:100% 0}
+}
+@keyframes twflame{
+  0%{transform:scale(1) rotate(-6deg)}
+  50%{transform:scale(1.18,1.3) rotate(5deg)}
+  100%{transform:scale(.95,1.1) rotate(-3deg)}
+}
+@media (prefers-reduced-motion:reduce){html body a[data-auth="account"].tw-pro,html body a[data-auth="account"].tw-pro .tw-plan::before{animation:none}}
 html body a[data-auth="account"].tw-premium{
   color:#fff !important;
   background:linear-gradient(120deg,#6d4aff 0%,#8b5cf6 45%,#c026d3 100%) !important;background-size:200% 100%;
