@@ -803,6 +803,14 @@ html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inli
     </div>
   </div>
 </header>
+<script>
+/* Show the logged-in header instantly (before Firebase finishes loading) if this browser remembers a login */
+try{var tw=JSON.parse(localStorage.getItem("tw_user")||"null");if(tw){
+  document.querySelectorAll("[data-auth='login'],[data-auth='signup']").forEach(function(e){e.hidden=true});
+  document.querySelectorAll("[data-auth='account'],[data-auth='logout']").forEach(function(e){e.hidden=false});
+  document.querySelectorAll("[data-member='name']").forEach(function(e){e.textContent=tw.name||""});
+}}catch(_){}
+</script>
 
 <main id="top" class="max-w-[1100px] mx-auto px-4">
   <section id="hero" data-swapped="1" class="grid lg:grid-cols-[1fr_1.15fr] gap-10 lg:gap-16 items-center pt-10 lg:pt-14 pb-10">
