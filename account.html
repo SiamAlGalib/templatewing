@@ -24,6 +24,11 @@
     <button class="m-btn m-alt" id="out" type="button">Log out</button>
   </div>
 </div></div>
+<div class="m-pop" id="saved" hidden role="status" aria-live="polite"><div class="m-pop-box">
+  <div class="m-tick"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h2>Your name is saved!</h2>
+  <p class="m-sub" style="margin:0">Taking you to the plans…</p>
+</div></div>
 <script type="module">
 import { requireLogin, auth, effectiveTier, updateMyName, logOut, friendlyError, TIERS } from "./membership.js";
 import { PATHS } from "./membership-config.js";
@@ -35,8 +40,15 @@ $("tier").textContent = TIERS[t].name;
 const exp = m.tierExpires?.toDate?.(); if (exp && t !== "free") $("exp").textContent = "· renews/expires " + exp.toLocaleDateString();
 $("verify").hidden = auth.currentUser.emailVerified;
 $("adminLink").hidden = m.role !== "admin";
+function showSaved(){
+  $("saved").hidden = false;
+  setTimeout(() => { location.href = PATHS.pricing; }, 1800);
+}
 $("save").onclick = async () => { const s=$("msg");
-  try{ await updateMyName($("name").value.trim()); s.className="m-msg ok"; s.textContent="Saved."; }catch(e){ s.className="m-msg err"; s.textContent=friendlyError(e); } s.hidden=false; };
+  $("save").disabled = true;
+  try{ await updateMyName($("name").value.trim()); s.hidden = true; showSaved(); }
+  catch(e){ s.className="m-msg err"; s.textContent=friendlyError(e); s.hidden=false; }
+  $("save").disabled = false; };
 $("out").onclick = async () => { await logOut(); location.href = PATHS.home; };
 </script>
 </body></html>
