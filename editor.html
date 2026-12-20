@@ -227,9 +227,11 @@ function draw(clean){
   }
   const own=bgim();
   if(own){
-    const k=Math.max(W/own.naturalWidth,H/own.naturalHeight),w=own.naturalWidth*k,h=own.naturalHeight*k;
-    if(st.layers.some(l=>l.pinkblur))pinkBg(own,w,h);else{bgPut(own,w,h);
-    if(st.layers.some(l=>l.backdrop)){cx.fillStyle='rgba(0,0,0,.25)';cx.fillRect(0,0,W,H)}}
+    const k=Math.max(W/own.naturalWidth,H/own.naturalHeight),bz=frameOn()?1:(st.bgZ||1),w=own.naturalWidth*k*bz,h=own.naturalHeight*k*bz;
+    const bo=frameOn()?[0,0]:bgClamp(w,h);cx.save();cx.translate(bo[0],bo[1]);
+    if(st.layers.some(l=>l.pinkblur))pinkBg(own,w,h);else{bgPut(own,w,h);}
+    cx.restore();
+    if(!st.layers.some(l=>l.pinkblur)&&st.layers.some(l=>l.backdrop)){cx.fillStyle='rgba(0,0,0,.25)';cx.fillRect(0,0,W,H)}
   }
   let n=0;
   st.layers.forEach(l=>{
@@ -1401,7 +1403,7 @@ function saveTpl(){
   sel=null;const hold=imgs,hbg=st.bgImg;if(!keep){imgs={};st.bgImg=undefined}draw(true);
   const t=document.createElement('canvas');t.width=270;t.height=480;t.getContext('2d').drawImage(cv,0,0,270,480);
   const thumb=t.toDataURL('image/jpeg',.8);imgs=hold;st.bgImg=hbg;draw();ui();
-  const tpl={app:'Templatewing',v:2,type:mode||'image',dur,id:'t'+Date.now(),name,cat,w:W,h:H,bg:st.bg,bgImg:keep?st.bgImg:undefined,bgFrame:keep?st.bgFrame:undefined,layers,thumb};
+  const tpl={app:'Templatewing',v:2,type:mode||'image',dur,id:'t'+Date.now(),name,cat,w:W,h:H,bg:st.bg,bgImg:keep?st.bgImg:undefined,bgFrame:keep?st.bgFrame:undefined,bgZ:keep?st.bgZ:undefined,bgX:keep?st.bgX:undefined,bgY:keep?st.bgY:undefined,layers,thumb};
   const L=lib();L.unshift(tpl);
   let ok=true;try{localStorage.setItem('sm_templates',JSON.stringify(L))}catch(e){ok=false}
   dl(name.replace(/[^\w-]+/g,'-')+'.json',new Blob([JSON.stringify(tpl)],{type:'application/json'}));
@@ -1410,7 +1412,7 @@ function saveTpl(){
 }
 function loadTpl(o){
   if(!o||o.v!==2||!Array.isArray(o.layers)){alert('This file was not made with this version of the editor.');return}
-  st={bgImg:o.bgImg,bgFrame:o.bgFrame,bg:o.bg||'#ffffff',layers:o.layers};imgs={};sel=null;
+  st={bgImg:o.bgImg,bgFrame:o.bgFrame,bgZ:o.bgZ,bgX:o.bgX,bgY:o.bgY,bg:o.bg||'#ffffff',layers:o.layers};imgs={};sel=null;
   uid=Math.max(0,...st.layers.map(l=>l.id))+1;
   st.layers.forEach(l=>{if(l.src){const i=new Image();i.onload=draw;i.src=l.src;imgs[l.id]=i}});
   dur=o.dur||8;setMode(o.type==='video'?'video':'image');closeSheet();toast('Opened '+(o.name||'template'));
@@ -1499,6 +1501,7 @@ function bgPut(o,w,h){
   cx.save();bgRR(m,m,fw,fh,r);cx.clip();
   cx.drawImage(o,W/2-dw/2,H/2-dh/2,dw,dh);cx.restore();
 }
+function bgClamp(w,h){const mx=Math.max(0,(w-W)/2),my=Math.max(0,(h-H)/2);return[Math.max(-mx,Math.min(mx,st.bgX||0)),Math.max(-my,Math.min(my,st.bgY||0))]}
 function toggleBgFrame(){st.bgFrame=!frameOn();draw();openBg()}
 /*BGF-END*/
 let bgEl=null;
@@ -2640,7 +2643,7 @@ html #rail span{display:block;font-size:11px;opacity:1;white-space:nowrap}
 
   /* undo and redo */
   let past=[], next=[], now=null, down=false;
-  const snap=()=>JSON.stringify({bg:st.bg,bgImg:st.bgImg,bgFrame:st.bgFrame,layers:st.layers});
+  const snap=()=>JSON.stringify({bg:st.bg,bgImg:st.bgImg,bgFrame:st.bgFrame,bgZ:st.bgZ,bgX:st.bgX,bgY:st.bgY,layers:st.layers});
   function record(){
     if(now===null||down||raf)return;
     const s=snap();
@@ -2648,7 +2651,7 @@ html #rail span{display:block;font-size:11px;opacity:1;white-space:nowrap}
   }
   function restore(s){
     const o=JSON.parse(s);
-    st={bg:o.bg,bgImg:o.bgImg,bgFrame:o.bgFrame,layers:o.layers};imgs={};sel=null;now=s;
+    st={bg:o.bg,bgImg:o.bgImg,bgFrame:o.bgFrame,bgZ:o.bgZ,bgX:o.bgX,bgY:o.bgY,layers:o.layers};imgs={};sel=null;now=s;
     st.layers.forEach(l=>{if(l.src){const i=new Image();i.onload=()=>draw();i.src=l.src;imgs[l.id]=i}});
     ui();draw();
   }
@@ -2775,7 +2778,7 @@ window.addEventListener('load',function(){
   let ready=false,timer=0;
   function save(){
     if(!ready||T!==null||!mode)return;
-    try{put(JSON.stringify({v:2,type:mode,dur:dur,bg:st.bg,bgImg:st.bgImg,bgFrame:st.bgFrame,layers:st.layers})).catch(()=>{})}catch(e){}
+    try{put(JSON.stringify({v:2,type:mode,dur:dur,bg:st.bg,bgImg:st.bgImg,bgFrame:st.bgFrame,bgZ:st.bgZ,bgX:st.bgX,bgY:st.bgY,layers:st.layers})).catch(()=>{})}catch(e){}
   }
   const sched=()=>{clearTimeout(timer);timer=setTimeout(save,600)};
   const d0=draw;
@@ -3143,5 +3146,6 @@ document.getElementById('home-back').addEventListener('click',e=>{
   if(undo && !undo.disabled && !confirm('Go to the home page? Your draft is saved on this device.')) e.preventDefault();
 });
 </script>
+<script src="bg-click.js?v=1"></script>
 <script src="editor-extras.js?v=1"></script></body>
 </html>
