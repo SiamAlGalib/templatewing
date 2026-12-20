@@ -804,6 +804,17 @@ html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inli
   </div>
 </header>
 <script>
+/* Keep the address bar clean: templatewing.com instead of /index.html#top */
+(function(){
+  function clean(){ try{ var p=location.pathname.replace(/index\.html$/,""); if(p!==location.pathname||location.hash==="#top"){ history.replaceState(null,"",(p||"/")+location.search+(location.hash==="#top"?"":location.hash)); } }catch(_){} }
+  clean();
+  document.addEventListener("click",function(e){
+    var a=e.target.closest&&e.target.closest('a[href="#top"]'); if(!a) return;
+    e.preventDefault(); window.scrollTo({top:0,behavior:"smooth"}); clean();
+  });
+})();
+</script>
+<script>
 /* Show the logged-in header instantly (before Firebase finishes loading) if this browser remembers a login */
 try{var tw=JSON.parse(localStorage.getItem("tw_user")||"null");if(tw){
   document.querySelectorAll("[data-auth='login'],[data-auth='signup']").forEach(function(e){e.hidden=true});

@@ -121,7 +121,7 @@ html.tc-loading::after{content:'';position:fixed;top:50%;left:50%;width:36px;hei
 <style id="logo-top">@media(min-width:900px){img[src*="logo.svg?v=12"]{position:fixed !important;top:8px !important;left:50% !important;transform:translateX(-50%);width:140px !important;height:40px !important;max-width:none !important;object-fit:contain;z-index:200}}</style><style id="logo-color">@media(min-width:900px){img[src*="logo.svg?v=12"]{object-position:-9999px 0 !important;background:linear-gradient(90deg,#7c3aed,#ec4899,#f97316) !important;-webkit-mask:url(logo.svg?v=12) center/contain no-repeat;mask:url(logo.svg?v=12) center/contain no-repeat}}</style><style id="rail-black">@media(min-width:900px){:has(> button[onclick*="openStickers"]) > button, :has(> button[onclick*="openStickers"]) > button *{color:#000 !important;opacity:1 !important}:has(> button[onclick*="openStickers"]) > button svg{stroke:#000 !important;stroke-width:2 !important}}</style><style id="rail-space">@media(min-width:900px){:has(> button[onclick*="openStickers"]){padding-top:60px !important;box-sizing:border-box}}</style><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="shortcut icon" href="favicon.ico"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
 <body>
 <div id="top">
-  <a class="ib" href="index.html" aria-label="Back to site">&#10005;</a>
+  <a class="ib" href="/" aria-label="Back to site">&#10005;</a>
   <button class="ttl" id="ttl" onclick="openStart()">Template &#9662;</button>
   <span class="grp"><button class="ghost" id="playbtn" onclick="play()" hidden>&#9654; Play</button><button class="pill" onclick="openSave()">Save template</button></span>
 </div>
@@ -151,7 +151,7 @@ html.tc-loading::after{content:'';position:fixed;top:50%;left:50%;width:36px;hei
       <button class="opt" onclick="setMode('video')"><span class="ico">&#9654;</span><b>Video template</b><small>Photos, text and stickers that animate in. Visitors get a short story video.</small></button>
       <button class="opt" onclick="setMode('image')"><span class="ico">&#9638;</span><b>Image template</b><small>A still story picture. Visitors edit it and download a PNG.</small></button>
     </div>
-    <a class="back2" href="index.html">&larr; Back to site</a>
+    <a class="back2" href="/">&larr; Back to site</a>
   </div>
 </div>
 <input id="one" type="file" accept="image/*" hidden>
@@ -3116,7 +3116,7 @@ if(typeof window.openLayers!=='function'){
 #home-back:hover{opacity:.7}
 @media(max-width:899px){#home-back{display:none}}
 </style>
-<a id="home-back" href="index.html" title="Back to home" aria-label="Back to home"><img src="./wing.svg" alt="TemplateWing"></a>
+<a id="home-back" href="/" title="Back to home" aria-label="Back to home"><img src="./wing.svg" alt="TemplateWing"></a>
 <script id="home-back-js">
 document.getElementById('home-back').addEventListener('click',e=>{
   const undo=document.querySelector('#dk-hist button');
