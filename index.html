@@ -851,8 +851,11 @@ html body a[data-auth="account"].tw-premium .tw-plan::before{content:"\1F451";di
 #bellBtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border-radius:50%;
   background:#fff;color:#334155;border:1px solid #cbd5e1;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:background .2s,border-color .2s,color .2s}
 #bellBtn:hover,#bellBtn[aria-expanded="true"]{background:#f8fafc;border-color:#6366f1;color:#4f46e5}
-#bellDot{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 4px;box-sizing:border-box;border-radius:99px;background:#ef4444;color:#fff;
-  border:2px solid #fff;font:700 10px/15px Inter,system-ui,sans-serif;text-align:center}
+#bellDot{position:absolute;top:-6px;right:-6px;min-width:21px;height:21px;padding:0 5px;box-sizing:border-box;border-radius:99px;background:#ef4444;color:#fff;
+  border:2px solid #fff;font:800 11px/17px Inter,system-ui,sans-serif;text-align:center;animation:nbpulse 1.8s ease-out infinite}
+@keyframes nbpulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}70%{box-shadow:0 0 0 9px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+@media (prefers-reduced-motion:reduce){#bellDot{animation:none}}
+#bellBtn.nb-has{color:#dc2626;border-color:#fca5a5}
 #bellBox{position:absolute;right:0;top:calc(100% + 12px);z-index:70;width:350px;max-width:calc(100vw - 24px);max-height:70vh;overflow:auto;
   background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 16px 40px -8px rgba(15,23,42,.28);font-family:Inter,system-ui,sans-serif}
 #bellBox .nb-head{position:sticky;top:0;background:#fff;padding:13px 16px;font-weight:800;font-size:15px;border-bottom:1px solid #e2e8f0}
@@ -1625,17 +1628,18 @@ document.addEventListener("member-ready", e => {
     });
     const unread = isOpen ? 0 : items.filter(n => !rs.has(n.id)).length;
     dot.hidden = !unread; dot.textContent = unread > 9 ? "9+" : String(unread);
+    btn.classList.toggle("nb-has", !!unread);
   }
   function setOpen(open) {
     box.hidden = !open; btn.setAttribute("aria-expanded", String(open));
-    if (open) { draw(); const rs = readSet(); items.forEach(n => rs.add(n.id)); saveRead(rs); dot.hidden = true; }
+    if (open) { draw(); const rs = readSet(); items.forEach(n => rs.add(n.id)); saveRead(rs); dot.hidden = true; btn.classList.remove("nb-has"); }
   }
   btn.addEventListener("click", e => { e.stopPropagation(); setOpen(box.hidden); });
   document.addEventListener("click", e => { if (!box.hidden && !box.contains(e.target)) setOpen(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !box.hidden) { setOpen(false); btn.focus(); } });
   document.addEventListener("member-ready", async e => {
     const { user, member } = e.detail; if (!user) return;
-    const auto = [{ id: "welcome", title: "Welcome to Templatewing", body: "Pick a template, change the words, add your photo and download your video." }];
+    const auto = [];
     if (!user.emailVerified) auto.unshift({ id: "verify-email", title: "Verify your email", body: "Check your inbox for the verification link." });
     const exp = member && member.tierExpires && member.tierExpires.toDate && member.tierExpires.toDate();
     if (exp && member.tier && member.tier !== "free") {
@@ -1648,7 +1652,8 @@ document.addEventListener("member-ready", e => {
       const posted = await getNotifications(30);
       const mine = effectiveTier(member) || "free";
       const forMe = a => !a || a === "all" || a === mine || (a === "paid" && mine !== "free");
-      items = auto.concat(posted.filter(n => forMe(n.audience)).map(n => ({ id: "n-" + n.id, title: n.title, body: n.body, link: n.link, time: n.createdAt && n.createdAt.toDate && n.createdAt.toDate() })));
+      // newest posted message first, then plan reminders
+      items = posted.filter(n => forMe(n.audience)).map(n => ({ id: "n-" + n.id, title: n.title, body: n.body, link: n.link, time: n.createdAt && n.createdAt.toDate && n.createdAt.toDate() })).concat(auto);
       draw();
     } catch (err) { console.warn("Notifications unavailable:", err); }
   });
