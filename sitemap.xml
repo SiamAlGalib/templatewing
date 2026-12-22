@@ -1,29 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://www.templatewing.com/</loc>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://www.templatewing.com/privacy.html</loc>
-    <lastmod>2026-12-19</lastmod>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://www.templatewing.com/terms.html</loc>
-    <lastmod>2026-12-19</lastmod>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://www.templatewing.com/cookies.html</loc>
-    <lastmod>2026-12-19</lastmod>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://www.templatewing.com/disclaimer.html</loc>
-    <lastmod>2026-12-19</lastmod>
-    <priority>0.3</priority>
-  </url>
+  <url><loc>https://www.templatewing.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://www.templatewing.com/pricing.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.templatewing.com/privacy.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.templatewing.com/terms.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.templatewing.com/cookies.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.templatewing.com/disclaimer.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>
