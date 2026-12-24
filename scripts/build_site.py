@@ -16,6 +16,9 @@ COLLECTION_JS = ROOT / "assets" / "collection-cards.js"
 if not PARTIAL.is_file() or not CSS.is_file() or not JS.is_file() or not COLLECTION_CSS.is_file() or not COLLECTION_JS.is_file():
     raise SystemExit("A shared footer or collection-card asset is missing.")
 FOOTER = PARTIAL.read_text(encoding="utf-8").strip()
+HEADER = (ROOT / "shared" / "site-header.html").read_text(encoding="utf-8").strip()
+HEADER_STYLE = '<link rel="stylesheet" href="/assets/site-header.css">'
+HEADER_SCRIPT = '<script src="/assets/site-header.js" defer></script>'
 STYLE_LINK = '<link rel="stylesheet" href="/assets/site-footer.css?v=2">'
 SCRIPT_TAG = '<script src="/assets/site-footer.js"></script>'
 COLLECTION_STYLE_TAG = '<link rel="stylesheet" href="/assets/collection-cards.css">'
@@ -30,9 +33,16 @@ updated = []
 skipped = []
 for page in sorted(OUT.rglob("*.html")):
     relative = page.relative_to(OUT)
-    if relative.as_posix() == "shared/site-footer.html":
+    if relative.parts[0] == "shared":
         continue
-    replaced, count = FOOTER_RE.subn(FOOTER, page.read_text(encoding="utf-8"))
+    source = page.read_text(encoding="utf-8")
+    if "<!-- site-header -->" in source:
+        source = source.replace("<!-- site-header -->", HEADER, 1)
+        source = source.replace("</head>", HEADER_STYLE + "\n</head>", 1)
+        head, body_end, tail = source.rpartition("</body>")
+        source = head + HEADER_SCRIPT + "\n" + body_end + tail
+    source = source.replace("<!-- site-footer -->", FOOTER, 1)
+    replaced, count = FOOTER_RE.subn(FOOTER, source)
     if count == 0:
         if re.search(r"</body\s*>", replaced, re.I):
             replaced = re.sub(r"</body\s*>", FOOTER + "\n</body>", replaced, count=1, flags=re.I)
