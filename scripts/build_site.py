@@ -16,7 +16,7 @@ COLLECTION_JS = ROOT / "assets" / "collection-cards.js"
 if not PARTIAL.is_file() or not CSS.is_file() or not JS.is_file() or not COLLECTION_CSS.is_file() or not COLLECTION_JS.is_file():
     raise SystemExit("A shared footer or collection-card asset is missing.")
 FOOTER = PARTIAL.read_text(encoding="utf-8").strip()
-STYLE_LINK = '<link rel="stylesheet" href="/assets/site-footer.css">'
+STYLE_LINK = '<link rel="stylesheet" href="/assets/site-footer.css?v=2">'
 SCRIPT_TAG = '<script src="/assets/site-footer.js"></script>'
 COLLECTION_STYLE_TAG = '<link rel="stylesheet" href="/assets/collection-cards.css">'
 COLLECTION_SCRIPT_TAG = '<script src="/assets/collection-cards.js" defer></script>'
