@@ -1,46 +1,87 @@
-// membership.js — drop-in membership system (Firebase Auth + Firestore)
-// Works with any static HTML template. No build step needed.
+
+// membership.js — TemplateWing membership system
+// Firebase Authentication + Firestore
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
 import {
-  getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail, sendEmailVerification,
-  updateProfile, signOut
+  getAuth,
+  onAuthStateChanged,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  GoogleAuthProvider,
+  sendPasswordResetEmail,
+  sendEmailVerification,
+  updateProfile,
+  signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
 import {
-  getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp, collection, addDoc,
-  getDocs, query, orderBy, limit, deleteDoc
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  serverTimestamp,
+  collection,
+  addDoc,
+  getDocs,
+  query,
+  orderBy,
+  limit,
+  deleteDoc,
+  runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig, TIERS, PATHS } from "./membership-config.js";
+
+import {
+  firebaseConfig,
+  TIERS,
+  PATHS
+} from "./membership-config.js";
 
 const app = initializeApp(firebaseConfig);
+
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+
 export { TIERS };
 
-const RANK = Object.fromEntries(Object.keys(TIERS).map((k, i) => [k, i]));
+const RANK = Object.fromEntries(
+  Object.keys(TIERS).map((key, index) => [key, index])
+);
 
 /* ---------- helpers ---------- */
+
 export function friendlyError(e) {
-  const m = {
+  const messages = {
     "auth/email-already-in-use": "That email is already registered. Try logging in.",
     "auth/invalid-email": "Please enter a valid email address.",
     "auth/weak-password": "Password must be at least 6 characters.",
     "auth/invalid-credential": "Wrong email or password.",
     "auth/user-not-found": "No account found with that email.",
     "auth/wrong-password": "Wrong email or password.",
-    "auth/too-many-requests": "Too many attempts. Please wait a bit and try again.",
+    "auth/too-many-requests": "Too many attempts. Please wait and try again.",
     "auth/popup-closed-by-user": "Google sign-in was cancelled.",
-    "auth/network-request-failed": "Network error. Check your connection."
+    "auth/network-request-failed": "Network error. Check your connection.",
+    "permission-denied": "Firebase denied this operation. Check Firestore security rules.",
+    "not-found": "Your membership record could not be found."
   };
-  return m[e.code] || e.message || "Something went wrong.";
+
+  return messages[e.code] || e.message || "Something went wrong.";
 }
 
+/* ---------- user document ---------- */
+
 async function ensureUserDoc(user, extra = {}) {
+  if (!user) throw new Error("User is not authenticated.");
+
   const ref = doc(db, "users", user.uid);
   const snap = await getDoc(ref);
+
   if (!snap.exists()) {
     await setDoc(ref, {
-      email: user.email,
+      email: user.email || "",
       displayName: user.displayName || extra.displayName || "",
       photoURL: user.photoURL || "",
       tier: "free",
@@ -48,151 +89,429 @@ async function ensureUserDoc(user, extra = {}) {
       createdAt: serverTimestamp()
     });
   }
-  return (await getDoc(ref)).data();
+
+  const result = await getDoc(ref);
+
+  if (!result.exists()) {
+    throw new Error("Could not create your membership record.");
+  }
+
+  return {
+    uid: user.uid,
+    ...result.data()
+  };
 }
 
-/* ---------- auth actions ---------- */
+/* ---------- authentication ---------- */
+
 export async function signUp(name, email, password) {
-  const cred = await createUserWithEmailAndPassword(auth, email, password);
-  if (name) await updateProfile(cred.user, { displayName: name });
-  await ensureUserDoc(cred.user, { displayName: name });
-  try { await sendEmailVerification(cred.user); } catch (_) {}
+  const cred = await createUserWithEmailAndPassword(
+    auth,
+    email,
+    password
+  );
+
+  if (name) {
+    await updateProfile(cred.user, {
+      displayName: name
+    });
+  }
+
+  await ensureUserDoc(cred.user, {
+    displayName: name
+  });
+
+  try {
+    await sendEmailVerification(cred.user);
+  } catch (e) {
+    console.warn("Verification email could not be sent:", e);
+  }
+
   return cred.user;
 }
+
 export async function logIn(email, password) {
-  const cred = await signInWithEmailAndPassword(auth, email, password);
+  const cred = await signInWithEmailAndPassword(
+    auth,
+    email,
+    password
+  );
+
   await ensureUserDoc(cred.user);
+
   return cred.user;
 }
+
 export async function googleLogin() {
-  const cred = await signInWithPopup(auth, new GoogleAuthProvider());
+  const cred = await signInWithPopup(
+    auth,
+    new GoogleAuthProvider()
+  );
+
   await ensureUserDoc(cred.user);
+
   return cred.user;
 }
-export const resetPassword = (email) => sendPasswordResetEmail(auth, email);
+
+export const resetPassword = email =>
+  sendPasswordResetEmail(auth, email);
+
 export const logOut = () => signOut(auth);
 
 /* ---------- member data ---------- */
+
 export async function getMember(uid = auth.currentUser?.uid) {
   if (!uid) return null;
-  const s = await getDoc(doc(db, "users", uid));
-  return s.exists() ? { uid, ...s.data() } : null;
+
+  const snap = await getDoc(doc(db, "users", uid));
+
+  return snap.exists()
+    ? { uid, ...snap.data() }
+    : null;
 }
+
 export function effectiveTier(member) {
   if (!member) return null;
-  const exp = member.tierExpires?.toDate?.();
-  if (exp && exp < new Date()) return "free"; // expired subscription falls back to free
+
+  const expires = member.tierExpires?.toDate?.();
+
+  if (expires && expires < new Date()) {
+    return "free";
+  }
+
   return member.tier || "free";
 }
+
 export const hasTier = (member, needed) =>
-  !!member && RANK[effectiveTier(member)] >= RANK[needed];
+  !!member &&
+  (RANK[effectiveTier(member)] ?? 0) >= (RANK[needed] ?? 999);
 
 export async function updateMyName(name) {
-  await updateProfile(auth.currentUser, { displayName: name });
-  const u = auth.currentUser;
-  await setDoc(doc(db, "users", u.uid), { displayName: name, email: u.email }, { merge: true });
+  const user = auth.currentUser;
+
+  if (!user) throw new Error("Please log in.");
+
+  await updateProfile(user, {
+    displayName: name
+  });
+
+  await setDoc(
+    doc(db, "users", user.uid),
+    {
+      displayName: name,
+      email: user.email || ""
+    },
+    { merge: true }
+  );
 }
 
-/* Profile picture: a small resized image kept as a data URL in the member's own record
-   (Firebase Auth can't hold one this long). Pass "" to remove it. */
 export async function updateMyPhoto(photoURL) {
-  const u = auth.currentUser;
-  await setDoc(doc(db, "users", u.uid), { photoURL: photoURL || "", email: u.email }, { merge: true });
+  const user = auth.currentUser;
+
+  if (!user) throw new Error("Please log in.");
+
+  await setDoc(
+    doc(db, "users", user.uid),
+    {
+      photoURL: photoURL || "",
+      email: user.email || ""
+    },
+    { merge: true }
+  );
 }
 
-/* Upgrade requests: the member submits a request + payment reference; an admin approves it. */
+/* ---------- upgrade requests ---------- */
+
 export async function requestUpgrade(tier, paymentRef, method) {
-  await addDoc(collection(db, "upgradeRequests"), {
-    uid: auth.currentUser.uid, email: auth.currentUser.email, tier,
-    paymentRef: paymentRef || "", method: method || "", status: "pending",
+  const user = auth.currentUser;
+
+  if (!user) throw new Error("Please log in.");
+
+  if (!["pro", "premium"].includes(tier)) {
+    throw new Error("Invalid upgrade plan.");
+  }
+
+  return addDoc(collection(db, "upgradeRequests"), {
+    uid: user.uid,
+    email: user.email || "",
+    tier,
+    paymentRef: paymentRef || "",
+    method: method || "",
+    status: "pending",
     createdAt: serverTimestamp()
   });
 }
 
-/* Launch promo: one free 30-day plan (Pro or Premium, the one they picked) per account. Needs a matching Firestore rule. */
+/* ---------- free promotional upgrade ---------- */
+
 export const PROMO_DAYS = 30;
+
 export async function claimPromoPremium(tier = "premium") {
-  if (tier !== "pro" && tier !== "premium") throw new Error("bad-tier");
-  const u = auth.currentUser; if (!u) throw new Error("not-signed-in");
-  const m = await getMember(u.uid);
-  if (m && m.promoClaimed) return { already: true, tier: m.tier, expires: m.tierExpires?.toDate?.() || null };
-  const expires = new Date(Date.now() + PROMO_DAYS * 864e5);
-  await updateDoc(doc(db, "users", u.uid), { tier, tierExpires: expires, promoClaimed: true });
-  return { already: false, tier, expires };
+  if (!["pro", "premium"].includes(tier)) {
+    throw new Error("Invalid promotion plan.");
+  }
+
+  const user = auth.currentUser;
+
+  if (!user) {
+    throw new Error("Please log in before activating your plan.");
+  }
+
+  try {
+    // Repair missing membership documents for older accounts.
+    await ensureUserDoc(user);
+
+    const userRef = doc(db, "users", user.uid);
+
+    // Transaction prevents two simultaneous claims on the same account.
+    const result = await runTransaction(db, async transaction => {
+      const snap = await transaction.get(userRef);
+
+      if (!snap.exists()) {
+        throw new Error("Membership record not found.");
+      }
+
+      const member = snap.data();
+
+      if (member.promoClaimed === true) {
+        return {
+          already: true,
+          tier: member.tier || "free",
+          expires: member.tierExpires?.toDate?.() || null
+        };
+      }
+
+      const expires = new Date(
+        Date.now() + PROMO_DAYS * 24 * 60 * 60 * 1000
+      );
+
+      transaction.update(userRef, {
+        tier,
+        tierExpires: expires,
+        promoClaimed: true
+      });
+
+      return {
+        already: false,
+        tier,
+        expires
+      };
+    });
+
+    console.log("TemplateWing promotion result:", result);
+
+    return result;
+
+  } catch (error) {
+    console.error("TemplateWing promotion activation failed:", {
+      code: error.code || "unknown",
+      message: error.message,
+      uid: user.uid
+    });
+
+    throw error;
+  }
 }
 
 /* ---------- admin ---------- */
+
 export async function adminListUsers() {
-  const s = await getDocs(query(collection(db, "users"), orderBy("createdAt", "desc"), limit(200)));
-  return s.docs.map(d => ({ uid: d.id, ...d.data() }));
-}
-export async function adminListRequests() {
-  const s = await getDocs(query(collection(db, "upgradeRequests"), orderBy("createdAt", "desc"), limit(100)));
-  return s.docs.map(d => ({ id: d.id, ...d.data() }));
-}
-export async function adminSetTier(uid, tier, days) {
-  const data = { tier };
-  if (days && tier !== "free") data.tierExpires = new Date(Date.now() + days * 864e5);
-  else data.tierExpires = null;
-  await updateDoc(doc(db, "users", uid), data);
-}
-export const adminResolveRequest = (id, status) =>
-  updateDoc(doc(db, "upgradeRequests", id), { status });
+  const snap = await getDocs(
+    query(
+      collection(db, "users"),
+      orderBy("createdAt", "desc"),
+      limit(200)
+    )
+  );
 
-/* ---------- notifications ----------
-   Messages you post from the admin page. Every signed-in member can read them. */
-export async function getNotifications(max = 20) {
-  const s = await getDocs(query(collection(db, "notifications"), orderBy("createdAt", "desc"), limit(max)));
-  return s.docs.map(d => ({ id: d.id, ...d.data() }));
-}
-/* audience: "all" | "free" | "pro" | "premium" | "paid" (Pro + Premium) */
-export const adminPostNotification = (title, body, link, audience = "all") =>
-  addDoc(collection(db, "notifications"), {
-    title, body: body || "", link: link || "", audience, createdAt: serverTimestamp(), author: auth.currentUser.uid
-  });
-export const adminDeleteNotification = id => deleteDoc(doc(db, "notifications", id));
-
-/* ---------- page guards ---------- */
-export function requireLogin() {
-  return new Promise(res => onAuthStateChanged(auth, async u => {
-    if (!u) { location.href = PATHS.login + "?next=" + encodeURIComponent(location.pathname); return; }
-    // Create the member record if it is missing (older accounts); never hand the page a null.
-    let m = null;
-    try { m = await getMember(u.uid); if (!m) m = { uid: u.uid, ...(await ensureUserDoc(u)) }; } catch (e) { console.error("Member record unavailable:", e); }
-    res(m || { uid: u.uid, email: u.email, displayName: u.displayName || "", tier: "free", role: "member" });
+  return snap.docs.map(d => ({
+    uid: d.id,
+    ...d.data()
   }));
 }
 
-/* ---------- auto UI wiring (works on any template page) ----------
-   <a data-auth="login">      shown when logged out
-   <a data-auth="account">    shown when logged in
-   <button data-auth="logout">
-   <span data-member="name|email|tier">
-   <div data-require-tier="pro"> locked content (hidden unless member has tier); 
-       optional <div data-locked-msg> sibling inside gets shown instead.       */
+export async function adminListRequests() {
+  const snap = await getDocs(
+    query(
+      collection(db, "upgradeRequests"),
+      orderBy("createdAt", "desc"),
+      limit(100)
+    )
+  );
+
+  return snap.docs.map(d => ({
+    id: d.id,
+    ...d.data()
+  }));
+}
+
+export async function adminSetTier(uid, tier, days) {
+  if (!TIERS[tier]) throw new Error("Invalid membership tier.");
+
+  const data = { tier };
+
+  if (days && tier !== "free") {
+    data.tierExpires = new Date(
+      Date.now() + days * 24 * 60 * 60 * 1000
+    );
+  } else {
+    data.tierExpires = null;
+  }
+
+  await updateDoc(doc(db, "users", uid), data);
+}
+
+export const adminResolveRequest = (id, status) =>
+  updateDoc(doc(db, "upgradeRequests", id), { status });
+
+/* ---------- notifications ---------- */
+
+export async function getNotifications(max = 20) {
+  const snap = await getDocs(
+    query(
+      collection(db, "notifications"),
+      orderBy("createdAt", "desc"),
+      limit(max)
+    )
+  );
+
+  return snap.docs.map(d => ({
+    id: d.id,
+    ...d.data()
+  }));
+}
+
+export const adminPostNotification = (
+  title,
+  body,
+  link,
+  audience = "all"
+) =>
+  addDoc(collection(db, "notifications"), {
+    title,
+    body: body || "",
+    link: link || "",
+    audience,
+    createdAt: serverTimestamp(),
+    author: auth.currentUser.uid
+  });
+
+export const adminDeleteNotification = id =>
+  deleteDoc(doc(db, "notifications", id));
+
+/* ---------- page guards ---------- */
+
+export function requireLogin() {
+  return new Promise(resolve => {
+    onAuthStateChanged(auth, async user => {
+      if (!user) {
+        location.href =
+          PATHS.login +
+          "?next=" +
+          encodeURIComponent(location.pathname);
+
+        return;
+      }
+
+      let member = null;
+
+      try {
+        member = await getMember(user.uid);
+
+        if (!member) {
+          member = await ensureUserDoc(user);
+        }
+      } catch (error) {
+        console.error("Member record unavailable:", error);
+      }
+
+      resolve(
+        member || {
+          uid: user.uid,
+          email: user.email,
+          displayName: user.displayName || "",
+          tier: "free",
+          role: "member"
+        }
+      );
+    });
+  });
+}
+
+/* ---------- automatic UI wiring ---------- */
+
 export function wireUI() {
   onAuthStateChanged(auth, async user => {
-    // Update the header straight away from the login itself; the database record follows.
-    try { user ? localStorage.setItem("tw_user", JSON.stringify({ name: user.displayName || (user.email || "").split("@")[0] })) : (localStorage.removeItem("tw_user"), localStorage.removeItem("tw_photo"), localStorage.removeItem("tw_notes")); } catch (_) {}
-    document.querySelectorAll("[data-auth='login'],[data-auth='signup']").forEach(e => e.hidden = !!user);
-    document.querySelectorAll("[data-auth='account'],[data-auth='logout'],[data-auth='bell']").forEach(e => e.hidden = !user);
-    if (user) document.querySelectorAll("[data-member='name']").forEach(e => e.textContent = user.displayName || (user.email || "").split("@")[0]);
+    try {
+      if (user) {
+        localStorage.setItem(
+          "tw_user",
+          JSON.stringify({
+            name:
+              user.displayName ||
+              (user.email || "").split("@")[0]
+          })
+        );
+      } else {
+        localStorage.removeItem("tw_user");
+        localStorage.removeItem("tw_photo");
+        localStorage.removeItem("tw_notes");
+      }
+    } catch (_) {}
+
+    document
+      .querySelectorAll("[data-auth='login'],[data-auth='signup']")
+      .forEach(e => e.hidden = !!user);
+
+    document
+      .querySelectorAll("[data-auth='account'],[data-auth='logout'],[data-auth='bell']")
+      .forEach(e => e.hidden = !user);
+
     let member = null;
-    try { member = user ? await getMember(user.uid) : null; } catch (e) { console.error("Member record unavailable:", e); }
+
+    try {
+      member = user ? await getMember(user.uid) : null;
+    } catch (error) {
+      console.error("Member record unavailable:", error);
+    }
+
     document.querySelectorAll("[data-member]").forEach(e => {
-      const k = e.dataset.member;
-      e.textContent = !member ? "" :
-        k === "name" ? (member.displayName || (member.email || "").split("@")[0]) :
-        k === "email" ? member.email :
-        k === "tier" ? (TIERS[effectiveTier(member)]?.name || "") : "";
+      const key = e.dataset.member;
+
+      e.textContent = !member
+        ? ""
+        : key === "name"
+          ? member.displayName || (member.email || "").split("@")[0]
+          : key === "email"
+            ? member.email || ""
+            : key === "tier"
+              ? (TIERS[effectiveTier(member)]?.name || "")
+              : "";
     });
+
     document.querySelectorAll("[data-require-tier]").forEach(e => {
       const ok = hasTier(member, e.dataset.requireTier);
+
       e.hidden = !ok;
+
       const msg = e.parentElement.querySelector("[data-locked-msg]");
+
       if (msg) msg.hidden = ok;
     });
-    document.querySelectorAll("[data-auth='logout']").forEach(b => b.onclick = async () => { await logOut(); location.href = PATHS.home; });
-    document.dispatchEvent(new CustomEvent("member-ready", { detail: { user, member } }));
+
+    document
+      .querySelectorAll("[data-auth='logout']")
+      .forEach(button => {
+        button.onclick = async () => {
+          await logOut();
+          location.href = PATHS.home;
+        };
+      });
+
+    document.dispatchEvent(
+      new CustomEvent("member-ready", {
+        detail: { user, member }
+      })
+    );
   });
 }
