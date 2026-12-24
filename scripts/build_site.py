@@ -10,12 +10,16 @@ OUT = ROOT / ".site"
 PARTIAL = ROOT / "shared" / "site-footer.html"
 CSS = ROOT / "assets" / "site-footer.css"
 JS = ROOT / "assets" / "site-footer.js"
+COLLECTION_CSS = ROOT / "assets" / "collection-cards.css"
+COLLECTION_JS = ROOT / "assets" / "collection-cards.js"
 
-if not PARTIAL.is_file() or not CSS.is_file() or not JS.is_file():
-    raise SystemExit("Shared footer partial, stylesheet, or script is missing.")
+if not PARTIAL.is_file() or not CSS.is_file() or not JS.is_file() or not COLLECTION_CSS.is_file() or not COLLECTION_JS.is_file():
+    raise SystemExit("A shared footer or collection-card asset is missing.")
 FOOTER = PARTIAL.read_text(encoding="utf-8").strip()
 STYLE_LINK = '<link rel="stylesheet" href="/assets/site-footer.css">'
 SCRIPT_TAG = '<script src="/assets/site-footer.js"></script>'
+COLLECTION_STYLE_TAG = '<link rel="stylesheet" href="/assets/collection-cards.css">'
+COLLECTION_SCRIPT_TAG = '<script src="/assets/collection-cards.js" defer></script>'
 FOOTER_RE = re.compile(r"<footer\b[^>]*>.*?</footer\s*>", re.I | re.S)
 
 if OUT.exists():
@@ -36,6 +40,12 @@ for page in sorted(OUT.rglob("*.html")):
             skipped.append(str(relative))
             print(f"SKIP (no body close): {relative}", file=sys.stderr)
             continue
+    # Collection pages reuse the homepage card sizing and hover motion.
+    if ".tw-grid" in replaced:
+        if "assets/collection-cards.css" not in replaced:
+            replaced = re.sub(r"</head\\s*>", COLLECTION_STYLE_TAG + "\\n</head>", replaced, count=1, flags=re.I)
+        if "assets/collection-cards.js" not in replaced:
+            replaced = re.sub(r"</body\\s*>", COLLECTION_SCRIPT_TAG + "\\n</body>", replaced, count=1, flags=re.I)
     # Remove the old page-specific homepage footer stylesheet, if present.
     replaced = re.sub(r'<style\b[^>]*id=["\']footer-clear["\'][^>]*>.*?</style\s*>', "", replaced, flags=re.I | re.S)
     if "site-footer.css" not in replaced:
