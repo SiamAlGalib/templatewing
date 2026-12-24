@@ -1,0 +1,11 @@
+/* Shared collection-card presentation copied from the homepage's final #grid card rules.
+   The homepage itself is deliberately not loaded through this stylesheet. */
+.tw-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important}
+.tw-grid .tw-card{position:relative;display:block;min-width:0;overflow:hidden;border:0!important;border-radius:12px!important;background:#0f172a!important;color:#fff!important;text-decoration:none!important;box-shadow:none!important;transform:translateY(0);transition:transform .25s ease,box-shadow .25s ease!important;cursor:pointer}
+.tw-grid .tw-card:hover,.tw-grid .tw-card:focus-visible{transform:translateY(-4px);box-shadow:0 14px 28px -12px rgba(15,23,42,.45)!important;outline:none}
+.tw-grid .tw-card img{display:block!important;width:100%!important;height:auto!important;aspect-ratio:9/16!important;object-fit:cover!important;object-position:center!important;background:#0f172a!important}
+.tw-grid .tw-card>span{display:block!important;min-height:48px;padding:13px 14px!important;background:#fff!important;color:#0f172a!important;font-family:Inter,Poppins,system-ui,sans-serif!important;font-size:14px!important;font-weight:600!important;line-height:1.25!important}
+.tw-grid .tw-card>span>span[aria-hidden="true"]{display:inline!important;padding:0!important}
+@media(max-width:1023px){.tw-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:640px){.tw-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.tw-grid .tw-card>span{font-size:13px!important;padding:11px 10px!important}}
+@media(prefers-reduced-motion:reduce){.tw-grid .tw-card{transition:none!important}.tw-grid .tw-card:hover,.tw-grid .tw-card:focus-visible{transform:none}}
