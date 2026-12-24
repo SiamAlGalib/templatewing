@@ -24,6 +24,8 @@ updated = []
 skipped = []
 for page in sorted(OUT.rglob("*.html")):
     relative = page.relative_to(OUT)
+    if relative.as_posix() == "shared/site-footer.html":
+        continue
     source = page.read_text(encoding="utf-8")
     replaced, count = FOOTER_RE.subn(FOOTER, source)
     if count == 0:
