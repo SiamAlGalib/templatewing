@@ -14,6 +14,7 @@ if not PARTIAL.is_file() or not CSS.is_file():
     raise SystemExit("Shared footer partial or stylesheet is missing.")
 FOOTER = PARTIAL.read_text(encoding="utf-8").strip()
 STYLE_LINK = '<link rel="stylesheet" href="/assets/site-footer.css">'
+SCRIPT_TAG = '<script src="/assets/site-footer.js"></script>'
 FOOTER_RE = re.compile(r"<footer\b[^>]*>.*?</footer\s*>", re.I | re.S)
 
 if OUT.exists():
@@ -43,6 +44,13 @@ for page in sorted(OUT.rglob("*.html")):
         else:
             skipped.append(str(relative))
             print(f"SKIP (no head close): {relative}", file=sys.stderr)
+            continue
+    if "assets/site-footer.js" not in replaced:
+        if re.search(r"</body\\s*>", replaced, re.I):
+            replaced = re.sub(r"</body\\s*>", SCRIPT_TAG + "\\n</body>", replaced, count=1, flags=re.I)
+        else:
+            skipped.append(str(relative))
+            print(f"SKIP (no body close for footer script): {relative}", file=sys.stderr)
             continue
     page.write_text(replaced, encoding="utf-8")
     updated.append(str(relative))
