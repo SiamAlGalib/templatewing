@@ -1,108 +1,557 @@
+
 <!doctype html>
-<html lang="en"><head>
-<script>try{var p=location.pathname;if(/\.html$/.test(p)&&!/\/editor\.html$/.test(p)){history.replaceState(null,"",p.replace(/\.html$/,"")+location.search+location.hash)}}catch(_){}</script>
+<html lang="en">
+<head>
+  <script>
+    try {
+      var p = location.pathname;
+      if (/\.html$/.test(p) && !/\/editor\.html$/.test(p)) {
+        history.replaceState(
+          null,
+          "",
+          p.replace(/\.html$/, "") + location.search + location.hash
+        );
+      }
+    } catch (_) {}
+  </script>
 
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TemplateWing Pricing | Plans for Story Video Templates</title>
-<meta name="description" content="Explore TemplateWing plans for creating animated story videos. Compare available access and choose the plan that fits how you create social media stories.">
-<meta name="robots" content="index,follow">
-<link rel="canonical" href="https://www.templatewing.com/pricing">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="membership.css">
-</head><body class="m-page">
-<!-- site-header -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
 
-<div class="m-wrap m-wide">
-  <div style="text-align:center"><h1>Choose your plan</h1><p class="m-sub">Upgrade any time. Your access is activated as soon as your payment is confirmed.</p></div>
-  <div id="paused" class="m-msg err" hidden style="max-width:520px;margin:0 auto 18px;text-align:center"></div>
-  <div class="m-plans" id="plans"></div>
+  <title>TemplateWing Pricing | Plans for Story Video Templates</title>
 
-  <div class="m-card" id="checkout" hidden style="max-width:520px;margin:0 auto">
-    <h2>Upgrade to <span id="coTier"></span></h2>
-    <div id="msg" class="m-msg" hidden></div>
-    <label class="m-field"><span>Payment method</span><select id="method"></select></label>
-    <p class="m-sub" id="instr"></p>
-    <a class="m-btn m-alt" id="payLink" target="_blank" rel="noopener" hidden style="margin-bottom:14px">Open checkout page</a>
-    <label class="m-field"><span>Transaction / order ID</span><input id="ref" placeholder="Paste your payment reference"></label>
-    <button class="m-btn" id="send" type="button">I've paid — submit for approval</button>
+  <meta name="description" content="Explore TemplateWing plans for creating animated story videos. Compare available access and choose the plan that fits how you create social media stories.">
+
+  <meta name="robots" content="index,follow">
+
+  <link rel="canonical" href="https://www.templatewing.com/pricing">
+
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+  >
+
+  <link rel="stylesheet" href="membership.css">
+</head>
+
+<body class="m-page">
+
+  <!-- Site header -->
+
+  <div class="m-wrap m-wide">
+
+    <div style="text-align:center">
+      <h1>Choose your plan</h1>
+      <p class="m-sub">
+        Upgrade any time. Your access is activated as soon as your payment is confirmed.
+      </p>
+    </div>
+
+    <div
+      id="paused"
+      class="m-msg err"
+      hidden
+      style="max-width:520px;margin:0 auto 18px;text-align:center"
+    ></div>
+
+    <div class="m-plans" id="plans"></div>
+
+    <div
+      class="m-card"
+      id="checkout"
+      hidden
+      style="max-width:520px;margin:0 auto"
+    >
+      <h2>Upgrade to <span id="coTier"></span></h2>
+
+      <div id="msg" class="m-msg" hidden></div>
+
+      <label class="m-field">
+        <span>Payment method</span>
+        <select id="method"></select>
+      </label>
+
+      <p class="m-sub" id="instr"></p>
+
+      <a
+        class="m-btn m-alt"
+        id="payLink"
+        target="_blank"
+        rel="noopener"
+        hidden
+        style="margin-bottom:14px"
+      >
+        Open checkout page
+      </a>
+
+      <label class="m-field">
+        <span>Transaction / order ID</span>
+        <input
+          id="ref"
+          placeholder="Paste your payment reference"
+        >
+      </label>
+
+      <button class="m-btn" id="send" type="button">
+        I've paid — submit for approval
+      </button>
+    </div>
+
   </div>
-</div>
-<script type="module">
-import { auth, requestUpgrade, getMember, effectiveTier, friendlyError, claimPromoPremium, PROMO_DAYS, TIERS } from "./js/membership.js";
-import { PAYMENT_METHODS, PATHS } from "./js/membership-config.js";
-import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-const $ = id => document.getElementById(id);
-const say = (t, ok) => { const m=$("msg"); m.hidden=!t; m.textContent=t||""; m.className="m-msg "+(ok?"ok":"err"); };
-let chosen = null, current = null;
-// Set to false to turn paid upgrades back on.
-const PAYMENTS_PAUSED = true;
 
-function render(){
-  $("plans").innerHTML = Object.entries(TIERS).map(([id,t]) => `
-    <div class="m-card m-plan ${t.featured?"featured":""}">
-      ${t.featured?'<span class="m-badge">Most popular</span>':""}
-      <h2>${t.name}</h2>
-      <div class="m-price">${t.price}<small>${t.period}</small></div>
-      <ul>${t.perks.map(p=>`<li>${p}</li>`).join("")}</ul>
-      ${id==="free"
-        ? `<a class="m-btn m-alt" href="${PATHS.home}">Continue with Free</a>`
-        : `<button class="m-btn ${id===current?"m-alt":""}" data-plan="${id}" ${id===current?"disabled":""}>${id===current?"Current plan":"Choose "+t.name}</button>`}
-    </div>`).join("");
-  document.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => pick(b.dataset.plan));
-}
-async function promo(id){
-  if(!auth.currentUser){ location.href = PATHS.login + "?next=/" + location.pathname.split("/").pop() + "#signup"; return; }
-  const p = $("paused"); p.hidden = true;
-  try{
-    const r = await claimPromoPremium(id);
-    const until = r.expires ? r.expires.toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"}) : "";
-    popup(r.already
-      ? { icon:"💜", title:"You've already claimed it", text:"Your free Premium month was already activated on this account. Thank you for being with us!" }
-      : { icon:"🎉", title:"Congratulations!", text:"You just got "+TIERS[r.tier].name+" free for a month."+(until?" Enjoy every template until <strong>"+until+"</strong>.":"") });
-    current = r.tier; render();
-  }catch(e){
-    p.hidden = false; p.className = "m-msg err";
-    p.textContent = "Sorry, we couldn't activate it right now. Please try again in a little while.";
-    console.error(e);
-  }
-}
-function popup({icon,title,text}){
-  const o = document.createElement("div");
-  o.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:20px";
-  o.innerHTML = `<div role="dialog" aria-modal="true" style="background:#fff;border-radius:20px;max-width:420px;width:100%;padding:34px 28px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:twpop .35s ease">
-    <div style="font-size:64px;line-height:1">${icon}</div>
-    <h2 style="margin:14px 0 8px;font-size:26px">${title}</h2>
-    <p style="margin:0 0 22px;color:#475569;font-size:16px;line-height:1.5">${text}</p>
-    <a class="m-btn" href="${PATHS.home}">Start creating</a>
-    <button type="button" id="twclose" style="display:block;margin:14px auto 0;background:none;border:0;color:#64748b;cursor:pointer;font-size:14px">Close</button>
-  </div>
-  <style>@keyframes twpop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}</style>`;
-  const close = () => o.remove();
-  o.onclick = e => { if(e.target===o) close(); };
-  document.body.appendChild(o);
-  o.querySelector("#twclose").onclick = close;
-}
-function pick(id){
-  if(PAYMENTS_PAUSED){ return promo(id); }
-  if(!auth.currentUser){ location.href = PATHS.login + "?next=/" + location.pathname.split("/").pop() + "#signup"; return; }
-  chosen = id; $("coTier").textContent = TIERS[id].name; $("checkout").hidden = false; say(""); showMethod();
-  $("checkout").scrollIntoView({behavior:"smooth"});
-}
-$("method").innerHTML = PAYMENT_METHODS.map(m=>`<option value="${m.id}">${m.label}</option>`).join("");
-function showMethod(){
-  const m = PAYMENT_METHODS.find(x=>x.id===$("method").value);
-  const link = (m.links && m.links[chosen]) || m.link;   // per-plan link wins over a single link
-  $("instr").textContent = m.instructions || ""; $("payLink").hidden = !link; if(link) $("payLink").href = link;
-}
-$("method").onchange = showMethod; showMethod();
-$("send").onclick = async () => {
-  const ref = $("ref").value.trim(); if(!ref) return say("Please paste your transaction ID so we can verify the payment.");
-  $("send").disabled = true;
-  try{ await requestUpgrade(chosen, ref, $("method").value);
-    say("Request sent! You'll get access once we verify your payment (usually within a few hours).", true); $("ref").value="";
-  }catch(e){ say(friendlyError(e)); } $("send").disabled = false;
-};
-onAuthStateChanged(auth, async u => { current = u ? effectiveTier(await getMember(u.uid)) : null; render(); });
-render();
-</script>
-</body></html>
+  <script type="module">
+
+    import {
+      auth,
+      requestUpgrade,
+      getMember,
+      effectiveTier,
+      friendlyError,
+      claimPromoPremium,
+      PROMO_DAYS,
+      TIERS
+    } from "./js/membership.js";
+
+    import {
+      PAYMENT_METHODS,
+      PATHS
+    } from "./js/membership-config.js";
+
+    import {
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const $ = id => document.getElementById(id);
+
+    const say = (t, ok) => {
+      const m = $("msg");
+      m.hidden = !t;
+      m.textContent = t || "";
+      m.className = "m-msg " + (ok ? "ok" : "err");
+    };
+
+    let chosen = null;
+    let current = null;
+
+    // Set to false to turn paid upgrades back on.
+    const PAYMENTS_PAUSED = true;
+
+    /* ---------- PLAN RENDERING ---------- */
+
+    function render() {
+      $("plans").innerHTML = Object.entries(TIERS)
+        .map(([id, t]) => `
+          <div class="m-card m-plan ${t.featured ? "featured" : ""}">
+
+            ${t.featured
+              ? '<span class="m-badge">Most popular</span>'
+              : ""
+            }
+
+            <h2>${t.name}</h2>
+
+            <div class="m-price">
+              ${t.price}
+              <small>${t.period}</small>
+            </div>
+
+            <ul>
+              ${t.perks.map(p => `<li>${p}</li>`).join("")}
+            </ul>
+
+            ${
+              id === "free"
+                ? `<a class="m-btn m-alt" href="${PATHS.home}">
+                     Continue with Free
+                   </a>`
+                : `
+                  <button
+                    class="m-btn ${id === current ? "m-alt" : ""}"
+                    data-plan="${id}"
+                    ${id === current ? "disabled" : ""}
+                  >
+                    ${id === current ? "Current plan" : "Choose " + t.name}
+                  </button>
+                `
+            }
+
+          </div>
+        `)
+        .join("");
+
+      document.querySelectorAll("[data-plan]").forEach(button => {
+        button.onclick = () => pick(button.dataset.plan);
+      });
+    }
+
+    /* ---------- PROMOTIONAL ACTIVATION ---------- */
+
+    async function promo(id) {
+
+      if (!auth.currentUser) {
+        location.href =
+          PATHS.login +
+          "?next=/" +
+          location.pathname.split("/").pop() +
+          "#signup";
+
+        return;
+      }
+
+      const p = $("paused");
+      p.hidden = true;
+
+      // Show loading popup immediately.
+      const loading = popup({
+        icon: "⏳",
+        title: "Activating your plan...",
+        text:
+          "Please wait while we activate your free " +
+          TIERS[id].name +
+          " membership.",
+        loading: true
+      });
+
+      try {
+
+        // Wait for Firebase confirmation.
+        const result = await claimPromoPremium(id);
+
+        // Remove loading popup only after Firebase responds.
+        loading.close();
+
+        const until = result.expires
+          ? result.expires.toLocaleDateString(undefined, {
+              day: "numeric",
+              month: "long",
+              year: "numeric"
+            })
+          : "";
+
+        if (result.already) {
+
+          popup({
+            icon: "💜",
+            title: "You've already claimed it",
+            text:
+              "Your free promotional membership was already activated on this account."
+          });
+
+        } else {
+
+          popup({
+            icon: "🎉",
+            title: "Congratulations!",
+            text:
+              "You just got " +
+              TIERS[result.tier].name +
+              " free for a month." +
+              (
+                until
+                  ? " Enjoy every template until <strong>" +
+                    until +
+                    "</strong>."
+                  : ""
+              )
+          });
+
+        }
+
+        current = result.tier;
+        render();
+
+      } catch (error) {
+
+        loading.close();
+
+        p.hidden = false;
+        p.className = "m-msg err";
+
+        p.textContent =
+          "Sorry, we couldn't activate it right now. Please try again in a little while.";
+
+        console.error(
+          "TemplateWing promotion activation failed:",
+          error
+        );
+
+      }
+    }
+
+    /* ---------- POPUP ---------- */
+
+    function popup({
+      icon,
+      title,
+      text,
+      loading = false
+    }) {
+
+      const overlay = document.createElement("div");
+
+      overlay.style.cssText = `
+        position:fixed;
+        inset:0;
+        z-index:9999;
+        background:rgba(15,23,42,.6);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:20px;
+      `;
+
+      overlay.innerHTML = `
+        <div
+          role="dialog"
+          aria-modal="true"
+          style="
+            background:#fff;
+            border-radius:20px;
+            max-width:420px;
+            width:100%;
+            padding:34px 28px;
+            text-align:center;
+            box-shadow:0 20px 60px rgba(0,0,0,.35);
+            animation:twpop .25s ease;
+          "
+        >
+
+          <div style="font-size:64px;line-height:1">
+            ${icon}
+          </div>
+
+          <h2 style="margin:14px 0 8px;font-size:26px">
+            ${title}
+          </h2>
+
+          <p style="
+            margin:0 0 22px;
+            color:#475569;
+            font-size:16px;
+            line-height:1.5;
+          ">
+            ${text}
+          </p>
+
+          ${
+            loading
+              ? `
+                <div style="
+                  font-size:13px;
+                  color:#64748b;
+                  margin-top:12px;
+                ">
+                  Connecting securely...
+                </div>
+
+                <div class="tw-loader"></div>
+              `
+              : `
+                <a class="m-btn" href="${PATHS.home}">
+                  Start creating
+                </a>
+
+                <button
+                  type="button"
+                  id="twclose"
+                  style="
+                    display:block;
+                    margin:14px auto 0;
+                    background:none;
+                    border:0;
+                    color:#64748b;
+                    cursor:pointer;
+                    font-size:14px;
+                  "
+                >
+                  Close
+                </button>
+              `
+          }
+
+        </div>
+
+        <style>
+
+          @keyframes twpop {
+            from {
+              transform:scale(.85);
+              opacity:0;
+            }
+
+            to {
+              transform:scale(1);
+              opacity:1;
+            }
+          }
+
+          .tw-loader {
+            width:28px;
+            height:28px;
+            margin:18px auto 0;
+            border:3px solid #e2e8f0;
+            border-top-color:#5145e5;
+            border-radius:50%;
+            animation:twspin .7s linear infinite;
+          }
+
+          @keyframes twspin {
+            to {
+              transform:rotate(360deg);
+            }
+          }
+
+        </style>
+      `;
+
+      document.body.appendChild(overlay);
+
+      const close = () => overlay.remove();
+
+      if (!loading) {
+
+        overlay.onclick = event => {
+          if (event.target === overlay) {
+            close();
+          }
+        };
+
+        overlay.querySelector("#twclose").onclick = close;
+
+      }
+
+      return { close };
+    }
+
+    /* ---------- PLAN SELECTION ---------- */
+
+    function pick(id) {
+
+      if (PAYMENTS_PAUSED) {
+        return promo(id);
+      }
+
+      if (!auth.currentUser) {
+        location.href =
+          PATHS.login +
+          "?next=/" +
+          location.pathname.split("/").pop() +
+          "#signup";
+
+        return;
+      }
+
+      chosen = id;
+
+      $("coTier").textContent = TIERS[id].name;
+      $("checkout").hidden = false;
+
+      say("");
+      showMethod();
+
+      $("checkout").scrollIntoView({
+        behavior: "smooth"
+      });
+    }
+
+    /* ---------- PAYMENT METHODS ---------- */
+
+    $("method").innerHTML = PAYMENT_METHODS
+      .map(method => `
+        <option value="${method.id}">
+          ${method.label}
+        </option>
+      `)
+      .join("");
+
+    function showMethod() {
+
+      const method = PAYMENT_METHODS.find(
+        item => item.id === $("method").value
+      );
+
+      if (!method) return;
+
+      const link =
+        (method.links && method.links[chosen]) ||
+        method.link;
+
+      $("instr").textContent =
+        method.instructions || "";
+
+      $("payLink").hidden = !link;
+
+      if (link) {
+        $("payLink").href = link;
+      }
+    }
+
+    $("method").onchange = showMethod;
+
+    showMethod();
+
+    /* ---------- PAYMENT SUBMISSION ---------- */
+
+    $("send").onclick = async () => {
+
+      const ref = $("ref").value.trim();
+
+      if (!ref) {
+        return say(
+          "Please paste your transaction ID so we can verify the payment."
+        );
+      }
+
+      $("send").disabled = true;
+
+      try {
+
+        await requestUpgrade(
+          chosen,
+          ref,
+          $("method").value
+        );
+
+        say(
+          "Request sent! You'll get access once we verify your payment (usually within a few hours).",
+          true
+        );
+
+        $("ref").value = "";
+
+      } catch (error) {
+
+        say(friendlyError(error));
+
+      }
+
+      $("send").disabled = false;
+    };
+
+    /* ---------- AUTHENTICATION STATE ---------- */
+
+    onAuthStateChanged(auth, async user => {
+
+      try {
+
+        current = user
+          ? effectiveTier(await getMember(user.uid))
+          : null;
+
+      } catch (error) {
+
+        console.error("Could not load membership:", error);
+        current = null;
+
+      }
+
+      render();
+
+    });
+
+    render();
+
+  </script>
+
+</body>
+</html>
