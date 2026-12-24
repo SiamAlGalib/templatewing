@@ -30,7 +30,7 @@
 if (!document.getElementById("membership-js")) {
   const bell = document.querySelector(".site-header .tw-bell");
   if (bell) bell.remove();
-  import("/membership.js").then(({ wireUI, effectiveTier }) => {
+  import("/js/membership.js").then(({ wireUI, effectiveTier }) => {
     document.addEventListener("member-ready", e => {
       const { user, member } = e.detail;
       const tier = member ? effectiveTier(member) : null;

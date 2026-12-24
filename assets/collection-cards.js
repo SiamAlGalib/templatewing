@@ -1,15 +1,27 @@
-/* Idempotent initializer for collection cards. Motion is CSS-driven, matching the homepage. */
+/* Plays each card's preview video while it is on screen, like the homepage. */
 (function(){
   "use strict";
-  var selector=".tw-grid .tw-card";
-  function mark(node){
-    if(!node || node.nodeType!==1)return;
-    if(node.matches && node.matches(selector))node.classList.add("tw-home-motion");
-    if(node.querySelectorAll)node.querySelectorAll(selector).forEach(function(card){card.classList.add("tw-home-motion")});
-  }
-  mark(document.documentElement);
-  if(window.MutationObserver && document.body){
-    var observer=new MutationObserver(function(records){records.forEach(function(record){record.addedNodes.forEach(mark)})});
-    observer.observe(document.body,{childList:true,subtree:true});
-  }
+  if(!window.IntersectionObserver || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var observer=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      var video=entry.target.querySelector("video");
+      if(!video)return;
+      if(!entry.isIntersecting){video.pause();return;}
+      if(!video.src)video.src=video.dataset.src;
+      var playing=video.play();
+      if(playing)playing.catch(function(){});
+    });
+  },{rootMargin:"150px"});
+  document.querySelectorAll(".tw-grid .tw-card").forEach(function(card){
+    var img=card.querySelector("img");
+    var match=img && img.getAttribute("src").match(/thumbs\/([^\/]+)\.webp/);
+    if(!match)return;
+    var video=document.createElement("video");
+    video.muted=true;video.loop=true;video.playsInline=true;video.preload="none";
+    video.poster=img.getAttribute("src");
+    video.dataset.src="/templates/previews/"+match[1]+".mp4";
+    video.onerror=function(){video.remove();};
+    img.after(video);
+    observer.observe(card);
+  });
 })();

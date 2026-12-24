@@ -21,8 +21,8 @@ HEADER_STYLE = '<link rel="stylesheet" href="/assets/site-header.css">'
 HEADER_SCRIPT = '<script src="/assets/site-header.js" defer></script>'
 STYLE_LINK = '<link rel="stylesheet" href="/assets/site-footer.css?v=2">'
 SCRIPT_TAG = '<script src="/assets/site-footer.js"></script>'
-COLLECTION_STYLE_TAG = '<link rel="stylesheet" href="/assets/collection-cards.css">'
-COLLECTION_SCRIPT_TAG = '<script src="/assets/collection-cards.js" defer></script>'
+COLLECTION_STYLE_TAG = '<link rel="stylesheet" href="/assets/collection-cards.css?v=3">'
+COLLECTION_SCRIPT_TAG = '<script src="/assets/collection-cards.js?v=2" defer></script>'
 FOOTER_RE = re.compile(r"<footer\b[^>]*>.*?</footer\s*>", re.I | re.S)
 
 if OUT.exists():
@@ -33,7 +33,7 @@ updated = []
 skipped = []
 for page in sorted(OUT.rglob("*.html")):
     relative = page.relative_to(OUT)
-    if relative.parts[0] == "shared":
+    if relative.parts[0] == "shared" or relative.name == "editor.html":
         continue
     source = page.read_text(encoding="utf-8")
     if "<!-- site-header -->" in source:
