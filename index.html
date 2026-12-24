@@ -829,28 +829,26 @@ html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inli
 }
 </script>
 <style id="tw-explore-menu-style">
-header{position:sticky}
-.tw-explore-wrap{position:relative;flex:0 0 auto;z-index:80}
-.tw-explore-btn{display:inline-flex;align-items:center;gap:9px;padding:10px 13px;border:1px solid rgba(255,255,255,.24);border-radius:11px;background:#171717;color:#fff;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;transition:background .18s,border-color .18s}
-.tw-explore-btn:hover,.tw-explore-btn[aria-expanded="true"]{background:#292929;border-color:rgba(255,255,255,.55)}
-.tw-explore-menu{position:absolute;top:calc(100% + 14px);left:0;width:min(590px,calc(100vw - 32px));padding:20px;background:#fff;color:#111827;border:1px solid #e5e7eb;border-radius:18px;box-shadow:0 22px 60px rgba(0,0,0,.24);z-index:100;max-height:min(75vh,680px);overflow:auto}
-.tw-explore-menu[hidden]{display:none}
-.tw-explore-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:13px;border-bottom:1px solid #e5e7eb}
-.tw-explore-heading span:first-child{font-size:17px;font-weight:800;letter-spacing:-.02em}
-.tw-explore-heading span:last-child{font-size:11px;color:#7c3aed;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
-.tw-explore-links{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.tw-explore-links a{display:block;padding:11px 10px;border-radius:10px;text-decoration:none;color:#111827;transition:background .15s}
-.tw-explore-links a:hover{background:#f3f4f6}
-.tw-explore-links a span{display:block;font-size:13px;font-weight:700;line-height:1.35}
-.tw-explore-links a small{display:block;margin-top:4px;font-size:11px;line-height:1.35;color:#64748b}
-.tw-explore-all{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:12px 13px;border-radius:10px;background:#f5f3ff;color:#5b21b6;text-decoration:none;font-size:13px;font-weight:750}
-@media(max-width:640px){
-  .tw-explore-btn{padding:9px 10px;gap:7px;font-size:13px}
-  .tw-explore-menu{left:-58px;width:min(370px,calc(100vw - 24px));padding:15px;top:calc(100% + 10px)}
-  .tw-explore-links{grid-template-columns:1fr;gap:2px}
-  .tw-explore-links a{padding:10px 8px}
-  .tw-explore-heading span:last-child{font-size:9px}
-}
+.tw-xm{position:relative;font-family:inherit;z-index:100}
+.tw-xm *{box-sizing:border-box}
+.tw-xm-toggle{display:flex;align-items:center;gap:10px;height:46px;padding:0 18px;border:0;border-radius:12px;background:#2a2a2a;color:#fff;font:700 15px/1 inherit;font-family:inherit;cursor:pointer}
+.tw-xm-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.tw-xm-panel{position:absolute;top:calc(100% + 12px);right:0;z-index:1000;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 110px);overflow-x:hidden;overflow-y:auto;background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 20px 50px rgba(15,23,42,.14);padding:20px}
+.tw-xm-panel[hidden]{display:none}
+.tw-xm-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 8px 14px;margin-bottom:8px;border-bottom:1px solid #e5e7eb}
+.tw-xm-title{margin:0;font-size:18px;font-weight:800;color:#0f172a}
+.tw-xm-tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7c3aed}
+.tw-xm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}
+.tw-xm-item{display:flex;align-items:center;gap:12px;padding:10px 8px;border:1px solid transparent;border-radius:12px;text-decoration:none;text-align:left}
+.tw-xm-item:hover,.tw-xm-item:focus-visible{background:#f8fafc;border-color:#cbd5e1;outline:none}
+.tw-xm-icon{flex:0 0 40px;height:40px;display:grid;place-items:center;border:1px solid #cbd5e1;border-radius:12px;color:#334155;background:#fff}
+.tw-xm-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tw-xm-item:hover .tw-xm-icon,.tw-xm-item:focus-visible .tw-xm-icon{color:#7c3aed;border-color:#c4b5fd;background:#f5f3ff}
+.tw-xm-name{display:block;font-size:14px;font-weight:700;color:#1e293b;line-height:1.3}
+.tw-xm-desc{display:block;margin-top:2px;font-size:12.5px;color:#64748b;line-height:1.35}
+.tw-xm-all{display:flex;justify-content:center;gap:8px;margin-top:12px;padding:13px;border:1px solid #cbd5e1;border-radius:12px;color:#1e293b;font-size:14px;font-weight:700;text-decoration:none}
+.tw-xm-all:hover,.tw-xm-all:focus-visible{background:#2a2a2a;border-color:#2a2a2a;color:#fff}
+@media(max-width:600px){.tw-xm-panel{position:fixed;top:76px;right:12px;left:12px;width:auto;max-height:calc(100dvh - 88px);padding:14px}.tw-xm-grid{grid-template-columns:1fr}.tw-xm-item{padding:10px 8px}}
 </style>
 <style id="tw-explore-right-position">
 .mw-right{display:flex;align-items:center;gap:10px}
@@ -878,28 +876,57 @@ header{position:sticky}
       </div>
       <a data-auth="account" href="/account" hidden aria-label="My account"><svg class="tw-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="currentColor" opacity=".14"/><circle cx="12" cy="9.2" r="3.6" fill="currentColor"/><path d="M4.9 19.6c1.3-3.3 4-5 7.1-5s5.8 1.7 7.1 5A11.9 11.9 0 0 1 12 24a11.9 11.9 0 0 1-7.1-4.4z" fill="currentColor"/></svg><img class="tw-ico tw-photo" alt="" width="28" height="28"><span class="tw-plan">Account</span><span data-member="name" hidden></span></a>
       <button data-auth="logout" class="mw-out mw-hide-sm" type="button" hidden>Log out</button>
-      <div class="tw-explore-wrap">
-      <button type="button" id="twExploreBtn" class="tw-explore-btn" aria-label="Explore template collections" aria-expanded="false" aria-controls="twExploreMenu">
-        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-        <span>Explore</span>
-      </button>
-      <nav id="twExploreMenu" class="tw-explore-menu" aria-label="Popular template collections" hidden>
-        <div class="tw-explore-heading"><span>Explore templates</span><span>Popular collections</span></div>
-        <div class="tw-explore-links">
-          <a href="/instagram-story-templates"><span>Instagram Story Templates</span><small>Stories for every moment</small></a>
-          <a href="/birthday-story-templates"><span>Birthday Story Templates</span><small>Celebrate someone special</small></a>
-          <a href="/business-social-media-templates"><span>Business Social Media</span><small>Designs for your brand</small></a>
-          <a href="/animated-story-templates"><span>Animated Story Templates</span><small>Bring stories to life</small></a>
-          <a href="/wedding-invitation-templates"><span>Wedding Templates</span><small>Wedding stories & memories</small></a>
-          <a href="/instagram-post-templates"><span>Instagram Video Posts</span><small>Vertical video designs</small></a>
-          <a href="/facebook-story-templates"><span>Facebook Story Templates</span><small>Stories ready to share</small></a>
-          <a href="/christmas-holiday-templates"><span>Christmas & Holiday</span><small>Seasonal designs</small></a>
-          <a href="/instagram-highlight-cover-templates"><span>Highlight Cover Designs</span><small>Visual ideas for highlights</small></a>
-          <a href="/free-social-media-templates"><span>Free Social Media Templates</span><small>Start creating for free</small></a>
-        </div>
-        <a class="tw-explore-all" href="/free-social-media-templates">Browse all collections <span aria-hidden="true">→</span></a>
-      </nav>
+      <div class="tw-xm">
+  <button class="tw-xm-toggle" id="twExploreBtn" type="button" aria-expanded="false" aria-controls="twExploreMenu" aria-label="Explore template collections">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Explore
+  </button>
+  <nav class="tw-xm-panel" id="twExploreMenu" aria-label="Explore templates" hidden>
+    <div class="tw-xm-head"><h2 class="tw-xm-title">Explore templates</h2><span class="tw-xm-tag">Popular collections</span></div>
+    <div class="tw-xm-grid">
+      <a class="tw-xm-item" href="/instagram-story-templates">
+        <span class="tw-xm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>
+        <span><span class="tw-xm-name">Instagram Story Templates</span><span class="tw-xm-desc">Stories for every moment</span></span>
+      </a>
+      <a class="tw-xm-item" href="/birthday-story-templates">
+        <span class="tw-xm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21v-8h16v8M3 21h18M4 16c2 2 4-2 8 0s6-2 8 0M12 9v4M12 3v2"/></svg></span>
+        <span><span class="tw-xm-name">Birthday Story Templates</span><span class="tw-xm-desc">Celebrate their big day</span></span>
+      </a>
+      <a class="tw-xm-item" href="/business-social-media-templates">
+        <span class="tw-xm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/></svg></span>
+        <span><span class="tw-xm-name">Business Social Media</span><span class="tw-xm-desc">Designs for your brand</span></span>
+      </a>
+      <a class="tw-xm-item" href="/animated-story-templates">
+        <span class="tw-xm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 17v4M17 19h4"/></svg></span>
+        <span><span class="tw-xm-name">Animated Story Templates</span><span class="tw-xm-desc">Bring stories to life</span></span>
+      </a>
+      <a class="tw-xm-item" href="/wedding-invitation-templates">
+        <span class="tw-xm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20S3 15 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.5C21 15 12 20 12 20z"/></svg></span>
+        <span><span class="tw-xm-name">Wedding Templates</span><span class="tw-xm-desc">Wedding stories & memories</span></span>
+      </a>
+      <a class="tw-xm-item" href="/instagram-post-templates">
+        <span class="tw-xm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 9l5 3-5 3z"/></svg></span>
+        <span><span class="tw-xm-name">Instagram Video Posts</span><span class="tw-xm-desc">Vertical video designs</span></span>
+      </a>
+      <a class="tw-xm-item" href="/facebook-story-templates">
+        <span class="tw-xm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 21v-8h3l.5-4H14V7c0-1 1-2 2-2h2V2h-3c-3 0-5 2-5 5v2H7v4h3v8"/></svg></span>
+        <span><span class="tw-xm-name">Facebook Story Templates</span><span class="tw-xm-desc">Stories ready to share</span></span>
+      </a>
+      <a class="tw-xm-item" href="/christmas-holiday-templates">
+        <span class="tw-xm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l6 8h-3l5 7H4l5-7H6zM12 17v5"/></svg></span>
+        <span><span class="tw-xm-name">Christmas & Holiday</span><span class="tw-xm-desc">Seasonal greetings</span></span>
+      </a>
+      <a class="tw-xm-item" href="/instagram-highlight-cover-templates">
+        <span class="tw-xm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span>
+        <span><span class="tw-xm-name">Highlight Cover Designs</span><span class="tw-xm-desc">Visual ideas for highlights</span></span>
+      </a>
+      <a class="tw-xm-item" href="/free-social-media-templates">
+        <span class="tw-xm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C5 7 7 1 12 7c5-6 7 0 0 0"/></svg></span>
+        <span><span class="tw-xm-name">Free Social Media Templates</span><span class="tw-xm-desc">Start designing for free</span></span>
+      </a>
     </div>
+    <a class="tw-xm-all" href="/free-social-media-templates">Browse all collections <span aria-hidden="true">→</span></a>
+  </nav>
+</div>
 
     </div>
   </div>
@@ -1846,19 +1873,15 @@ badges();
 </script>
 <script id="tw-explore-menu-script">
 (function(){
-  const btn=document.getElementById("twExploreBtn");
-  const menu=document.getElementById("twExploreMenu");
-  if(!btn||!menu||btn.dataset.ready==="1")return;
-  btn.dataset.ready="1";
-  function close(){menu.hidden=true;btn.setAttribute("aria-expanded","false");}
-  btn.addEventListener("click",function(){
-    const opening=menu.hidden;
-    menu.hidden=!opening;
-    btn.setAttribute("aria-expanded",String(opening));
-  });
-  document.addEventListener("click",function(e){if(!menu.hidden&&!menu.contains(e.target)&&!btn.contains(e.target))close();});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
-  menu.addEventListener("click",function(e){if(e.target.closest("a"))close();});
+  var root=document.querySelector('.tw-xm'),btn=root&&root.querySelector('.tw-xm-toggle'),panel=root&&root.querySelector('.tw-xm-panel');
+  if(!root||!btn||!panel||root.dataset.ready==='1')return;
+  root.dataset.ready='1';
+  function set(open){panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));}
+  btn.addEventListener('click',function(){set(panel.hidden);});
+  document.addEventListener('click',function(e){if(!root.contains(e.target))set(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden){set(false);btn.focus();}});
+  panel.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
+  set(false);
 })();
 </script>
 </body>
