@@ -9,9 +9,10 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / ".site"
 PARTIAL = ROOT / "shared" / "site-footer.html"
 CSS = ROOT / "assets" / "site-footer.css"
+JS = ROOT / "assets" / "site-footer.js"
 
-if not PARTIAL.is_file() or not CSS.is_file():
-    raise SystemExit("Shared footer partial or stylesheet is missing.")
+if not PARTIAL.is_file() or not CSS.is_file() or not JS.is_file():
+    raise SystemExit("Shared footer partial, stylesheet, or script is missing.")
 FOOTER = PARTIAL.read_text(encoding="utf-8").strip()
 STYLE_LINK = '<link rel="stylesheet" href="/assets/site-footer.css">'
 SCRIPT_TAG = '<script src="/assets/site-footer.js"></script>'
@@ -27,8 +28,7 @@ for page in sorted(OUT.rglob("*.html")):
     relative = page.relative_to(OUT)
     if relative.as_posix() == "shared/site-footer.html":
         continue
-    source = page.read_text(encoding="utf-8")
-    replaced, count = FOOTER_RE.subn(FOOTER, source)
+    replaced, count = FOOTER_RE.subn(FOOTER, page.read_text(encoding="utf-8"))
     if count == 0:
         if re.search(r"</body\s*>", replaced, re.I):
             replaced = re.sub(r"</body\s*>", FOOTER + "\n</body>", replaced, count=1, flags=re.I)
@@ -46,8 +46,8 @@ for page in sorted(OUT.rglob("*.html")):
             print(f"SKIP (no head close): {relative}", file=sys.stderr)
             continue
     if "assets/site-footer.js" not in replaced:
-        if re.search(r"</body\\s*>", replaced, re.I):
-            replaced = re.sub(r"</body\\s*>", SCRIPT_TAG + "\\n</body>", replaced, count=1, flags=re.I)
+        if re.search(r"</body\s*>", replaced, re.I):
+            replaced = re.sub(r"</body\s*>", SCRIPT_TAG + "\n</body>", replaced, count=1, flags=re.I)
         else:
             skipped.append(str(relative))
             print(f"SKIP (no body close for footer script): {relative}", file=sys.stderr)
