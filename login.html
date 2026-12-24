@@ -27,9 +27,9 @@
   <button class="m-btn m-alt" id="google" type="button">Continue with Google</button>
 </div></div>
 <script type="module">
-import { signUp, logIn, googleLogin, resetPassword, friendlyError, auth } from "./membership.js";
+import { signUp, logIn, googleLogin, resetPassword, friendlyError, auth } from "./js/membership.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { PATHS } from "./membership-config.js";
+import { PATHS } from "./js/membership-config.js";
 const $ = id => document.getElementById(id);
 let mode = "login";
 const next = new URLSearchParams(location.search).get("next");

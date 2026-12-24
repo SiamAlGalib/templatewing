@@ -33,7 +33,7 @@ updated = []
 skipped = []
 for page in sorted(OUT.rglob("*.html")):
     relative = page.relative_to(OUT)
-    if relative.parts[0] == "shared":
+    if relative.parts[0] == "shared" or relative.name == "editor.html":
         continue
     source = page.read_text(encoding="utf-8")
     if "<!-- site-header -->" in source:

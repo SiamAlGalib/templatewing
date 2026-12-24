@@ -44,7 +44,7 @@
   </div>
 </div>
 <script type="module">
-import { requireLogin, adminListUsers, adminListRequests, adminSetTier, adminResolveRequest, getNotifications, adminPostNotification, adminDeleteNotification, friendlyError, TIERS } from "./membership.js";
+import { requireLogin, adminListUsers, adminListRequests, adminSetTier, adminResolveRequest, getNotifications, adminPostNotification, adminDeleteNotification, friendlyError, TIERS } from "./js/membership.js";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const me = await requireLogin();

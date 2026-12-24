@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script type="module" src="editor-guard.js"></script>   
+<script type="module" src="js/editor-guard.js"></script>   
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,follow">
@@ -99,7 +99,7 @@ html body footer a .logo-svg{height:44px;width:auto;display:block;color:#fff}
 html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inline-flex !important;align-items:center;gap:0 !important}
 @media (max-width:640px){html body header a .logo-svg{height:34px}}
 </style>
-<script src="soft-emoji.js?v=1"></script><style id="tl-nofloat">@media(min-width:900px){#tlbtn{display:none !important}}</style><style id="dk-top">@media(min-width:900px){html body #dk-hist{top:8px;left:104px;z-index:200}html body #dk-hist button{border:2px solid #111;color:#111;background:#fff;font-size:24px;font-weight:700}html body #dk-hist button:disabled{border-color:#9ca3af;color:#6b7280;background:#f3f4f6}}</style><script id="tc-load-js">
+<script src="js/soft-emoji.js?v=1"></script><style id="tl-nofloat">@media(min-width:900px){#tlbtn{display:none !important}}</style><style id="dk-top">@media(min-width:900px){html body #dk-hist{top:8px;left:104px;z-index:200}html body #dk-hist button{border:2px solid #111;color:#111;background:#fff;font-size:24px;font-weight:700}html body #dk-hist button:disabled{border-color:#9ca3af;color:#6b7280;background:#f3f4f6}}</style><script id="tc-load-js">
 (()=>{
   if(!new URLSearchParams(location.search).get('t')) return;
   const root=document.documentElement;
@@ -2801,7 +2801,7 @@ window.addEventListener('load',function(){
   Promise.resolve(start()).then(()=>{ready=true});
 })();
 </script>
-<script src="more-emoji.js?v=1"></script><style id="polish2">html body #panel{padding:16px !important;border-radius:20px !important;border:1px solid rgba(255,255,255,.1) !important;box-shadow:0 18px 50px rgba(0,0,0,.35) !important}html body #panel .tb{display:flex !important;flex-wrap:wrap !important;gap:8px !important}html body #panel .tb>button:not(.wide):not(.red){border-radius:12px !important;background:#262830 !important;border:1px solid rgba(255,255,255,.1) !important}html body #panel .tb>button.red{order:99 !important;flex:0 0 100% !important;width:100% !important;height:auto !important;min-height:40px !important;padding:10px 14px !important;margin-top:6px !important;border-radius:12px !important;background:transparent !important;border:1px solid rgba(244,63,94,.45) !important;color:#fda4af !important;font-size:0 !important;line-height:0 !important}html body #panel .tb>button.red>*{display:none !important}html body #panel .tb>button.red::after{content:"\2715  Remove";font-size:13px !important;font-weight:700;line-height:1.2;letter-spacing:.2px}html body #panel .tb>button.red:hover{background:rgba(244,63,94,.14) !important}html body #panel label{color:#9ca3af !important;font-size:12px !important}html body #panel select{border-radius:10px !important}html body #panel input[type=range]{-webkit-appearance:none;appearance:none;height:4px !important;border-radius:999px;background:#3a3c45 !important;outline:none}html body #panel input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.5)}html body #panel input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:0}html body #panel button.wide[onclick="underPhotos()"],html body #panel button.wide[onclick="toFront()"]{display:inline-block !important;vertical-align:top;width:calc(50% - 4px) !important;margin:10px 0 0 !important;padding:9px 8px !important;font-size:12px !important;border-radius:12px !important}html body #panel button.wide[onclick="underPhotos()"]{margin-right:8px !important}</style><link rel="stylesheet" href="dark-editor.css?v=15"><link rel="stylesheet" href="dark-editor.css?v=2"><script src="layers-tool.js?v=12"></script><style id="tl-fit-css">
+<script src="js/more-emoji.js?v=1"></script><style id="polish2">html body #panel{padding:16px !important;border-radius:20px !important;border:1px solid rgba(255,255,255,.1) !important;box-shadow:0 18px 50px rgba(0,0,0,.35) !important}html body #panel .tb{display:flex !important;flex-wrap:wrap !important;gap:8px !important}html body #panel .tb>button:not(.wide):not(.red){border-radius:12px !important;background:#262830 !important;border:1px solid rgba(255,255,255,.1) !important}html body #panel .tb>button.red{order:99 !important;flex:0 0 100% !important;width:100% !important;height:auto !important;min-height:40px !important;padding:10px 14px !important;margin-top:6px !important;border-radius:12px !important;background:transparent !important;border:1px solid rgba(244,63,94,.45) !important;color:#fda4af !important;font-size:0 !important;line-height:0 !important}html body #panel .tb>button.red>*{display:none !important}html body #panel .tb>button.red::after{content:"\2715  Remove";font-size:13px !important;font-weight:700;line-height:1.2;letter-spacing:.2px}html body #panel .tb>button.red:hover{background:rgba(244,63,94,.14) !important}html body #panel label{color:#9ca3af !important;font-size:12px !important}html body #panel select{border-radius:10px !important}html body #panel input[type=range]{-webkit-appearance:none;appearance:none;height:4px !important;border-radius:999px;background:#3a3c45 !important;outline:none}html body #panel input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.5)}html body #panel input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:0}html body #panel button.wide[onclick="underPhotos()"],html body #panel button.wide[onclick="toFront()"]{display:inline-block !important;vertical-align:top;width:calc(50% - 4px) !important;margin:10px 0 0 !important;padding:9px 8px !important;font-size:12px !important;border-radius:12px !important}html body #panel button.wide[onclick="underPhotos()"]{margin-right:8px !important}</style><link rel="stylesheet" href="dark-editor.css?v=15"><link rel="stylesheet" href="dark-editor.css?v=2"><script src="js/layers-tool.js?v=12"></script><style id="tl-fit-css">
 html.tlfit #stage{overflow:hidden !important}
 html.tlfit #stage>*{min-height:0}
 html.tlfit #cv{width:auto !important;height:auto !important;max-width:100% !important;max-height:100% !important}
@@ -2892,7 +2892,7 @@ html.tlclosed .tlbar{display:none !important}
   },true);
 })();
 </script>
-<script src="fluent-emoji.js?v=1"></script><script id="layers-fix-js">
+<script src="js/fluent-emoji.js?v=1"></script><script id="layers-fix-js">
 if(typeof window.openLayers!=='function'){
   window.openLayers=function(){
     const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -3147,6 +3147,6 @@ document.getElementById('home-back').addEventListener('click',e=>{
   if(undo && !undo.disabled && !confirm('Go to the home page? Your draft is saved on this device.')) e.preventDefault();
 });
 </script>
-<script src="bg-click.js?v=1"></script>
-<script src="editor-extras.js?v=1"></script></body>
+<script src="js/bg-click.js?v=1"></script>
+<script src="js/editor-extras.js?v=1"></script></body>
 </html>

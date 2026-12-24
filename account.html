@@ -48,8 +48,8 @@
   </div>
 </div></div>
 <script type="module">
-import { requireLogin, auth, effectiveTier, updateMyName, updateMyPhoto, logOut, friendlyError, TIERS } from "./membership.js";
-import { PATHS } from "./membership-config.js";
+import { requireLogin, auth, effectiveTier, updateMyName, updateMyPhoto, logOut, friendlyError, TIERS } from "./js/membership.js";
+import { PATHS } from "./js/membership-config.js";
 const $ = id => document.getElementById(id);
 const m = await requireLogin();
 const t = effectiveTier(m);
