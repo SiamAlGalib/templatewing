@@ -43,9 +43,9 @@ for page in sorted(OUT.rglob("*.html")):
     # Collection pages reuse the homepage card sizing and hover motion.
     if ".tw-grid" in replaced:
         if "assets/collection-cards.css" not in replaced:
-            replaced = re.sub(r"</head\\s*>", COLLECTION_STYLE_TAG + "\\n</head>", replaced, count=1, flags=re.I)
+            replaced = re.sub(r"</head\s*>", COLLECTION_STYLE_TAG + "\\n</head>", replaced, count=1, flags=re.I)
         if "assets/collection-cards.js" not in replaced:
-            replaced = re.sub(r"</body\\s*>", COLLECTION_SCRIPT_TAG + "\\n</body>", replaced, count=1, flags=re.I)
+            replaced = re.sub(r"</body\s*>", COLLECTION_SCRIPT_TAG + "\\n</body>", replaced, count=1, flags=re.I)
     # Remove the old page-specific homepage footer stylesheet, if present.
     replaced = re.sub(r'<style\b[^>]*id=["\']footer-clear["\'][^>]*>.*?</style\s*>', "", replaced, flags=re.I | re.S)
     if "site-footer.css" not in replaced:
