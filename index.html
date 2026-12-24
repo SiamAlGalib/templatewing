@@ -829,11 +829,57 @@ html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inli
 }
 </script>
 <style id="seo-footer-layout">footer#about .fc-grid{grid-template-columns:minmax(230px,1.5fr) repeat(5,minmax(110px,1fr)) !important}@media(max-width:1100px){footer#about .fc-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important}}@media(max-width:640px){footer#about .fc-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}</style>
+<style id="tw-explore-menu-style">
+header{position:sticky}
+.tw-explore-wrap{position:relative;flex:0 0 auto;z-index:80}
+.tw-explore-btn{display:inline-flex;align-items:center;gap:9px;padding:10px 13px;border:1px solid rgba(255,255,255,.24);border-radius:11px;background:#171717;color:#fff;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;transition:background .18s,border-color .18s}
+.tw-explore-btn:hover,.tw-explore-btn[aria-expanded="true"]{background:#292929;border-color:rgba(255,255,255,.55)}
+.tw-explore-menu{position:absolute;top:calc(100% + 14px);left:0;width:min(590px,calc(100vw - 32px));padding:20px;background:#fff;color:#111827;border:1px solid #e5e7eb;border-radius:18px;box-shadow:0 22px 60px rgba(0,0,0,.24);z-index:100;max-height:min(75vh,680px);overflow:auto}
+.tw-explore-menu[hidden]{display:none}
+.tw-explore-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:13px;border-bottom:1px solid #e5e7eb}
+.tw-explore-heading span:first-child{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.tw-explore-heading span:last-child{font-size:11px;color:#7c3aed;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.tw-explore-links{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.tw-explore-links a{display:block;padding:11px 10px;border-radius:10px;text-decoration:none;color:#111827;transition:background .15s}
+.tw-explore-links a:hover{background:#f3f4f6}
+.tw-explore-links a span{display:block;font-size:13px;font-weight:700;line-height:1.35}
+.tw-explore-links a small{display:block;margin-top:4px;font-size:11px;line-height:1.35;color:#64748b}
+.tw-explore-all{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:12px 13px;border-radius:10px;background:#f5f3ff;color:#5b21b6;text-decoration:none;font-size:13px;font-weight:750}
+@media(max-width:640px){
+  .tw-explore-btn{padding:9px 10px;gap:7px;font-size:13px}
+  .tw-explore-menu{left:-58px;width:min(370px,calc(100vw - 24px));padding:15px;top:calc(100% + 10px)}
+  .tw-explore-links{grid-template-columns:1fr;gap:2px}
+  .tw-explore-links a{padding:10px 8px}
+  .tw-explore-heading span:last-child{font-size:9px}
+}
+</style>
 </head>
 <body>
 <header class="sticky z-50 bg-black border-b border-white/10" style="top:env(safe-area-inset-top,0px)">
   <div class="max-w-[1500px] mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
     <a href="#top" class="flex items-center gap-3 shrink-0"><img src="./wing.svg" alt="" style="height:40px;width:auto;margin-right:10px"><img src="./logo.svg?v=12" alt="Templatewing" class="logo-svg"></a>
+    <div class="tw-explore-wrap">
+      <button type="button" id="twExploreBtn" class="tw-explore-btn" aria-label="Explore template collections" aria-expanded="false" aria-controls="twExploreMenu">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>Explore</span>
+      </button>
+      <nav id="twExploreMenu" class="tw-explore-menu" aria-label="Popular template collections" hidden>
+        <div class="tw-explore-heading"><span>Explore templates</span><span>Popular collections</span></div>
+        <div class="tw-explore-links">
+          <a href="/instagram-story-templates"><span>Instagram Story Templates</span><small>Stories for every moment</small></a>
+          <a href="/birthday-story-templates"><span>Birthday Story Templates</span><small>Celebrate someone special</small></a>
+          <a href="/business-social-media-templates"><span>Business Social Media</span><small>Designs for your brand</small></a>
+          <a href="/animated-story-templates"><span>Animated Story Templates</span><small>Bring stories to life</small></a>
+          <a href="/wedding-invitation-templates"><span>Wedding Templates</span><small>Wedding stories & memories</small></a>
+          <a href="/instagram-post-templates"><span>Instagram Video Posts</span><small>Vertical video designs</small></a>
+          <a href="/facebook-story-templates"><span>Facebook Story Templates</span><small>Stories ready to share</small></a>
+          <a href="/christmas-holiday-templates"><span>Christmas & Holiday</span><small>Seasonal designs</small></a>
+          <a href="/instagram-highlight-cover-templates"><span>Highlight Cover Designs</span><small>Visual ideas for highlights</small></a>
+          <a href="/free-social-media-templates"><span>Free Social Media Templates</span><small>Start creating for free</small></a>
+        </div>
+        <a class="tw-explore-all" href="/free-social-media-templates">Browse all collections <span aria-hidden="true">→</span></a>
+      </nav>
+    </div>
     
     <div id="socials" class="order-last w-full xl:order-none xl:w-auto flex flex-wrap items-center justify-center gap-2.5"></div>
     <div class="mw-right">
@@ -1793,6 +1839,23 @@ function badges() {
 }
 let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(badges, 60); }).observe(document.body, { childList: true, subtree: true });
 badges();
+</script>
+<script id="tw-explore-menu-script">
+(function(){
+  const btn=document.getElementById("twExploreBtn");
+  const menu=document.getElementById("twExploreMenu");
+  if(!btn||!menu||btn.dataset.ready==="1")return;
+  btn.dataset.ready="1";
+  function close(){menu.hidden=true;btn.setAttribute("aria-expanded","false");}
+  btn.addEventListener("click",function(){
+    const opening=menu.hidden;
+    menu.hidden=!opening;
+    btn.setAttribute("aria-expanded",String(opening));
+  });
+  document.addEventListener("click",function(e){if(!menu.hidden&&!menu.contains(e.target)&&!btn.contains(e.target))close();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+  menu.addEventListener("click",function(e){if(e.target.closest("a"))close();});
+})();
 </script>
 </body>
 </html>
