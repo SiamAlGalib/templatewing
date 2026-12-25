@@ -1,4 +1,4 @@
-# Simple workflow for deploying static content to GitHub Pages
+# Build the shared header and footer, then deploy to GitHub Pages
 name: Deploy static content to Pages
 
 on:
@@ -33,11 +33,13 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Build site
+        run: python3 scripts/build_site.py
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          # Upload the built site, not the raw repository
+          path: '.site'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
