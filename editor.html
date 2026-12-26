@@ -106,8 +106,8 @@ html body header a:has(.logo-svg),html body footer a:has(.logo-svg){display:inli
   root.classList.add('tc-loading');
   const t0=Date.now();
   const timer=setInterval(()=>{
-    const ready=[...document.querySelectorAll('button')].some(b=>/^\W*play$/i.test(b.textContent.trim()) && b.getClientRects().length);
-    if(ready || Date.now()-t0>6000){
+    let ready=false;try{ready=!!mode}catch(e){}
+    if(ready || Date.now()-t0>2500){
       clearInterval(timer);
       setTimeout(()=>root.classList.remove('tc-loading'),400);
     }
@@ -1517,8 +1517,7 @@ $('bgf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)readImg(f
 fit();setGrid(1,1,0,60);
 /* open-from-link */
 const q=new URLSearchParams(location.search).get('t');
-if(q&&!q.includes('/'))fetch('templates/'+encodeURIComponent(q),{cache:'no-store'}).then(r=>r.json()).then(loadTpl).catch(()=>toast('Template not found'));
-</script>
+if(q&&!q.includes('/'))fetch('templates/'+encodeURIComponent(q),{cache:'no-cache'}).then(r=>r.json()).then(loadTpl).catch(()=>toast('Template not found'));</script>
 <script id="visitor">
 (function(){
   if(!new URLSearchParams(location.search).get('t'))return;
@@ -3228,5 +3227,4 @@ document.getElementById('home-back').addEventListener('click',e=>{
 </script>
 <script src="js/bg-click.js?v=1"></script>
 <script src="js/editor-extras.js?v=1"></script></body>    
-<script src="js/editor-extras.js?v=1"></script></body>
 </html>
