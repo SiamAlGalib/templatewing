@@ -18,7 +18,7 @@ if not PARTIAL.is_file() or not CSS.is_file() or not JS.is_file() or not COLLECT
 FOOTER = PARTIAL.read_text(encoding="utf-8").strip()
 HEADER = (ROOT / "shared" / "site-header.html").read_text(encoding="utf-8").strip()
 HEADER_STYLE = '<link rel="stylesheet" href="/assets/site-header.css">'
-HEADER_SCRIPT = '<script src="/assets/site-header.js" defer></script>'
+HEADER_SCRIPT = '<script src="/assets/site-header.js"></script>'
 STYLE_LINK = '<link rel="stylesheet" href="/assets/site-footer.css?v=2">'
 SCRIPT_TAG = '<script src="/assets/site-footer.js"></script>'
 COLLECTION_STYLE_TAG = '<link rel="stylesheet" href="/assets/collection-cards.css?v=3">'
