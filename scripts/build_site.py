@@ -19,7 +19,7 @@ FOOTER = PARTIAL.read_text(encoding="utf-8").strip()
 HEADER = (ROOT / "shared" / "site-header.html").read_text(encoding="utf-8").strip()
 HEADER_STYLE = '<link rel="stylesheet" href="/assets/site-header.css">'
 HEADER_SCRIPT = '<script src="/assets/site-header.js"></script>'
-STYLE_LINK = '<link rel="stylesheet" href="/assets/site-footer.css?v=2">'
+STYLE_LINK = '<link rel="stylesheet" href="/assets/site-footer.css?v=3">'
 SCRIPT_TAG = '<script src="/assets/site-footer.js"></script>'
 COLLECTION_STYLE_TAG = '<link rel="stylesheet" href="/assets/collection-cards.css?v=3">'
 COLLECTION_SCRIPT_TAG = '<script src="/assets/collection-cards.js?v=2" defer></script>'
