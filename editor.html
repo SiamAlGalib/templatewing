@@ -3179,6 +3179,13 @@ html body #panel#panel label{color:#e5e7eb !important;font-weight:600}
   html.vis #tl .row.sel .blk{border-color:#000 !important;background:#d92d20 !important}
 }
 </style>
+<style id="tl-off-css">
+@media(max-width:700px){
+  html.vis.tloff #tl{display:none !important}
+  html.vis.tloff #mctl{bottom:calc(68px + env(safe-area-inset-bottom,0px)) !important}
+  html.vis.tloff.mvid:not(.pop) #stage{bottom:calc(124px + env(safe-area-inset-bottom,0px)) !important}
+}
+</style>
 <script id="tl-tap-js">
 (function(){
   const mob=matchMedia('(max-width:700px)');
@@ -3187,9 +3194,13 @@ html body #panel#panel label{color:#e5e7eb !important;font-weight:600}
     if(!mob.matches||!document.documentElement.classList.contains('vis'))return;
     if(!e.target.closest('#rail button[onclick*="tlbtn"]'))return;
     e.preventDefault();e.stopImmediatePropagation();
+    const root=document.documentElement,m=$('mediaPanel'),box=$('mbox');
+    const covered=sel!=null||root.classList.contains('pop')||root.classList.contains('sheetopen')||(m&&m.offsetHeight>0)||(box&&box.offsetHeight>0);
     sel=null;ui();draw();closeSheet();
-    const m=$('mediaPanel');if(m)m.style.display='none';
-    if($('mbox'))$('mbox').hidden=true;
+    if(m)m.style.display='none';
+    if(box)box.hidden=true;
+    if(covered)root.classList.remove('tloff');else root.classList.toggle('tloff');
+    dispatchEvent(new Event('resize'));
   },true);
   // put clip names back before the screen repaints, so the bars do not flicker
   const t=$('tl');
