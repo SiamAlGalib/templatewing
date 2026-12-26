@@ -1530,13 +1530,13 @@ if(q&&!q.includes('/'))fetch('templates/'+encodeURIComponent(q),{cache:'no-store
   if(mine)mine.style.display='none';
   document.head.insertAdjacentHTML('beforeend',`<style>
   #panel .chk{display:none}
-  #xbox{position:fixed;inset:0;z-index:75;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:20px}
+  #xbox{position:fixed;inset:0;z-index:2147483000!important;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:20px}
   #xbox[hidden]{display:none}
   #xbox .in{width:100%;max-width:320px;max-height:100%;overflow:auto;text-align:center;background:#1a1b20;border-radius:22px;padding:22px}
   #xbox .media{height:min(42vh,340px);max-width:100%;border-radius:12px;background:#000}
   #xpct{font-size:40px;font-weight:800;margin:14px 0 8px}
   #xbar{height:8px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}
-  #xbar i{display:block;height:100%;width:0;background:#22d3ee;transition:width .1s linear}
+  #xbar i{display:block;height:100%;width:0;background:#22d3ee}
   #xmsg{font-size:13px;color:#9ca3af;margin:10px 0 4px}
   </style>`);
   document.body.insertAdjacentHTML('beforeend','<div id="xbox" hidden><div class="in" id="xin"></div></div>');
@@ -3073,7 +3073,7 @@ if(typeof window.openLayers!=='function'){
     if(innerWidth<900) return;
     document.querySelectorAll('h3').forEach(h=>{
       if(!h.offsetParent && !h.getClientRects().length) return;
-      if(h.closest('#dl-ask,.tlbar')) return;
+      if(h.closest('#dl-ask,.tlbar,#xbox')) return;
       let box=h.parentElement;
       while(box && box!==document.body){
         const c=getComputedStyle(box).backgroundColor;
