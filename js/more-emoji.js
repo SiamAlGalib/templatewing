@@ -29,7 +29,7 @@
     var tabs='<div class="etabs">'+groups.map(function(x,i){
       return '<button class="'+(i===cur?'on':'')+'" title="'+x.l+'" onclick="emojiTab('+i+')">'+x.n+'</button>';
     }).join('')+'</div>';
-    var special=cur===0?'<button onclick="addWBF()" style="font-size:12px;font-weight:700;color:#fff">Pink butterfly</button><button onclick="addFW()" style="font-size:12px;font-weight:700;color:#fff">Fireworks</button>':'';
+    var special=cur===0?'<button onclick="addWBF()" title="Pink butterfly" aria-label="Pink butterfly">🦋</button><button onclick="addFW()" title="Fireworks" aria-label="Fireworks">🎆</button>':'';
     return '<h3>Stickers</h3>'+tabs+'<div class="elabel">'+g.l+'</div><div class="emo">'+special+g.list.map(function(e){
       return '<button onclick="addSticker('+EMOJI.indexOf(e)+')">'+e+'</button>';
     }).join('')+'</div>';
