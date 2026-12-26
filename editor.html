@@ -3168,6 +3168,40 @@ html body #sheet h3,html body #panel h3{color:#fff !important}
   });
 })();
 </script>
+<style id="hard-bars">
+html body #panel#panel{box-shadow:none !important;border:2px solid #000 !important}
+html body #panel#panel button:not(.red),html body #panel#panel select{border:2px solid #7b7f8c !important;background:#2d303a !important;color:#fff !important;box-shadow:none !important;opacity:1}
+html body #panel#panel input[type=range]{height:8px !important;background:#8a8e9b !important}
+html body #panel#panel input[type=range]::-webkit-slider-thumb{width:22px;height:22px;border:3px solid #000;box-shadow:none}
+html body #panel#panel label{color:#e5e7eb !important;font-weight:600}
+@media(max-width:700px){
+  html.vis #tl .blk,html.vis #tl .row.sel .blk{background:#ff5a4f !important;border:2px solid #a8140c !important;border-radius:3px !important;color:#fff !important;font-weight:700}
+  html.vis #tl .row.sel .blk{border-color:#000 !important;background:#d92d20 !important}
+}
+</style>
+<script id="tl-tap-js">
+(function(){
+  const mob=matchMedia('(max-width:700px)');
+  // phones keep the timeline open, so the Timeline button closes whatever covers it
+  document.addEventListener('click',e=>{
+    if(!mob.matches||!document.documentElement.classList.contains('vis'))return;
+    if(!e.target.closest('#rail button[onclick*="tlbtn"]'))return;
+    e.preventDefault();e.stopImmediatePropagation();
+    sel=null;ui();draw();closeSheet();
+    const m=$('mediaPanel');if(m)m.style.display='none';
+    if($('mbox'))$('mbox').hidden=true;
+  },true);
+  // put clip names back before the screen repaints, so the bars do not flicker
+  const t=$('tl');
+  if(t)new MutationObserver(()=>{
+    if(!mob.matches)return;
+    t.querySelectorAll('.row:not(.aud)').forEach(r=>{
+      const b=r.querySelector('.blk'),n=r.querySelector('.nm')?.textContent;
+      if(b&&n&&b.textContent!==n)b.textContent=n;
+    });
+  }).observe(t,{childList:true,subtree:true});
+})();
+</script>
 <style id="home-back-css">
 #home-back{position:fixed;top:8px;left:24px;z-index:200;width:44px;height:44px;box-sizing:border-box;border:0;background:transparent;display:flex;align-items:center;justify-content:center}
 #home-back img{width:44px;height:44px;display:block}
