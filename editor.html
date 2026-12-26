@@ -659,7 +659,7 @@ function memoriesLayout(){
     sp(120,110,60,1.6),sp(960,160,54,1.8),sp(540,60,46,2),sp(80,960,52,2.1),sp(1000,960,56,2.3),sp(150,1820,54,2.5),sp(930,1800,60,2.7)];
 
 
-  st.layers=P.concat(FX,[
+  st.layers=P.concat(TFX,[
     flash,
     tx('LITTLE ANGEL',930,125,'#ffd21f',"Impact, 'Arial Black', sans-serif",end,'pop'),
     tx('our little miracle',1060,90,'#ffffff',"'Brush Script MT', cursive",end+.4,'fade')
@@ -2466,6 +2466,11 @@ html.tlon body{padding-bottom:210px !important}
   let open=false,last=null,px=0,py=0;
   const curId=()=>{const l=layer(sel);return l?l.id:null};
   x.onclick=()=>{open=false};
+  let tx=0,ty=0;
+  cv.addEventListener('pointerdown',e=>{tx=e.clientX;ty=e.clientY});
+  cv.addEventListener('pointerup',e=>{
+    if(mob.matches&&curId()&&Math.hypot(e.clientX-tx,e.clientY-ty)<8){last=curId();open=true}
+  });
   document.addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY},true);
   document.addEventListener('click',e=>{
     if(!mob.matches)return;
@@ -3132,6 +3137,35 @@ if(typeof window.openLayers!=='function'){
   }
   new MutationObserver(hide).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
   hide();
+})();
+</script>
+<style id="edit-fixes">
+html body #sheet .card,html body #panel{color:#fff}
+html body #sheet h3,html body #panel h3{color:#fff !important}
+.emo{grid-template-columns:repeat(6,minmax(0,1fr)) !important}
+.emo img{max-width:100%}
+@media(max-width:700px){
+  html body #sheet{max-height:none !important;padding-bottom:0 !important;overflow:hidden !important}
+  html body #sheet .card{max-height:80dvh;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+  html.vis.pop #stage{bottom:calc(68px + 44dvh) !important}
+  html.vis.pop #mctl{display:none !important}
+}
+</style>
+<script id="edit-fixes-js">
+(function(){
+  const mob=matchMedia('(max-width:700px)');
+  let was=false;
+  setInterval(()=>{
+    const open=mob.matches&&!!layer(sel)&&!$('panel').classList.contains('xoff');
+    if(open!==was){was=open;document.documentElement.classList.toggle('pop',open);fit()}
+  },150);
+  addEventListener('keydown',e=>{
+    if(!(e.ctrlKey||e.metaKey)||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+    const k=e.key.toLowerCase(),b=document.querySelectorAll('#dk-hist button');
+    const i=k==='y'||(k==='z'&&e.shiftKey)?1:k==='z'?0:-1;
+    if(i<0||!b[i])return;
+    e.preventDefault();b[i].click();
+  });
 })();
 </script>
 <style id="home-back-css">
