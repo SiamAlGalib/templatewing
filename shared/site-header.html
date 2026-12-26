@@ -11,7 +11,7 @@
 </div>
     <div id="site-socials"></div>
     <div class="mw-right">
-      <a href="/pricing" class="mw-hide-sm">Pricing</a>
+      <a href="/pricing" class="mw-hide-sm tw-trial">Pricing<span>🎁 1st month free</span></a>
       <a data-auth="login" href="/login">Log in</a>
       <a data-auth="login" class="mw-signup" href="/login#signup">Sign up</a>
       <div class="tw-bell" data-auth="bell" hidden>
@@ -106,3 +106,7 @@
   tick();
 })();
 </script>
+<style>
+.site-header .mw-right a.tw-trial{position:relative;padding-bottom:8px}
+.site-header a.tw-trial span{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);padding:3px 8px;border:2px solid #fff;border-radius:99px;background:#000;color:#fff;font-size:10px;font-weight:700;line-height:1.3;white-space:nowrap}
+</style>
