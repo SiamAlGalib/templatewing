@@ -93,13 +93,29 @@
 <script>
 (function(){
   var bar=document.getElementById('ny-bar'),start=new Date(2027,0,1).getTime(),end=new Date(2027,0,2).getTime();
+  var still=matchMedia('(prefers-reduced-motion: reduce)');
+  // Lift a copy of the old page to reveal the new number underneath.
+  function flip(num,text){
+    if(num.textContent===text)return;
+    var box=num.parentNode;
+    if(box.hasAttribute('data-ready')&&!still.matches&&box.animate){
+      var page=document.createElement('span');
+      page.className='ny-page';
+      page.setAttribute('aria-hidden','true');
+      page.innerHTML='<span>'+num.textContent+'</span><i>'+box.querySelector('i').textContent+'</i>';
+      box.appendChild(page);
+      page.animate([{transform:'rotateX(0deg)',opacity:1},{transform:'rotateX(70deg)',opacity:1,offset:.7},{transform:'rotateX(110deg)',opacity:0}],{duration:600,easing:'ease-in',fill:'forwards'}).onfinish=function(){page.remove()};
+    }
+    num.textContent=text;
+    box.setAttribute('data-ready','');
+  }
   function tick(){
     var now=Date.now();
     if(now>=end){bar.hidden=true;return}
     bar.hidden=false;
     var left=Math.max(0,Math.floor((start-now)/1000));
     var v={d:Math.floor(left/86400),h:Math.floor(left/3600)%24,m:Math.floor(left/60)%60,s:left%60};
-    for(var k in v)bar.querySelector('[data-ny="'+k+'"]').textContent=v[k];
+    for(var k in v)flip(bar.querySelector('[data-ny="'+k+'"]'),String(v[k]).padStart(2,'0'));
     if(!left){bar.querySelector('b').textContent='🥳 Happy 2027!';bar.querySelector('.ny-time').style.display='none'}
     setTimeout(tick,1000);
   }
@@ -109,4 +125,12 @@
 <style>
 .site-header .mw-right a.tw-trial{position:relative;padding-bottom:8px}
 .site-header a.tw-trial span{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);padding:3px 8px;border:2px solid #fff;border-radius:99px;background:#000;color:#fff;font-size:10px;font-weight:700;line-height:1.3;white-space:nowrap}
+</style>
+<style>
+#ny-bar .ny-time{gap:6px}
+#ny-bar em{position:relative;box-sizing:border-box;width:42px;min-width:0;height:44px;padding:8px 0 0;border:1px solid #cbd5e1;border-radius:8px;background:#fff;perspective:160px;line-height:1.1}
+#ny-bar em::before,#ny-bar .ny-page::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:6px;border-radius:8px 8px 0 0;background:#000}
+#ny-bar .ny-page{position:absolute;inset:-1px;padding:9px 0 0;border:1px solid #cbd5e1;border-radius:8px;background:#fff;transform-origin:50% 0;box-shadow:0 4px 8px rgba(0,0,0,.18);z-index:1}
+#ny-bar .ny-page>span{display:block}
+@container (max-width:340px){#ny-bar em{width:36px}}
 </style>
