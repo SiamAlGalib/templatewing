@@ -102,4 +102,4 @@ def build(root, out):
         html = page.read_text(encoding="utf-8")
         page.write_text(re.sub(r'class="tw-card" href="/editor\.html\?t=([\w-]+)\.json"',
                                r'class="tw-card" href="/template/\1" data-tpl="\1.json"', html), encoding="utf-8")
-    print(f"Built {len(items)} template pages")s")
+    print(f"Built {len(items)} template pages")
