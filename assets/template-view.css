@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
 dialog.tv{box-sizing:border-box;width:min(1500px,calc(100vw - 48px));max-width:none;height:calc(100dvh - 32px);max-height:none;margin:auto;padding:0;border:0;border-radius:20px;background:#fff;color:#0f172a;font-family:Inter,system-ui,sans-serif;overflow-y:auto;overscroll-behavior:contain}
 dialog.tv::backdrop{background:rgba(2,6,23,.75)}
 .tv *{box-sizing:border-box}
@@ -31,3 +32,8 @@ dialog.tv::backdrop{background:rgba(2,6,23,.75)}
   .tv .tv-card span{opacity:0;transition:opacity .3s ease}
   .tv .tv-card:hover span,.tv .tv-card:focus-visible span{opacity:1}
 }
+/* Template names and buttons use Plus Jakarta Sans. */
+html body #templates .tname,html body #templates .tuse,html body #templates a[href^="editor.html"]::after,
+html body .tg-card .tg-info b,html body .tg-card .tg-info i,
+html body .tw-wrap .tw-grid .tw-card>span,html body .tw-wrap .tw-grid .tw-card::after,
+html body dialog.tv,html body dialog.tv button,html body dialog.tv h2,html body dialog.tv h3{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif !important}
