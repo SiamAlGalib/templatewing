@@ -31,7 +31,7 @@
 
   var cur=0;
   function label(e){var n=NAMES[e.replace(/\uFE0F/g,'')]||'sticker';return n.charAt(0).toUpperCase()+n.slice(1)}
-  function button(text,name,call){return '<button type="button" aria-label="'+name+'" title="'+name+'" onclick="'+call+'">'+text+'</button>'}
+  function button(text,name,call){return '<button type="button" data-f="text" aria-label="'+name+'" title="'+name+'" onclick="'+call+'">'+text+'</button>'}
   function results(q){
     var list=[],special=[];
     if(q){
