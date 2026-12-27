@@ -31,6 +31,10 @@ if OUT.exists():
     shutil.rmtree(OUT)
 shutil.copytree(ROOT, OUT, ignore=shutil.ignore_patterns(".git", ".github", ".site", "__pycache__", ".DS_Store"))
 
+sys.path.insert(0, str(ROOT / "scripts"))
+import template_pages
+template_pages.build(ROOT, OUT)
+
 updated = []
 skipped = []
 for page in sorted(OUT.rglob("*.html")):
