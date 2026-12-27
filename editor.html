@@ -3542,5 +3542,67 @@ html body #cv{box-shadow:0 2px 12px rgba(0,0,0,.12)}
 })();
 </script>
 <script src="js/panel-light.js?v=2"></script><script src="js/layers-panel.js?v=1"></script>
+<style>
+html body #sheet #card.bgx{background:#fff!important;color:#182033!important}
+html body #sheet #card.bgx h3{color:#182033!important;font-size:20px;margin:0 0 14px}
+#card.bgx h4{margin:18px 0 10px;font-size:14px;color:#182033}
+#card.bgx .bg-up{width:100%;height:68px;margin:0;border:2px dashed #b9c3ea!important;border-radius:16px;background:#f4f6fd!important;color:#3157e0!important;font-weight:700;cursor:pointer}
+#card.bgx .bg-rm{display:block;width:auto;height:auto;margin:8px 0 0 auto;padding:4px 0;border:0!important;background:none!important;color:#c22f45!important;font-weight:600;font-size:13px;cursor:pointer}
+#card.bgx .bg-rm[hidden]{display:none}
+#card.bgx .wide:not(.bg-up):not(.bg-rm){background:#f2f3f8!important;color:#182033!important}
+#card.bgx .bg-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;justify-items:center}
+#card.bgx .bg-grid button{width:36px;height:36px;padding:0;border-radius:50%;border:1px solid #d5d9e6!important;box-shadow:none;cursor:pointer}
+#card.bgx .bg-grid button.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #3157e0}
+#card.bgx button:focus-visible{outline:3px solid #3157e0;outline-offset:4px}
+#card.bgx .sws:empty{display:none}
+#card.bgx .cpk{margin:0;padding:0;border:0;background:none}
+#card.bgx .cpk .hex{background:#f2f3f8;color:#182033;height:44px}
+#card.bgx .cpk .dot{width:44px;height:44px;border-radius:12px;border:1px solid #d5d9e6}
+</style>
+<script id="bg-redesign">
+(function(){
+  const card=$('card');
+  function section(cls,title){
+    let s=card.querySelector('.'+cls);
+    if(!s){
+      s=document.createElement('div');s.className=cls;
+      s.innerHTML='<h4>'+title+'</h4><div class="'+(cls==='bg-custom'?'bg-pick':'bg-grid')+'"></div>';
+      card.append(s);
+    }
+    return s;
+  }
+  function mark(){
+    card.querySelectorAll('.bg-grid button').forEach(b=>{
+      const on=b.getAttribute('aria-label')===st.bg||(b.getAttribute('onclick')||'').includes("'"+st.bg+"'");
+      b.classList.toggle('on',on);
+      b.setAttribute('aria-pressed',on);
+    });
+  }
+  function arrange(){
+    const h=card.querySelector('h3'), is=!!h&&h.textContent.trim()==='Background';
+    card.classList.toggle('bgx',is);
+    if(!is)return;
+    const up=card.querySelector('.bg-up')||card.querySelector('button[onclick*="bgf"]');
+    const rm=card.querySelector('.bg-rm')||card.querySelector('button[onclick="setBgImg()"]');
+    if(up&&!up.classList.contains('bg-up')){up.className='bg-up';up.textContent='+ Choose background photo';h.after(up)}
+    if(rm&&!rm.classList.contains('bg-rm')){rm.className='wide bg-rm';rm.hidden=!st.bgImg;(up||h).after(rm)}
+    const solid=section('bg-solid','Colours'), grad=section('bg-grad','Gradients'), custom=section('bg-custom','Custom colour');
+    card.querySelectorAll('button[style*="background"]').forEach(b=>{
+      if(b.closest('.bg-grid,.cpk')||b===up||b===rm)return;
+      const s=b.getAttribute('style');
+      if(!b.getAttribute('aria-label'))b.setAttribute('aria-label','Background swatch');
+      (s.includes('gradient')?grad:solid).lastChild.append(b);
+    });
+    const pick=custom.lastChild;
+    card.querySelectorAll('input[type=color],.cpk').forEach(e=>{
+      if(!pick.contains(e)&&!e.parentElement.closest('.cpk'))pick.append(e);
+    });
+    grad.hidden=!grad.lastChild.children.length;
+    mark();
+  }
+  new MutationObserver(arrange).observe(card,{childList:true,subtree:true});
+  card.addEventListener('input',()=>{if(card.classList.contains('bgx'))mark()});
+})();
+</script>
 </body>    
 </html>
