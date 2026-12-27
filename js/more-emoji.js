@@ -21,6 +21,13 @@
    +P+' .emo{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px}'
    +P+' .emo button{height:auto;aspect-ratio:1;padding:0;background:#f2f3f8;color:#182033;border:0;border-radius:12px;font-size:28px;cursor:pointer}'
    +P+' button:focus-visible,'+P+' input:focus-visible{outline:3px solid #3157e0;outline-offset:1px}';
+  css.textContent+=P+' .srow{display:flex;align-items:center;gap:4px;border-bottom:1px solid #e4e6ee}'
+   +P+' .srow .stabs{flex:1;min-width:0;border:0;gap:4px;cursor:grab;user-select:none}'
+   +P+' .snav{flex:none;width:28px;height:28px;padding:0;border:1px solid #cfd3e0!important;border-radius:50%;background:#fff!important;color:#182033!important;font-size:18px;line-height:1;cursor:pointer}'
+   +P+' .emo{gap:6px;margin-top:10px}'
+   +P+' .emo button{background:#fff!important;border:1.5px solid #d5d9e6!important;display:grid;place-items:center;transition:transform .12s,border-color .12s}'
+   +P+' .emo button:hover{border-color:#3157e0!important;background:#eef1ff!important;transform:scale(1.08)}'
+   +P+' .emo img{width:74%!important;height:74%!important}';
   document.head.appendChild(css);
 
   var cur=0;
@@ -42,10 +49,26 @@
   window.openStickers=function(){
     openSheet('<div class="stk"><h3>Stickers</h3>'
       +'<input type="search" placeholder="\uD83D\uDD0D Search stickers" aria-label="Search stickers" oninput="stickerSearch(this.value)">'
-      +'<div class="stabs" role="group" aria-label="Sticker categories">'+groups.map(function(g,i){
+      +'<div class="srow"><button type="button" class="snav" aria-label="Previous categories" onclick="stickerSlide(-1)">\u2039</button><div class="stabs" role="group" aria-label="Sticker categories">'+groups.map(function(g,i){
         return '<button type="button" aria-label="'+g.name+' stickers" aria-pressed="'+(i===cur)+'" onclick="emojiTab('+i+')"><span aria-hidden="true">'+g.icon+'</span>'+g.name+'</button>';
-      }).join('')+'</div><div id="sres">'+results('')+'</div></div>');
+      }).join('')+'</div><button type="button" class="snav" aria-label="More categories" onclick="stickerSlide(1)">\u203A</button></div><div id="sres">'+results('')+'</div></div>');
+    slider(document.querySelector('#card .stabs'));
   };
+  /* mouse wheel and click-and-drag sliding; touch already swipes */
+  function slider(el){
+    var x=null,left=0,moved=false;
+    el.addEventListener('wheel',function(e){e.preventDefault();el.scrollLeft+=e.deltaY||e.deltaX},{passive:false});
+    el.addEventListener('pointerdown',function(e){moved=false;if(e.pointerType==='mouse'){x=e.clientX;left=el.scrollLeft}});
+    el.addEventListener('pointermove',function(e){
+      if(x===null)return;
+      if(!e.buttons){x=null;return}
+      if(Math.abs(e.clientX-x)>5){moved=true;el.setPointerCapture(e.pointerId)}
+      if(moved)el.scrollLeft=left-(e.clientX-x);
+    });
+    el.addEventListener('pointerup',function(){x=null});
+    el.addEventListener('click',function(e){if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+  }
+  window.stickerSlide=function(d){document.querySelector('#card .stabs').scrollBy({left:d*160,behavior:'smooth'})};
   window.stickerSearch=function(v){document.getElementById('sres').innerHTML=results(v.trim().toLowerCase())};
   window.emojiTab=function(i){
     cur=i;
