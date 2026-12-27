@@ -1321,8 +1321,8 @@ function readImg(file,cb){
   };im.src=fr.result};
   fr.readAsDataURL(file);
 }
-function setPhoto(l,file){
-  readImg(file,url=>{delete l.px;delete l.py;delete l.pz;l.src=url;const i=new Image();i.onload=()=>{draw();ui()};i.src=url;imgs[l.id]=i});
+function setPhoto(l,file,quiet){
+  readImg(file,url=>{delete l.px;delete l.py;delete l.pz;l.src=url;const i=new Image();i.onload=()=>{draw();ui();if(!quiet)openCrop(l)};i.src=url;imgs[l.id]=i});
 }
 $('one').onchange=e=>{const f=e.target.files[0],l=layer(sel);if(f&&l&&l.type==='photo')setPhoto(l,f);e.target.value=''};
 $('many').onchange=e=>{
@@ -1331,10 +1331,10 @@ $('many').onchange=e=>{
   const ps=photos();
   if(ps.some(l=>l.role)){
     const k={left:0,mid:1,right:2,back:1};
-    ps.forEach(l=>{if(l.role)setPhoto(l,fs[k[l.role]]||fs[0])});
+    ps.forEach(l=>{if(l.role)setPhoto(l,fs[k[l.role]]||fs[0],true)});
     toast('Photos added');return;
   }
-  const free=ps.filter(l=>!l.src),to=fs.length<=free.length?free:ps;fs.forEach((f,i)=>{if(to[i])setPhoto(to[i],f)});
+  const free=ps.filter(l=>!l.src),to=fs.length<=free.length?free:ps;fs.forEach((f,i)=>{if(to[i])setPhoto(to[i],f,fs.length>1)});
   toast(fs.length>ps.length?'Only '+ps.length+' photo slots, extra photos skipped':'Photos added');
 };
 
@@ -1352,10 +1352,7 @@ function ui(){
   let h=`<div class="ph"><h3>${name}</h3><div class="tb"><button onclick="nudge(.9)" aria-label="Smaller">\u2212</button><button onclick="nudge(1.1)" aria-label="Bigger">+</button><button onclick="spin(-15)" aria-label="Rotate left">\u27F2</button><button onclick="spin(15)" aria-label="Rotate right">\u27F3</button><button onclick="toFront()" aria-label="Bring to front">\u21E1</button><button class="red" onclick="del()" aria-label="Delete">\u{1F5D1}</button></div></div>`;
   if(l.type==='photo'){
     h+=`<button class="wide" onclick="pickOne()">${l.src?'Replace photo':'Add photo'}</button>
-    ${l.src?`<button class="wide" onclick="togglePan()">${panId===l.id?'Done moving':'Move picture'}</button>
-    <label>Zoom<input type="range" min="100" max="300" value="${Math.round((l.pz||1)*100)}" oninput="upd('pz',this.value/100)"></label>
-    <label>Left / right<input type="range" min="-100" max="100" value="${Math.round((l.px||0)*100)}" oninput="upd('px',this.value/100)"></label>
-    <label>Up / down<input type="range" min="-100" max="100" value="${Math.round((l.py||0)*100)}" oninput="upd('py',this.value/100)"></label>`:''}
+    ${l.src?'<button class="wide" onclick="openCrop()">Choose area</button>':''}
     <label>Rounded corners<input type="range" min="0" max="400" value="${l.r}" oninput="upd('r',+this.value)"></label><div class="chips"><button class="chip ${l.flip?'on':''}" onclick="upd('flip',!layer(sel).flip);ui()">Mirror \u2194</button><button class="chip ${l.flipv?'on':''}" onclick="upd('flipv',!layer(sel).flipv);ui()">Flip \u2195</button></div>
     <label class="chk"><input type="checkbox" ${l.ring?'checked':''} onchange="upd('ring',this.checked)"> Circle edge (ring + leaves)</label>`;
   }else if(l.type==='text'){
@@ -3630,5 +3627,65 @@ html body #sheet #card.bgx h3{color:#182033!important;font-size:20px;margin:0 0 
   }
 }
 </style>
+<style id="crop-css">
+#crop{position:fixed;inset:0;z-index:2147482000;background:rgba(15,23,42,.8);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Inter,system-ui,sans-serif}
+#crop .cr-card{background:#fff;color:#172033;border-radius:20px;padding:18px;text-align:center;max-width:100%}
+#crop p{margin:4px 0 12px;font-size:13px;color:#64708a}
+#crop .cr-view{position:relative;margin:0 auto;overflow:hidden;touch-action:none}
+#crop .cr-view img{width:100%;height:100%;display:block;pointer-events:none}
+#crop .cr-box{position:absolute;border:2px solid #fff;box-shadow:0 0 0 2000px rgba(0,0,0,.55);cursor:move}
+#crop .cr-box i{position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;border:5px solid #3157e0;cursor:nwse-resize}
+#crop .cr-row{display:flex;gap:10px;justify-content:center;margin-top:14px}
+#crop button{border:0;border-radius:11px;padding:11px 22px;font:700 14px Inter,system-ui,sans-serif;background:#f2f4f9;color:#172033;cursor:pointer}
+#crop button.go{background:#3157e0;color:#fff}
+</style>
+<script id="crop-js">
+/* choose exactly which part of a photo shows in its slot */
+function openCrop(l){
+  l=l||layer(sel);
+  const im=l&&imgs[l.id];
+  if(!im||!im.naturalWidth||$('crop'))return;
+  const iw=im.naturalWidth,ih=im.naturalHeight,k=Math.max(l.w/iw,l.h/ih),fx=l.flip?-1:1,fy=l.flipv?-1:1;
+  const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  let z=l.pz||1,x=iw/2-fx*(l.px||0)*(iw-l.w/(k*z))/2,y=ih/2-fy*(l.py||0)*(ih-l.h/(k*z))/2,drag=null;
+  const d=document.createElement('div');d.id='crop';
+  d.innerHTML='<div class="cr-card" role="dialog" aria-label="Choose area"><b>Choose area</b><p>Drag the box over the part you want. Pull a corner to resize it.</p><div class="cr-view"><img alt="Your photo"><div class="cr-box"><i style="left:-1px;top:-1px"></i><i style="right:-1px;top:-1px"></i><i style="left:-1px;bottom:-1px"></i><i style="right:-1px;bottom:-1px"></i></div></div><div class="cr-row"><button type="button">Cancel</button><button type="button" class="go">Use this area</button></div></div>';
+  document.body.append(d);
+  const view=d.querySelector('.cr-view'),box=d.querySelector('.cr-box'),q=Math.min((innerWidth-80)/iw,(innerHeight-210)/ih);
+  view.style.width=iw*q+'px';view.style.height=ih*q+'px';view.querySelector('img').src=im.src;
+  function place(){
+    const w=l.w/(k*z),h=l.h/(k*z);
+    x=cl(x,w/2,iw-w/2);y=cl(y,h/2,ih-h/2);
+    Object.assign(box.style,{left:(x-w/2)*q+'px',top:(y-h/2)*q+'px',width:w*q+'px',height:h*q+'px'});
+  }
+  place();
+  const at=e=>{const r=view.getBoundingClientRect();return[(e.clientX-r.left)/q,(e.clientY-r.top)/q]};
+  view.onpointerdown=e=>{
+    const p=at(e);view.setPointerCapture(e.pointerId);
+    if(e.target===view){x=p[0];y=p[1];place()}
+    drag={size:e.target.tagName==='I',dx:x-p[0],dy:y-p[1]};
+  };
+  view.onpointermove=e=>{
+    if(!drag)return;
+    const p=at(e);
+    if(drag.size){
+      const half=Math.max(Math.abs(p[0]-x),Math.abs(p[1]-y)*l.w/l.h,1);
+      z=cl(l.w/(2*k*half),1,3);
+    }else{x=p[0]+drag.dx;y=p[1]+drag.dy}
+    place();
+  };
+  view.onpointerup=view.onpointercancel=()=>{drag=null};
+  const esc=e=>{if(e.key==='Escape')close()};
+  const close=()=>{d.remove();removeEventListener('keydown',esc)};
+  addEventListener('keydown',esc);
+  const [no,yes]=d.querySelectorAll('button');
+  no.onclick=close;
+  yes.onclick=()=>{
+    const ex=(iw-l.w/(k*z))/2,ey=(ih-l.h/(k*z))/2;
+    l.pz=z;l.px=ex>.5?fx*(iw/2-x)/ex:0;l.py=ey>.5?fy*(ih/2-y)/ey:0;
+    close();draw();ui();
+  };
+}
+</script>
 </body>    
 </html>
