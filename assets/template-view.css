@@ -40,14 +40,14 @@ html body dialog.tv,html body dialog.tv button,html body dialog.tv h2,html body 
 /* "Use template": big frosted-glass pill. */
 html body #grid .tcard .tuse,html body #templates a[href^="editor.html"]::after,
 html body .tw-wrap .tw-grid .tw-card::after,html body #hero .tg-card .tg-info i{
-  height:46px !important;padding:0 22px !important;font-size:16px !important;font-weight:700 !important;border-radius:999px !important;
-  color:#fff !important;background:rgba(255,255,255,.22) !important;border:1.5px solid rgba(255,255,255,.55) !important;
-  -webkit-backdrop-filter:blur(14px) saturate(1.3) !important;backdrop-filter:blur(14px) saturate(1.3) !important;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+  height:40px !important;padding:0 18px !important;font-size:14px !important;font-weight:700 !important;border-radius:999px !important;
+  color:#fff !important;background:rgba(255,255,255,.18) !important;border:1.5px solid rgba(255,255,255,.55) !important;
+  -webkit-backdrop-filter:blur(6px) !important;backdrop-filter:blur(6px) !important;text-shadow:0 1px 3px rgba(0,0,0,.35)}
 html body #grid .tcard .tuse:hover,html body #templates a[href^="editor.html"].use-on::after,
-html body .tw-wrap .tw-grid .tw-card:hover::after:hover,html body #hero .tg-card:hover .tg-info i:hover{background:rgba(255,255,255,.38) !important}
-html body .tw-wrap .tw-grid .tw-card>span{padding-right:185px !important;white-space:normal !important;overflow:visible !important;text-overflow:clip !important;line-height:1.25 !important}
+html body .tw-wrap .tw-grid .tw-card:hover::after:hover,html body #hero .tg-card:hover .tg-info i:hover{background:rgba(255,255,255,.32) !important}
+html body .tw-wrap .tw-grid .tw-card>span{padding-right:165px !important;white-space:normal !important;overflow:visible !important;text-overflow:clip !important;line-height:1.25 !important}
 @media (max-width:768px){
   html body #grid .tcard .tuse,html body #templates a[href^="editor.html"]::after,
-  html body .tw-wrap .tw-grid .tw-card::after,html body #hero .tg-card .tg-info i{height:38px !important;padding:0 10px !important;font-size:13px !important}
-  html body .tw-wrap .tw-grid .tw-card>span{padding-right:10px !important;padding-bottom:58px !important}
+  html body .tw-wrap .tw-grid .tw-card::after,html body #hero .tg-card .tg-info i{height:34px !important;padding:0 10px !important;font-size:12px !important}
+  html body .tw-wrap .tw-grid .tw-card>span{padding-right:10px !important;padding-bottom:54px !important}
 }
