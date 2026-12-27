@@ -1,0 +1,25 @@
+dialog.tv{box-sizing:border-box;width:min(1040px,calc(100vw - 32px));max-width:none;height:calc(100dvh - 32px);max-height:none;margin:auto;padding:0;border:0;border-radius:20px;background:#fff;color:#0f172a;font-family:Inter,system-ui,sans-serif;overflow-y:auto;overscroll-behavior:contain}
+dialog.tv::backdrop{background:rgba(2,6,23,.75)}
+.tv *{box-sizing:border-box}
+.tv .tv-x{position:sticky;top:12px;float:right;margin:12px 12px 0 0;z-index:2;width:40px;height:40px;border:0;border-radius:50%;background:#f1f5f9;color:#0f172a;font-size:24px;line-height:1;cursor:pointer}
+.tv .tv-body{padding:24px}
+.tv .tv-top{display:grid;justify-items:center;gap:16px;text-align:center}
+.tv h2{margin:0;padding:0 44px;font-size:24px;font-weight:800;line-height:1.25;color:#0f172a}
+.tv .tv-sub{margin:4px 0 0;font-size:13px;color:#64748b}
+.tv .tv-stage{height:min(62vh,640px);aspect-ratio:9/16;max-width:100%;border-radius:18px;overflow:hidden;background:#e2e8f0}
+.tv .tv-stage video{width:100%;height:100%;object-fit:cover;display:block}
+.tv .tv-try{display:block;width:min(360px,100%);padding:14px 24px;border-radius:999px;background:#6d28d9;color:#fff;font-weight:700;font-size:16px;text-decoration:none}
+.tv .tv-try:hover{background:#5b21b6}
+.tv h3{margin:40px 0 12px;font-size:22px;font-weight:800;color:#0f172a}
+.tv .tv-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px}
+.tv .tv-chips button{flex:none;padding:8px 16px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;color:#0f172a;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.tv .tv-chips button[aria-pressed="true"]{background:#0f172a;border-color:#0f172a;color:#fff}
+.tv .tv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.tv .tv-card{position:relative;display:block;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#e2e8f0}
+.tv .tv-card img,.tv .tv-card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tv .tv-card span{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:36px 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-weight:700;font-size:14px}
+@media (max-width:640px){
+  dialog.tv{width:100vw;height:100dvh;margin:0;border-radius:0}
+  .tv .tv-body{padding:16px}
+  .tv .tv-grid{grid-template-columns:1fr 1fr;gap:10px}
+}

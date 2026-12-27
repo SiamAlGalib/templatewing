@@ -23,6 +23,8 @@ STYLE_LINK = '<link rel="stylesheet" href="/assets/site-footer.css?v=3">'
 SCRIPT_TAG = '<script src="/assets/site-footer.js"></script>'
 COLLECTION_STYLE_TAG = '<link rel="stylesheet" href="/assets/collection-cards.css?v=3">'
 COLLECTION_SCRIPT_TAG = '<script src="/assets/collection-cards.js?v=2" defer></script>'
+VIEW_STYLE_TAG = '<link rel="stylesheet" href="/assets/template-view.css?v=1">'
+VIEW_SCRIPT_TAG = '<script src="/assets/template-view.js?v=1" defer></script>'
 FOOTER_RE = re.compile(r"<footer\b[^>]*>.*?</footer\s*>", re.I | re.S)
 
 if OUT.exists():
@@ -56,6 +58,10 @@ for page in sorted(OUT.rglob("*.html")):
             replaced = re.sub(r"</head\s*>", COLLECTION_STYLE_TAG + "\n</head>", replaced, count=1, flags=re.I)
         if "assets/collection-cards.js" not in replaced:
             replaced = re.sub(r"</body\s*>", COLLECTION_SCRIPT_TAG + "\n</body>", replaced, count=1, flags=re.I)
+    # Template preview popup (large preview, "Try it", related templates).
+    if ".tw-grid" in replaced and "assets/template-view.js" not in replaced:
+        replaced = re.sub(r"</head\s*>", VIEW_STYLE_TAG + "\n</head>", replaced, count=1, flags=re.I)
+        replaced = re.sub(r"</body\s*>", VIEW_SCRIPT_TAG + "\n</body>", replaced, count=1, flags=re.I)
     # Remove the old page-specific homepage footer stylesheet, if present.
     replaced = re.sub(r'<style\b[^>]*id=["\']footer-clear["\'][^>]*>.*?</style\s*>', "", replaced, flags=re.I | re.S)
     if "site-footer.css" not in replaced:

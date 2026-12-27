@@ -923,6 +923,7 @@ html body #about-templates ul li:nth-child(4) a{background:#0f766e}
 html body #about-templates ul a:hover{background:#0f172a !important;color:#fff}
 @media(max-width:700px){html body #about-templates{margin:24px auto !important;padding:24px 16px !important}html body #about-templates>div+div{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="/assets/template-view.css?v=1">
 </head>
 <body>
 <!-- site-header -->
@@ -1399,7 +1400,7 @@ const T=[
       n.style.cssText='color:#fff;font-weight:700;font-size:19px;margin-bottom:10px';
       b.type='button'; b.className='tuse'; b.textContent='Use template \u2192';
       b.style.cssText='width:100%;height:38px;border:0;border-radius:10px;background:#fff;color:#0f172a;font-weight:600';
-      o.append(n,b); w.append(img,o); preview(w,img,f); card.replaceChildren(w); card.style.cursor='pointer';
+      o.append(n,b); w.append(img,o); preview(w,img,f); card.replaceChildren(w); card.style.cursor='pointer'; card.dataset.tpl=f;
       card.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();location.href=url},true);
     }else{
       const a=document.createElement('a');
@@ -1864,5 +1865,6 @@ badges();
   set(false);
 })();
 </script>
+<script src="/assets/template-view.js?v=1" defer></script>
 </body>
 </html>
