@@ -193,6 +193,8 @@ function hit(l,x,y){
   const lx=dx*Math.cos(r)+dy*Math.sin(r),ly=-dx*Math.sin(r)+dy*Math.cos(r);
   return Math.abs(lx)<=b.w/2&&Math.abs(ly)<=b.h/2;
 }
+let panId=null;
+function togglePan(){panId=panId===sel?null:sel;ui();toast(panId?'Drag the picture to choose what shows':'Position saved')}
 const snap=l=>l.type==='photo'?{w:l.w,h:l.h}:{s:l.size};
 function setScale(l,s,k){
   if(l.type==='photo'){l.w=Math.max(120,Math.min(2400,s.w*k));l.h=Math.max(120,Math.min(3000,s.h*k))}
@@ -247,8 +249,8 @@ function draw(clean){
       cx.beginPath();cx.roundRect(-hw,-hh,l.w,l.h,Math.min(l.r,hw,hh));cx.clip();
       const im=(l.role==='back'&&own)||imgs[l.id]||(l.role?imgs[(st.layers.find(x=>x.role==='mid'&&imgs[x.id])||st.layers.find(x=>x.role&&imgs[x.id])||{}).id]:null);
       if(im&&im.complete&&im.naturalWidth){
-        const s=Math.max(l.w/im.naturalWidth,l.h/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;
-        if(l.flip||l.flipv){cx.save();cx.scale(l.flip?-1:1,l.flipv?-1:1);cx.drawImage(im,-dw/2,-dh/2,dw,dh);cx.restore()}else cx.drawImage(im,-dw/2,-dh/2,dw,dh);
+        const s=Math.max(l.w/im.naturalWidth,l.h/im.naturalHeight)*(l.pz||1),dw=im.naturalWidth*s,dh=im.naturalHeight*s,ox=(l.px||0)*(dw-l.w)/2,oy=(l.py||0)*(dh-l.h)/2;
+        if(l.flip||l.flipv){cx.save();cx.scale(l.flip?-1:1,l.flipv?-1:1);cx.drawImage(im,-dw/2+(l.flip?-ox:ox),-dh/2+(l.flipv?-oy:oy),dw,dh);cx.restore()}else cx.drawImage(im,-dw/2+ox,-dh/2+oy,dw,dh);
       }else if(!clean){
         cx.fillStyle='#dfe3e8';cx.fillRect(-hw,-hh,l.w,l.h);
         cx.fillStyle='#8a94a3';cx.textAlign='center';cx.textBaseline='middle';
@@ -296,7 +298,8 @@ cv.addEventListener('pointerdown',e=>{
   if(ptrs.size===1){
     const h=[...st.layers].reverse().find(l=>hit(l,p[0],p[1]));
     const was=sel;sel=h?h.id:null;
-    g=h?{m:'move',l:h,sx:p[0],sy:p[1],ox:h.x,oy:h.y,moved:false,again:h.id===was}:null;
+    if(!h||h.id!==panId)panId=null;
+    g=h?{m:h.id===panId?'pan':'move',l:h,px:h.px||0,py:h.py||0,sx:p[0],sy:p[1],ox:h.x,oy:h.y,moved:false,again:h.id===was}:null;
     if(sel!==was)ui();
     draw();
   }else if(ptrs.size===2&&layer(sel)){
@@ -308,7 +311,14 @@ cv.addEventListener('pointermove',e=>{
   if(!ptrs.has(e.pointerId))return;
   const p=pt(e);ptrs.set(e.pointerId,p);
   if(!g)return;
-  if(g.m==='move'&&ptrs.size===1){
+  if(g.m==='pan'&&ptrs.size===1){
+    const l=g.l,im=imgs[l.id];if(!im||!im.naturalWidth)return;
+    const k=Math.max(l.w/im.naturalWidth,l.h/im.naturalHeight)*(l.pz||1),r=l.rot||0,dx=p[0]-g.sx,dy=p[1]-g.sy;
+    const ex=(im.naturalWidth*k-l.w)/2,ey=(im.naturalHeight*k-l.h)/2,c=v=>Math.max(-1,Math.min(1,v));
+    if(ex>1)l.px=c(g.px+(dx*Math.cos(r)+dy*Math.sin(r))/ex);
+    if(ey>1)l.py=c(g.py+(dy*Math.cos(r)-dx*Math.sin(r))/ey);
+    draw();
+  }else if(g.m==='move'&&ptrs.size===1){
     const dx=p[0]-g.sx,dy=p[1]-g.sy;
     if(Math.hypot(dx,dy)>8)g.moved=true;
     g.l.x=g.ox+dx;g.l.y=g.oy+dy;draw();
@@ -319,6 +329,7 @@ cv.addEventListener('pointermove',e=>{
   }
 });
 function endPtr(e){
+  if(g&&g.m==='pan')ui();
   if(g&&g.m==='move'&&!g.moved&&g.again&&g.l.type==='photo'&&ptrs.size===1&&e.type==='pointerup')pickOne();
   ptrs.delete(e.pointerId);
   if(!ptrs.size||(g&&g.m==='pinch'))g=null;
@@ -1311,7 +1322,7 @@ function readImg(file,cb){
   fr.readAsDataURL(file);
 }
 function setPhoto(l,file){
-  readImg(file,url=>{l.src=url;const i=new Image();i.onload=()=>{draw();ui()};i.src=url;imgs[l.id]=i});
+  readImg(file,url=>{delete l.px;delete l.py;delete l.pz;l.src=url;const i=new Image();i.onload=()=>{draw();ui()};i.src=url;imgs[l.id]=i});
 }
 $('one').onchange=e=>{const f=e.target.files[0],l=layer(sel);if(f&&l&&l.type==='photo')setPhoto(l,f);e.target.value=''};
 $('many').onchange=e=>{
@@ -1341,6 +1352,10 @@ function ui(){
   let h=`<div class="ph"><h3>${name}</h3><div class="tb"><button onclick="nudge(.9)" aria-label="Smaller">\u2212</button><button onclick="nudge(1.1)" aria-label="Bigger">+</button><button onclick="spin(-15)" aria-label="Rotate left">\u27F2</button><button onclick="spin(15)" aria-label="Rotate right">\u27F3</button><button onclick="toFront()" aria-label="Bring to front">\u21E1</button><button class="red" onclick="del()" aria-label="Delete">\u{1F5D1}</button></div></div>`;
   if(l.type==='photo'){
     h+=`<button class="wide" onclick="pickOne()">${l.src?'Replace photo':'Add photo'}</button>
+    ${l.src?`<button class="wide" onclick="togglePan()">${panId===l.id?'Done moving':'Move picture'}</button>
+    <label>Zoom<input type="range" min="100" max="300" value="${Math.round((l.pz||1)*100)}" oninput="upd('pz',this.value/100)"></label>
+    <label>Left / right<input type="range" min="-100" max="100" value="${Math.round((l.px||0)*100)}" oninput="upd('px',this.value/100)"></label>
+    <label>Up / down<input type="range" min="-100" max="100" value="${Math.round((l.py||0)*100)}" oninput="upd('py',this.value/100)"></label>`:''}
     <label>Rounded corners<input type="range" min="0" max="400" value="${l.r}" oninput="upd('r',+this.value)"></label><div class="chips"><button class="chip ${l.flip?'on':''}" onclick="upd('flip',!layer(sel).flip);ui()">Mirror \u2194</button><button class="chip ${l.flipv?'on':''}" onclick="upd('flipv',!layer(sel).flipv);ui()">Flip \u2195</button></div>
     <label class="chk"><input type="checkbox" ${l.ring?'checked':''} onchange="upd('ring',this.checked)"> Circle edge (ring + leaves)</label>`;
   }else if(l.type==='text'){
