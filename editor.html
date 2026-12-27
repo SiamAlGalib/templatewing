@@ -3268,5 +3268,141 @@ document.getElementById('home-back').addEventListener('click',e=>{
 });
 </script>
 <script src="js/bg-click.js?v=1"></script>
-<script src="js/editor-extras.js?v=1"></script><script src="js/premium-tools.js?v=1"></script></body>    
+<script src="js/editor-extras.js?v=1"></script><script src="js/premium-tools.js?v=1"></script>
+<style>
+#cz{position:fixed;inset:0;z-index:35;pointer-events:none;display:none}
+#cz *{box-sizing:border-box}
+#cz button{pointer-events:auto;cursor:pointer;border:0;background:#fff;color:#111}
+#czbox{position:absolute;border:2px solid #8b3dff}
+.czh{position:absolute;width:14px;height:14px;padding:0;border-radius:9px;box-shadow:0 0 4px #0008;transform:translate(-50%,-50%);touch-action:none}
+.czr{position:absolute;width:34px;height:34px;border-radius:17px;box-shadow:0 2px 8px #0005;transform:translate(-50%,-50%);font-size:17px;touch-action:none}
+#czbar{position:absolute;transform:translate(-50%,-100%);display:flex;gap:2px;padding:4px;background:#fff;border-radius:10px;box-shadow:0 4px 16px #0004}
+#czbar button{min-width:36px;height:34px;border-radius:7px;font-size:16px}
+#czmenu{position:absolute;top:44px;right:0;width:190px;max-height:50vh;overflow:auto;background:#fff;border-radius:10px;box-shadow:0 8px 28px #0005;padding:6px}
+#czmenu button{display:block;width:100%;text-align:left;font-size:14px}
+#cz button:hover{background:#eee}
+#cz [hidden]{display:none}
+#czang{position:absolute;background:#111;color:#fff;font:12px system-ui;padding:4px 8px;border-radius:6px}
+.czg{position:absolute;background:#d946ef}
+</style>
+<script id="canva-controls">
+(function(){
+  const root=document.createElement('div');root.id='cz';
+  const H=[['nw',0,0],['ne',1,0],['sw',0,1],['se',1,1],['w',0,.5],['e',1,.5],['n',.5,0],['s',.5,1]];
+  root.innerHTML='<i class="czg" hidden></i><i class="czg" hidden></i><div id="czbox">'
+    +H.map(h=>'<button class="czh" data-h="'+h[0]+'" style="left:'+h[1]*100+'%;top:'+h[2]*100+'%"></button>').join('')
+    +'</div><button class="czr" data-m="rot" title="Rotate">↻</button><button class="czr" data-m="move" title="Move">✥</button><span id="czang" hidden></span>'
+    +'<div id="czbar"><button data-a="lock" title="Lock">🔓</button><button data-a="dup" title="Duplicate">⧉</button><button data-a="del" title="Delete">🗑</button><button data-a="more" title="More">⋯</button><div id="czmenu" hidden>'
+    +[['copy','Copy'],['paste','Paste'],['cstyle','Copy style'],['pstyle','Paste style'],['flip','Flip photo'],['front','Bring to front'],['back','Send to back'],['left','Align left'],['cx','Align center'],['right','Align right'],['top','Align top'],['cy','Align middle'],['bottom','Align bottom']]
+      .map(a=>'<button data-a="'+a[0]+'">'+a[1]+'</button>').join('')+'</div></div>';
+  document.body.append(root);
+  const q=s=>root.querySelector(s), box_=q('#czbox'), bar=q('#czbar'), menu=q('#czmenu'), ang=q('#czang');
+  const [gv,gh]=root.querySelectorAll('.czg');
+  const visitor=!!new URLSearchParams(location.search).get('t');
+  const cur=()=>layer(sel);
+  let drag=null, clip=null, style=null, lastId=null;
+  const put=(el,x,y)=>{el.style.left=x+'px';el.style.top=y+'px'};
+
+  function frame(){
+    requestAnimationFrame(frame);
+    const l=cur(), open=id=>{const e=$(id);return e&&!e.hidden};
+    const show=l&&!l.music&&!raf&&!(visitor&&!l.editable)&&!['start','sheet','pe','xbox'].some(open)&&!$('dl-ask');
+    root.style.display=show?'block':'none';
+    if(!show)return;
+    if(l.id!==lastId){lastId=l.id;menu.hidden=true}
+    const r=cv.getBoundingClientRect(), k=r.width/W, b=box(l), a=l.rot||0;
+    const w=b.w*k, h=b.h*k, x=r.left+l.x*k, y=r.top+l.y*k;
+    const ext=(Math.abs(w*Math.sin(a))+Math.abs(h*Math.cos(a)))/2;
+    Object.assign(box_.style,{left:x-w/2+'px',top:y-h/2+'px',width:w+'px',height:h+'px',transform:'rotate('+a+'rad)'});
+    root.querySelectorAll('.czh').forEach(e=>e.hidden=!!l.locked||(e.dataset.h.length===1&&l.type!=='photo'));
+    const by=Math.min(innerHeight-20,y+ext+28);
+    root.querySelectorAll('.czr').forEach((e,i)=>{e.hidden=!!l.locked;put(e,x+(i?22:-22),by)});
+    put(bar,Math.max(100,Math.min(innerWidth-100,x)),Math.max(50,y-ext-14));
+    q('[data-a=lock]').textContent=l.locked?'🔒':'🔓';
+    ang.hidden=!(drag&&drag.m==='rot');
+    if(!ang.hidden){ang.textContent=Math.round(a*180/Math.PI)+'°';put(ang,x+46,by-10)}
+    const moving=(drag&&drag.m==='move')||(g&&g.m==='move'&&g.moved);
+    gv.hidden=!(moving&&Math.abs(l.x-W/2)<1); gh.hidden=!(moving&&Math.abs(l.y-H_)<1);
+    Object.assign(gv.style,{left:r.left+r.width/2+'px',top:r.top+'px',width:'1px',height:r.height+'px'});
+    Object.assign(gh.style,{left:r.left+'px',top:r.top+r.height/2+'px',width:r.width+'px',height:'1px'});
+  }
+  const H_=1920/2;
+  function snapCenter(l){
+    if(Math.abs(l.x-W/2)<18)l.x=W/2;
+    if(Math.abs(l.y-H_)<18)l.y=H_;
+  }
+
+  root.addEventListener('pointerdown',e=>{
+    const t=e.target, l=cur();
+    if(!l||l.locked||!(t.dataset.h||t.dataset.m))return;
+    e.preventDefault();t.setPointerCapture(e.pointerId);
+    const p=pt(e);
+    drag={m:t.dataset.m||'size',h:t.dataset.h,p,x:l.x,y:l.y,r:l.rot||0,s:snap(l),
+      a:Math.atan2(p[1]-l.y,p[0]-l.x),d:Math.hypot(p[0]-l.x,p[1]-l.y)||1};
+  });
+  addEventListener('pointermove',e=>{
+    const l=cur();if(!l)return;
+    if(!drag){
+      if(g&&g.m==='move'&&g.moved){snapCenter(g.l);draw()}
+      return;
+    }
+    const p=pt(e), dx=p[0]-l.x, dy=p[1]-l.y;
+    if(drag.m==='move'){l.x=drag.x+p[0]-drag.p[0];l.y=drag.y+p[1]-drag.p[1];snapCenter(l)}
+    else if(drag.m==='rot'){
+      let a=drag.r+Math.atan2(dy,dx)-drag.a;
+      const step=Math.PI/4, near=Math.round(a/step)*step;
+      if(Math.abs(a-near)<.06)a=near;
+      l.rot=a;
+    }else if(drag.h.length===2)setScale(l,drag.s,Math.hypot(dx,dy)/drag.d);
+    else{
+      const c=Math.cos(l.rot||0), s=Math.sin(l.rot||0);
+      if(drag.h==='w'||drag.h==='e')l.w=Math.max(120,Math.abs(dx*c+dy*s)*2);
+      else l.h=Math.max(120,Math.abs(dy*c-dx*s)*2);
+    }
+    draw();
+  });
+  ['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>{if(drag){drag=null;ui();draw()}}));
+
+  function add(src,im){
+    const n=Object.assign(JSON.parse(JSON.stringify(src)),{id:uid++,x:src.x+40,y:src.y+40,locked:false});
+    delete n.role;
+    if(im)imgs[n.id]=im;
+    st.layers.push(n);sel=n.id;
+  }
+  const KEYS={text:['color','font','size','align','hl'],photo:['r','flip','flipv','ring','border','frame','wash']};
+  bar.addEventListener('click',e=>{
+    const a=e.target.dataset.a, l=cur();if(!a||!l)return;
+    if(a==='more'){menu.hidden=!menu.hidden;return}
+    menu.hidden=true;
+    const b=box(l), c=Math.abs(Math.cos(l.rot||0)), s=Math.abs(Math.sin(l.rot||0));
+    const hw=(b.w*c+b.h*s)/2, hh=(b.w*s+b.h*c)/2;
+    if(a==='lock')l.locked=!l.locked;
+    else if(a==='copy')clip={l:JSON.parse(JSON.stringify(l)),im:imgs[l.id]};
+    else if(a==='cstyle'){style={type:l.type,v:{}};(KEYS[l.type]||[]).forEach(k=>style.v[k]=l[k]);toast('Style copied')}
+    else if(a==='paste'){if(clip)add(clip.l,clip.im);else toast('Copy something first')}
+    else if(a==='dup')add(l,imgs[l.id]);
+    else if(l.locked){toast('Unlock it first');return}
+    else if(a==='del'){st.layers=st.layers.filter(x=>x!==l);delete imgs[l.id];sel=null}
+    else if(a==='pstyle'){if(style&&style.type===l.type)Object.assign(l,style.v);else toast('Copy a style from the same kind first')}
+    else if(a==='flip'){if(l.type==='photo')l.flip=!l.flip;else toast('Flip works on photos')}
+    else if(a==='front')toFront();
+    else if(a==='back'){st.layers=st.layers.filter(x=>x!==l);st.layers.unshift(l)}
+    else if(a==='left')l.x=hw;
+    else if(a==='cx')l.x=W/2;
+    else if(a==='right')l.x=W-hw;
+    else if(a==='top')l.y=hh;
+    else if(a==='cy')l.y=H_;
+    else if(a==='bottom')l.y=1920-hh;
+    ui();draw();
+  });
+
+  /* locked items can't be dragged, resized or deleted */
+  cv.addEventListener('pointerdown',()=>{if(cur()?.locked)g=null});
+  addEventListener('wheel',e=>{if(e.target===cv&&cur()?.locked)e.stopPropagation()},true);
+  const guard=f=>function(...x){if(cur()?.locked){toast('Unlock it first');return}return f.apply(this,x)};
+  del=guard(del);nudge=guard(nudge);spin=guard(spin);
+  frame();
+})();
+</script>
+</body>    
 </html>
