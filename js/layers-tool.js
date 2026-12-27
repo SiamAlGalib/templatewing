@@ -135,10 +135,62 @@
     justDragged=true;setTimeout(function(){justDragged=false},50);
     var p=toWorld(e);if(!p)return;
     var l=hit(p),u=byId(it.getAttribute('data-id'));
-    if(!l){toast('Drop the photo on a photo slot');return}
     if(!u)return;
+    if(!l){readImg(u.file,window.setBgImg);return}
     setPhoto(l,u.file);sel=l.id;draw();ui();toast('Photo placed');
   },true);
+})();
+/* drag stickers from the list onto the canvas, and image files from the computer */
+(function(){
+  var down=null,ghost=null,dragged=false;
+  function at(e){
+    var c=document.getElementById('cv'),r=c.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return null;
+    return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];
+  }
+  function end(){if(ghost){ghost.remove();ghost=null}down=null;document.getElementById('sheet').style.opacity=''}
+  document.addEventListener('pointerdown',function(e){
+    dragged=false;
+    if(e.button!==0||e.pointerType==='touch')return;
+    var b=e.target.closest&&e.target.closest('#card .emo button, #card button[onclick^="add"]');
+    if(b)down={b:b,x:e.clientX,y:e.clientY};
+  },true);
+  document.addEventListener('pointermove',function(e){
+    if(!down)return;
+    if(!ghost){
+      if(Math.hypot(e.clientX-down.x,e.clientY-down.y)<8)return;
+      ghost=down.b.cloneNode(true);ghost.removeAttribute('onclick');
+      ghost.style.cssText='position:fixed;z-index:2000;pointer-events:none;width:64px;height:64px;font-size:40px;background:none;border:0';
+      document.body.appendChild(ghost);
+      document.getElementById('sheet').style.opacity='.25';
+    }
+    ghost.style.left=(e.clientX-32)+'px';ghost.style.top=(e.clientY-32)+'px';
+  },true);
+  document.addEventListener('pointerup',function(e){
+    if(!down)return;
+    if(!ghost){down=null;return}
+    var b=down.b,p=at(e);end();dragged=true;
+    if(!p)return;
+    var old=st.layers.map(function(l){return l.id}),tries=0;
+    dragged=false;b.click();dragged=true;
+    (function place(){
+      var n=st.layers.find(function(l){return old.indexOf(l.id)<0});
+      if(!n){if(++tries<40)setTimeout(place,50);return}
+      n.x=p[0];n.y=p[1];sel=n.id;draw();ui();
+    })();
+  },true);
+  /* the click that follows a drag must not add a second sticker */
+  document.addEventListener('click',function(e){if(dragged){dragged=false;e.stopPropagation();e.preventDefault()}},true);
+  document.addEventListener('pointercancel',end,true);
+  document.addEventListener('dragstart',function(e){if(e.target.closest&&e.target.closest('#card'))e.preventDefault()},true);
+  var stage=document.getElementById('stage');
+  stage.addEventListener('dragover',function(e){e.preventDefault()});
+  stage.addEventListener('drop',function(e){
+    e.preventDefault();
+    var f=e.dataTransfer.files[0],p=at(e);if(!f||!p||f.type.indexOf('image/'))return;
+    var l=st.layers.slice().reverse().find(function(x){return x.type==='photo'&&!x.hidden&&hit(x,p[0],p[1])});
+    if(l){setPhoto(l,f);sel=l.id;draw();ui()}else readImg(f,window.setBgImg);
+  });
 })();
 /* mediaStrip */
 (function(){
