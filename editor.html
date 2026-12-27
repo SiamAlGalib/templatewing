@@ -3306,7 +3306,7 @@ document.getElementById('home-back').addEventListener('click',e=>{
   function frame(){
     requestAnimationFrame(frame);
     const l=cur(), open=id=>{const e=$(id);return e&&!e.hidden};
-    const show=l&&!l.music&&!raf&&!(visitor&&!l.editable)&&!['start','sheet','pe','xbox'].some(open)&&!$('dl-ask');
+    const show=l&&!l.music&&!raf&&!['start','sheet','pe','xbox'].some(open)&&!$('dl-ask');
     root.style.display=show?'block':'none';
     if(!show)return;
     if(l.id!==lastId){lastId=l.id;menu.hidden=true}
