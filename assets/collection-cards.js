@@ -22,6 +22,12 @@
     video.dataset.src="/templates/previews/"+match[1]+".mp4";
     video.onerror=function(){video.remove();};
     img.after(video);
-    observer.observe(card);
+    if(window.matchMedia("(hover:hover)").matches){
+      // With a mouse, play only under the cursor.
+      var start=function(){if(!video.src)video.src=video.dataset.src;var p=video.play();if(p)p.catch(function(){});};
+      var stop=function(){video.pause();};
+      card.addEventListener("mouseenter",start);card.addEventListener("mouseleave",stop);
+      card.addEventListener("focus",start);card.addEventListener("blur",stop);
+    }else observer.observe(card);
   });
 })();

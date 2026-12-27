@@ -25,3 +25,9 @@ dialog.tv::backdrop{background:rgba(2,6,23,.75)}
   .tv .tv-body{padding:16px}
   .tv .tv-grid{grid-template-columns:1fr 1fr;gap:10px}
 }
+@media (hover:hover){
+  .tv .tv-card img,.tv .tv-card video{transition:filter .3s ease}
+  .tv .tv-card:hover img,.tv .tv-card:hover video{filter:brightness(.88)}
+  .tv .tv-card span{opacity:0;transition:opacity .3s ease}
+  .tv .tv-card:hover span,.tv .tv-card:focus-visible span{opacity:1}
+}

@@ -923,7 +923,20 @@ html body #about-templates ul li:nth-child(4) a{background:#0f766e}
 html body #about-templates ul a:hover{background:#0f172a !important;color:#fff}
 @media(max-width:700px){html body #about-templates{margin:24px auto !important;padding:24px 16px !important}html body #about-templates>div+div{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="/assets/template-view.css?v=2">
+<link rel="stylesheet" href="/assets/template-view.css?v=3">
+<style id="soft-hover">
+@media (hover:hover){
+  html body #grid .tcard,html body #grid .tcard:hover,html body #templates a[href^="editor.html"]:hover{transform:none !important;box-shadow:none !important}
+  html body #grid .tcard > div > div:last-of-type{transition:opacity .3s ease !important}
+  html body #templates a[href^="editor.html"] .tname,html body #templates a[href^="editor.html"]::after{opacity:0;transition:opacity .3s ease}
+  html body #templates a[href^="editor.html"]:hover .tname,html body #templates a[href^="editor.html"]:hover::after,
+  html body #templates a[href^="editor.html"]:focus-visible .tname,html body #templates a[href^="editor.html"]:focus-visible::after{opacity:1}
+  html body #grid .tcard > div::after,html body #templates a[href^="editor.html"] img{transition:opacity .3s ease,filter .3s ease}
+  html body #grid .tcard > div img,html body #grid .tcard > div video{transition:filter .3s ease}
+  html body #grid .tcard:hover img,html body #grid .tcard:hover video,
+  html body #templates a[href^="editor.html"]:hover img,html body #templates a[href^="editor.html"]:hover video{filter:brightness(.88)}
+}
+</style>
 </head>
 <body>
 <!-- site-header -->
@@ -1663,13 +1676,15 @@ document.addEventListener('mousemove',e=>{
 (()=>{
   const seen=new WeakSet(), vis=new Set();
   const phone=matchMedia('(max-width:768px)');
+  const mouse=matchMedia('(hover:hover)');   // with a mouse, a card plays only under the cursor
   let scrolling=false, timer;
   const dist=v=>{const r=v.getBoundingClientRect();return Math.hypot(r.left+r.width/2-innerWidth/2, r.top+r.height/2-innerHeight/2);};
   function update(){
     let best=[];
     if(phone.matches) best=[...vis];
     document.querySelectorAll('video[data-src]').forEach(v=>{
-      const on=vis.has(v) && (!phone.matches || best.includes(v));
+      const still=mouse.matches && v.closest('#templates') && !v.parentElement.closest('.tcard, a').matches(':hover');
+      const on=vis.has(v) && (!phone.matches || best.includes(v)) && !still;
       if(on){
         if(!v.getAttribute('src')) v.src=v.dataset.src;
         v.muted=true; if(v.paused) v.play().catch(()=>{});
@@ -1686,6 +1701,8 @@ document.addEventListener('mousemove',e=>{
   const scan=()=>document.querySelectorAll('video[data-src]').forEach(v=>{
     if(!seen.has(v)){seen.add(v);io.observe(v);}
   });
+  addEventListener('mouseover',update,{passive:true});
+  document.documentElement.addEventListener('mouseleave',update);
   addEventListener('scroll',()=>{
     if(!scrolling){scrolling=true; if(phone.matches) update();}
     clearTimeout(timer);
