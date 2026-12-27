@@ -14,9 +14,12 @@ JS = """<script>
 document.querySelectorAll('.tv-chips button').forEach(function(b){b.onclick=function(){
  document.querySelectorAll('.tv-chips button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
  document.querySelectorAll('.tv-card').forEach(function(c){c.style.display=(b.textContent==='All'||c.dataset.cat===b.textContent)?'':'none'});};});
-document.querySelectorAll('.tv-card').forEach(function(c){
- c.onmouseenter=function(){var v=c.querySelector('video');if(!v){v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.src=c.dataset.video;c.querySelector('img').after(v);}v.play().catch(function(){});};
- c.onmouseleave=function(){var v=c.querySelector('video');if(v)v.pause();};});
+var watch=new IntersectionObserver(function(list){list.forEach(function(e){
+ var c=e.target,v=c.querySelector('video');
+ if(!e.isIntersecting){if(v)v.pause();return;}
+ if(!v){v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.poster=c.querySelector('img').src;v.src=c.dataset.video;c.querySelector('img').after(v);}
+ v.play().catch(function(){});});});
+document.querySelectorAll('.tv-card').forEach(function(c){watch.observe(c);});
 </script>"""
 
 BLURBS = {
