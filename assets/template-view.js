@@ -30,6 +30,13 @@
     return v;
   }
   function play(v){if(!v.src)v.src=v.dataset.src;var p=v.play();if(p)p.catch(function(){});}
+  // Play every card that is on screen; pause the ones scrolled away.
+  var watch=new IntersectionObserver(function(list){list.forEach(function(e){
+    var a=e.target, v=a.querySelector("video"), img=a.querySelector("img");
+    if(!e.isIntersecting){if(v)v.pause();return;}
+    if(!v){v=video(a.getAttribute("data-tv-file"),img.src);img.after(v);}
+    play(v);
+  });});
   function src(path){return /^(data:|https?:|\/)/.test(path)?path:"/"+path;}
 
   function build(){
@@ -67,9 +74,8 @@
         var a=el("a","tv-card");a.href=editorUrl(k);a.setAttribute("data-tv-file",k);
         var img=el("img");img.src=src(m[k].thumb);img.alt=m[k].name;img.loading="lazy";
         a.append(img,el("span","",m[k].name));
-        a.onmouseenter=function(){var p=a.querySelector("video");if(!p){p=video(k,img.src);img.after(p);}play(p);};
-        a.onmouseleave=function(){var p=a.querySelector("video");if(p)p.pause();};
         grid.appendChild(a);
+        watch.observe(a);
       });
       Array.prototype.forEach.call(chips.children,function(c){c.setAttribute("aria-pressed",String(c.textContent===filter));});
     }
