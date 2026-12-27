@@ -57,11 +57,4 @@
     openSheet('<h3>Effects</h3><p class="muted">Tap to add. Tap again to remove.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
       +LIST.map(e=>{const on=st.layers.some(l=>l.effect===e[0]);return '<button class="wide'+(on?' dark':'')+'" style="margin:0" aria-pressed="'+on+'" onclick="toggleEffect(\''+e[0]+'\')">'+e[1]+' '+e[2]+(on?' ✓':'')+'</button>'}).join('')+'</div>');
   };
-
-  if(!new URLSearchParams(location.search).get('t')){
-    const b=document.createElement('button');
-    b.type='button';b.onclick=openEffects;
-    b.innerHTML='<b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.5 18.5h5"/></svg></b><span>Effects</span>';
-    document.querySelector('#rail [onclick="openStickers()"]').after(b);
-  }
 })();

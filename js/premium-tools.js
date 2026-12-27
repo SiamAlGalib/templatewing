@@ -168,6 +168,7 @@ P .pm-sub{width:100%;height:40px;margin-top:8px;border:0;border-radius:12px;back
       +group('Effects','fx',FX,st.fx||'')
       +(text?'<h4>Text style</h4><div class="pm-chips">'+STYLES.map(o=>'<button type="button" aria-pressed="'+((l.style||'')===o[0])+'" data-prem="style" data-v="'+o[0]+'">'+o[1]+'</button>').join('')+'</div>'
             :'<p class="pm-hint">For text styles, tap a text on your design first.</p>')
+      +(window.openEffects&&!new URLSearchParams(location.search).get('t')?'<button type="button" class="pm-main" onclick="openEffects()">More animated effects</button>':'')
       +'<button type="button" class="pm-main" onclick="closeSheet()">Done</button></div>');
     sync();card.scrollTop=top;
     const tiles=[...card.querySelectorAll('.pm-tile')], src=previewSource(), img=new Image();
@@ -186,7 +187,7 @@ P .pm-sub{width:100%;height:40px;margin-top:8px;border:0;border-radius:12px;back
   const rail=document.getElementById('rail');
   if(rail){
     const btn=document.createElement('button');
-    btn.innerHTML='<b>'+CROWN+'</b><span>Premium</span>';
+    btn.innerHTML='<b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.5 18.5h5"/></svg></b><span>Effects</span>';
     btn.onclick=()=>{if(raf)stop();open()};
     rail.append(btn);
   }
