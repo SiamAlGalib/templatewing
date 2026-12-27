@@ -3274,11 +3274,15 @@ document.getElementById('home-back').addEventListener('click',e=>{
 #cz *{box-sizing:border-box}
 #cz button{pointer-events:auto;cursor:pointer;border:0;background:#fff;color:#111}
 #czbox{position:absolute;border:2px solid #8b3dff}
-.czh{position:absolute;width:14px;height:14px;padding:0;border-radius:9px;box-shadow:0 0 4px #0008;transform:translate(-50%,-50%);touch-action:none}
+.czh{position:absolute;width:18px;height:18px;padding:0;border-radius:50%;box-shadow:0 1px 5px #0006;transform:translate(-50%,-50%);touch-action:none}
 .czr{position:absolute;width:34px;height:34px;border-radius:17px;box-shadow:0 2px 8px #0005;transform:translate(-50%,-50%);font-size:17px;touch-action:none}
-#czbar{position:absolute;transform:translate(-50%,-100%);display:flex;gap:2px;padding:4px;background:#fff;border-radius:10px;box-shadow:0 4px 16px #0004}
-#czbar button{min-width:36px;height:34px;border-radius:7px;font-size:16px}
-#czmenu{position:absolute;top:44px;right:0;width:190px;max-height:50vh;overflow:auto;background:#fff;border-radius:10px;box-shadow:0 8px 28px #0005;padding:6px}
+.czh::after{content:'';position:absolute;inset:-7px}
+#czbar svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:#111;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#czbar [data-a=lock].on svg rect{fill:#fbbf24}
+#czbar button.off svg{stroke:#a1a1aa}
+#czbar{position:absolute;transform:translate(-50%,-100%);display:flex;gap:4px;padding:6px 10px;background:#fff;border-radius:14px;box-shadow:0 4px 16px #0004}
+#czbar>button{width:44px;height:42px;padding:0;border-radius:9px}
+#czmenu{position:absolute;top:60px;right:0;width:190px;max-height:50vh;overflow:auto;background:#fff;border-radius:10px;box-shadow:0 8px 28px #0005;padding:6px}
 #czmenu button{display:block;width:100%;text-align:left;font-size:14px}
 #cz button:hover{background:#eee}
 #cz [hidden]{display:none}
@@ -3288,11 +3292,13 @@ document.getElementById('home-back').addEventListener('click',e=>{
 <script id="canva-controls">
 (function(){
   const root=document.createElement('div');root.id='cz';
+  const icon=p=>'<svg viewBox="0 0 24 24">'+p+'</svg>';
+  const lockIcon=on=>icon('<rect x="5" y="10" width="14" height="11" rx="2"/><path d="'+(on?'M8 10V7a4 4 0 0 1 8 0v3':'M8 10V7a4 4 0 0 1 7.5-2')+'M12 14.5v2"/>');
   const H=[['nw',0,0],['ne',1,0],['sw',0,1],['se',1,1],['w',0,.5],['e',1,.5],['n',.5,0],['s',.5,1]];
   root.innerHTML='<i class="czg" hidden></i><i class="czg" hidden></i><div id="czbox">'
     +H.map(h=>'<button class="czh" data-h="'+h[0]+'" style="left:'+h[1]*100+'%;top:'+h[2]*100+'%"></button>').join('')
     +'</div><button class="czr" data-m="rot" title="Rotate">↻</button><button class="czr" data-m="move" title="Move">✥</button><span id="czang" hidden></span>'
-    +'<div id="czbar"><button data-a="lock" title="Lock">🔓</button><button data-a="dup" title="Duplicate">⧉</button><button data-a="del" title="Delete">🗑</button><button data-a="more" title="More">⋯</button><div id="czmenu" hidden>'
+    +'<div id="czbar"><button data-a="lock" title="Lock">'+lockIcon(false)+'</button><button data-a="dup" title="Duplicate">'+icon('<rect x="4" y="4" width="11" height="11" rx="1"/><rect x="9" y="9" width="11" height="11" rx="1"/>')+'</button><button data-a="del" title="Delete">'+icon('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>')+'</button><button data-a="more" title="More">'+icon('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/>')+'</button><div id="czmenu" hidden>'
     +[['copy','Copy'],['paste','Paste'],['cstyle','Copy style'],['pstyle','Paste style'],['flip','Flip photo'],['front','Bring to front'],['back','Send to back'],['left','Align left'],['cx','Align center'],['right','Align right'],['top','Align top'],['cy','Align middle'],['bottom','Align bottom']]
       .map(a=>'<button data-a="'+a[0]+'">'+a[1]+'</button>').join('')+'</div></div>';
   document.body.append(root);
@@ -3314,11 +3320,12 @@ document.getElementById('home-back').addEventListener('click',e=>{
     const w=b.w*k, h=b.h*k, x=r.left+l.x*k, y=r.top+l.y*k;
     const ext=(Math.abs(w*Math.sin(a))+Math.abs(h*Math.cos(a)))/2;
     Object.assign(box_.style,{left:x-w/2+'px',top:y-h/2+'px',width:w+'px',height:h+'px',transform:'rotate('+a+'rad)'});
-    root.querySelectorAll('.czh').forEach(e=>e.hidden=!!l.locked||(e.dataset.h.length===1&&l.type!=='photo'));
+    root.querySelectorAll('.czh').forEach(e=>e.hidden=e.dataset.h.length===1&&l.type!=='photo');
     const by=Math.min(innerHeight-20,y+ext+28);
     root.querySelectorAll('.czr').forEach((e,i)=>{e.hidden=!!l.locked;put(e,x+(i?22:-22),by)});
-    put(bar,Math.max(100,Math.min(innerWidth-100,x)),Math.max(50,y-ext-14));
-    q('[data-a=lock]').textContent=l.locked?'🔒':'🔓';
+    put(bar,Math.max(112,Math.min(innerWidth-112,x)),Math.max(64,y-ext-16));
+    const lk=q('[data-a=lock]'), on=String(!!l.locked);
+    if(lk.dataset.on!==on){lk.dataset.on=on;lk.innerHTML=lockIcon(!!l.locked);lk.classList.toggle('on',!!l.locked);q('#czbar [data-a=del]').classList.toggle('off',!!l.locked)}
     ang.hidden=!(drag&&drag.m==='rot');
     if(!ang.hidden){ang.textContent=Math.round(a*180/Math.PI)+'°';put(ang,x+46,by-10)}
     const moving=(drag&&drag.m==='move')||(g&&g.m==='move'&&g.moved);
