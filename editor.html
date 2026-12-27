@@ -1322,7 +1322,7 @@ function readImg(file,cb){
   fr.readAsDataURL(file);
 }
 function setPhoto(l,file,quiet){
-  readImg(file,url=>{delete l.px;delete l.py;delete l.pz;l.src=url;const i=new Image();i.onload=()=>{draw();ui();if(!quiet)openCrop(l)};i.src=url;imgs[l.id]=i});
+  readImg(file,url=>{delete l.px;delete l.py;delete l.pz;l.src=url;const i=new Image();i.onload=()=>{draw();ui()};i.src=url;imgs[l.id]=i});
 }
 $('one').onchange=e=>{const f=e.target.files[0],l=layer(sel);if(f&&l&&l.type==='photo')setPhoto(l,f);e.target.value=''};
 $('many').onchange=e=>{
@@ -3293,6 +3293,9 @@ document.getElementById('home-back').addEventListener('click',e=>{
 #czbar button.off svg{stroke:#a1a1aa}
 #czbar{position:absolute;transform:translate(-50%,-100%);display:flex;gap:4px;padding:6px 10px;background:#fff;border-radius:14px;box-shadow:0 4px 16px #0004}
 #czbar>button{width:44px;height:42px;padding:0;border-radius:9px}
+#czbar>button[data-a=crop]{width:auto;padding:0 12px;display:flex;align-items:center;gap:7px;font:700 13px Inter,system-ui,sans-serif;white-space:nowrap}
+#czbar>button[data-a=crop][hidden]{display:none}
+#czbar>button[data-a=crop] svg{margin:0}
 #czmenu{position:absolute;top:60px;right:0;width:220px;max-height:50vh;overflow:auto;background:#fff;border-radius:10px;box-shadow:0 8px 28px #0005;padding:6px}
 #czmenu button{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border-radius:7px;text-align:left;font-size:14px}
 #czbar #czmenu svg{width:20px;height:20px;margin:0;flex:none}
@@ -3325,7 +3328,7 @@ document.getElementById('home-back').addEventListener('click',e=>{
   root.innerHTML='<i class="czg" hidden></i><i class="czg" hidden></i><div id="czbox">'
     +H.map(h=>'<button class="czh" data-h="'+h[0]+'" style="left:'+h[1]*100+'%;top:'+h[2]*100+'%"></button>').join('')
     +'</div><button class="czr" data-m="rot" title="Rotate">↻</button><button class="czr" data-m="move" title="Move">✥</button><span id="czang" hidden></span>'
-    +'<div id="czbar"><button data-a="lock" title="Lock">'+lockIcon(false)+'</button><button data-a="dup" title="Duplicate">'+icon('<rect x="4" y="4" width="11" height="11" rx="1"/><rect x="9" y="9" width="11" height="11" rx="1"/>')+'</button><button data-a="del" title="Delete">'+icon('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>')+'</button><button data-a="more" title="More">'+icon('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/>')+'</button><div id="czmenu" hidden>'
+    +'<div id="czbar"><button data-a="crop" title="Select area" hidden>'+icon('<path d="M6 2v16h16M2 6h16v16"/>')+'Select area</button><button data-a="lock" title="Lock">'+lockIcon(false)+'</button><button data-a="dup" title="Duplicate">'+icon('<rect x="4" y="4" width="11" height="11" rx="1"/><rect x="9" y="9" width="11" height="11" rx="1"/>')+'</button><button data-a="del" title="Delete">'+icon('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>')+'</button><button data-a="more" title="More">'+icon('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/>')+'</button><div id="czmenu" hidden>'
     +[['copy','Copy'],['paste','Paste'],['cstyle','Copy style'],['pstyle','Paste style'],['flip','Flip photo'],['front','Bring to front'],['back','Send to back'],['left','Align left'],['cx','Align center'],['right','Align right'],['top','Align top'],['cy','Align middle'],['bottom','Align bottom']]
       .map(a=>'<button data-a="'+a[0]+'">'+icon(MI[a[0]])+a[1]+'</button>').join('')+'</div></div>';
   document.body.append(root);
@@ -3350,7 +3353,8 @@ document.getElementById('home-back').addEventListener('click',e=>{
     root.querySelectorAll('.czh').forEach(e=>e.hidden=e.dataset.h.length===1&&l.type!=='photo');
     const by=Math.min(innerHeight-20,y+ext+28);
     root.querySelectorAll('.czr').forEach((e,i)=>{e.hidden=!!l.locked;put(e,x+(i?22:-22),by)});
-    put(bar,Math.max(112,Math.min(innerWidth-112,x)),Math.max(64,y-ext-16));
+    const half=bar.offsetWidth/2+4;put(bar,Math.max(half,Math.min(innerWidth-half,x)),Math.max(64,y-ext-16));
+    q('#czbar [data-a=crop]').hidden=!(l.type==='photo'&&imgs[l.id]);
     const lk=q('[data-a=lock]'), on=String(!!l.locked);
     if(lk.dataset.on!==on){lk.dataset.on=on;lk.innerHTML=lockIcon(!!l.locked);lk.classList.toggle('on',!!l.locked);q('#czbar [data-a=del]').classList.toggle('off',!!l.locked)}
     ang.hidden=!(drag&&drag.m==='rot');
@@ -3408,6 +3412,7 @@ document.getElementById('home-back').addEventListener('click',e=>{
     const a=e.target.dataset.a, l=cur();if(!a||!l)return;
     if(a==='more'){menu.hidden=!menu.hidden;return}
     menu.hidden=true;
+    if(a==='crop'){openCrop(l);return}
     const b=box(l), c=Math.abs(Math.cos(l.rot||0)), s=Math.abs(Math.sin(l.rot||0));
     const hw=(b.w*c+b.h*s)/2, hh=(b.w*s+b.h*c)/2;
     if(a==='lock')l.locked=!l.locked;
