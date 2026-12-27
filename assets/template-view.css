@@ -1,4 +1,4 @@
-dialog.tv{box-sizing:border-box;width:min(1040px,calc(100vw - 32px));max-width:none;height:calc(100dvh - 32px);max-height:none;margin:auto;padding:0;border:0;border-radius:20px;background:#fff;color:#0f172a;font-family:Inter,system-ui,sans-serif;overflow-y:auto;overscroll-behavior:contain}
+dialog.tv{box-sizing:border-box;width:min(1500px,calc(100vw - 48px));max-width:none;height:calc(100dvh - 32px);max-height:none;margin:auto;padding:0;border:0;border-radius:20px;background:#fff;color:#0f172a;font-family:Inter,system-ui,sans-serif;overflow-y:auto;overscroll-behavior:contain}
 dialog.tv::backdrop{background:rgba(2,6,23,.75)}
 .tv *{box-sizing:border-box}
 .tv .tv-x{position:sticky;top:12px;float:right;margin:12px 12px 0 0;z-index:2;width:40px;height:40px;border:0;border-radius:50%;background:#f1f5f9;color:#0f172a;font-size:24px;line-height:1;cursor:pointer}
@@ -14,10 +14,12 @@ dialog.tv::backdrop{background:rgba(2,6,23,.75)}
 .tv .tv-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px}
 .tv .tv-chips button{flex:none;padding:8px 16px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;color:#0f172a;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .tv .tv-chips button[aria-pressed="true"]{background:#0f172a;border-color:#0f172a;color:#fff}
-.tv .tv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.tv .tv-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
 .tv .tv-card{position:relative;display:block;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#e2e8f0}
 .tv .tv-card img,.tv .tv-card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tv .tv-card span{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:36px 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-weight:700;font-size:14px}
+.tv .tv-card span{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:36px 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-weight:700;font-size:16px}
+@media (max-width:1300px){.tv .tv-grid{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:1000px){.tv .tv-grid{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:640px){
   dialog.tv{width:100vw;height:100dvh;margin:0;border-radius:0}
   .tv .tv-body{padding:16px}

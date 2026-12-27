@@ -23,7 +23,7 @@ STYLE_LINK = '<link rel="stylesheet" href="/assets/site-footer.css?v=3">'
 SCRIPT_TAG = '<script src="/assets/site-footer.js"></script>'
 COLLECTION_STYLE_TAG = '<link rel="stylesheet" href="/assets/collection-cards.css?v=3">'
 COLLECTION_SCRIPT_TAG = '<script src="/assets/collection-cards.js?v=2" defer></script>'
-VIEW_STYLE_TAG = '<link rel="stylesheet" href="/assets/template-view.css?v=1">'
+VIEW_STYLE_TAG = '<link rel="stylesheet" href="/assets/template-view.css?v=2">'
 VIEW_SCRIPT_TAG = '<script src="/assets/template-view.js?v=1" defer></script>'
 FOOTER_RE = re.compile(r"<footer\b[^>]*>.*?</footer\s*>", re.I | re.S)
 
