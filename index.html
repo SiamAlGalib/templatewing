@@ -1676,15 +1676,13 @@ document.addEventListener('mousemove',e=>{
 (()=>{
   const seen=new WeakSet(), vis=new Set();
   const phone=matchMedia('(max-width:768px)');
-  const mouse=matchMedia('(hover:hover)');   // with a mouse, a card plays only under the cursor
   let scrolling=false, timer;
   const dist=v=>{const r=v.getBoundingClientRect();return Math.hypot(r.left+r.width/2-innerWidth/2, r.top+r.height/2-innerHeight/2);};
   function update(){
     let best=[];
     if(phone.matches) best=[...vis];
     document.querySelectorAll('video[data-src]').forEach(v=>{
-      const still=mouse.matches && v.closest('#templates') && !v.parentElement.closest('.tcard, a').matches(':hover');
-      const on=vis.has(v) && (!phone.matches || best.includes(v)) && !still;
+      const on=vis.has(v) && (!phone.matches || best.includes(v));
       if(on){
         if(!v.getAttribute('src')) v.src=v.dataset.src;
         v.muted=true; if(v.paused) v.play().catch(()=>{});
@@ -1701,8 +1699,6 @@ document.addEventListener('mousemove',e=>{
   const scan=()=>document.querySelectorAll('video[data-src]').forEach(v=>{
     if(!seen.has(v)){seen.add(v);io.observe(v);}
   });
-  addEventListener('mouseover',update,{passive:true});
-  document.documentElement.addEventListener('mouseleave',update);
   addEventListener('scroll',()=>{
     if(!scrolling){scrolling=true; if(phone.matches) update();}
     clearTimeout(timer);
