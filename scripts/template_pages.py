@@ -3,12 +3,21 @@ import json, re
 from html import escape
 
 BASE = "https://www.templatewing.com"
-CSS = """body{margin:0;font-family:Inter,Arial,sans-serif;color:#111827;background:#fff}main{max-width:1100px;margin:auto;padding:28px 18px 64px;text-align:center}
-h1{font-size:clamp(26px,4vw,40px);margin:8px 0}p{color:#475569;line-height:1.6;max-width:640px;margin:8px auto}
-.big{display:block;width:min(320px,85vw);height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:16px;margin:20px auto}
-.try{display:block;width:min(360px,85vw);margin:16px auto;padding:16px 0;border-radius:999px;background:#6d28d9;color:#fff;font-weight:700;text-decoration:none}
-.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}.more a{color:inherit;text-decoration:none;font-weight:600;font-size:14px}
-.more img{width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:12px;display:block;margin-bottom:8px}"""
+CSS = """body{margin:0;min-height:100vh;background:#424650;overflow:hidden}
+footer{visibility:hidden}
+dialog.tv{position:fixed;inset:0;z-index:100000}.tv .tv-x{text-align:center;text-decoration:none;line-height:40px}
+.tv h1{margin:0;padding:0 44px;font-size:24px;font-weight:800;line-height:1.25}.tv .tv-stage{position:relative}
+.tv .tv-stage img,.tv .tv-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tv .tv-about{max-width:640px;margin:32px auto 0;text-align:center;font-size:13px;line-height:1.6;color:#64748b}.tv .tv-about a{color:#6d28d9}"""
+
+JS = """<script>
+document.querySelectorAll('.tv-chips button').forEach(function(b){b.onclick=function(){
+ document.querySelectorAll('.tv-chips button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+ document.querySelectorAll('.tv-card').forEach(function(c){c.style.display=(b.textContent==='All'||c.dataset.cat===b.textContent)?'':'none'});};});
+document.querySelectorAll('.tv-card').forEach(function(c){
+ c.onmouseenter=function(){var v=c.querySelector('video');if(!v){v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.src=c.dataset.video;c.querySelector('img').after(v);}v.play().catch(function(){});};
+ c.onmouseleave=function(){var v=c.querySelector('video');if(v)v.pause();};});
+</script>"""
 
 BLURBS = {
     "past-memories-2": "A photo collage of instant-style prints and hand-drawn gold doodles over a wedding car moment.",
@@ -47,9 +56,13 @@ def build(root, out):
         alt = escape(f"{name} Facebook and Instagram story template")
         ld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": name, "url": url,
                          "primaryImageOfPage": {"@type": "ImageObject", "contentUrl": img}}).replace("<", "\\u003c")
-        same = sorted((x for x in items if x[0] != s), key=lambda x: x[2] != cat)[:8]
-        more = "".join(f'<a href="/template/{a}"><img src="/templates/thumbs/{a}.webp" alt="{escape(n)} story template" '
-                       f'loading="lazy" width="540" height="960">{escape(n)}</a>' for a, n, _, _ in same)
+        others = sorted((x for x in items if x[0] != s), key=lambda x: x[2] != cat)
+        chips = "".join(f'<button type="button" aria-pressed="{str(c == "All").lower()}">{escape(c)}</button>'
+                        for c in ["All", *dict.fromkeys(x[2] for x in others)])
+        more = "".join(f'<a class="tv-card" href="/template/{a}" data-cat="{escape(c)}" data-video="/templates/previews/{a}.mp4">'
+                       f'<img src="/templates/thumbs/{a}.webp" alt="{escape(n)} story template" loading="lazy" width="540" height="960">'
+                       f'<span>{escape(n)}</span></a>' for a, n, c, _ in others)
+        plan = tier.title() if tier else "Free"
         (out / "template" / f"{s}.html").write_text(f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -60,16 +73,18 @@ def build(root, out):
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{img}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.ico"><style>{CSS}</style>
+<link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/assets/template-view.css?v=6"><style>{CSS}</style>
 <script type="application/ld+json">{ld}</script>
 </head><body>
-<!-- site-header -->
-<main><h1>{escape(name)} Story Template</h1><p>{desc}</p>
-<img class="big" src="/templates/thumbs/{s}.webp" alt="{alt}" width="540" height="960">
-<a class="try" href="/editor.html?t={s}.json">Try it →</a>
-<p><a href="https://www.pinterest.com/pin/create/button/?url={url}&amp;media={img}&amp;description={title}" target="_blank" rel="noopener">Save to Pinterest</a></p>
-<video class="big" controls muted loop playsinline preload="none" poster="/templates/thumbs/{s}.webp" src="/templates/previews/{s}.mp4"></video>
-<h2>More like this</h2><div class="more">{more}</div></main>
+<dialog class="tv" open><a class="tv-x" href="/" aria-label="Close">×</a><div class="tv-body">
+<div class="tv-top"><div><h1>{escape(name)}</h1><p class="tv-sub">{escape(cat)} · {plan}</p></div>
+<div class="tv-stage"><img src="/templates/thumbs/{s}.webp" alt="{alt}" width="540" height="960">
+<video autoplay muted loop playsinline poster="/templates/thumbs/{s}.webp" src="/templates/previews/{s}.mp4"></video></div>
+<a class="tv-try" href="/editor.html?t={s}.json">Try it →</a></div>
+<h3>More like this</h3><div class="tv-chips">{chips}</div><div class="tv-grid">{more}</div>
+<p class="tv-about">{desc}<br><a href="https://www.pinterest.com/pin/create/button/?url={url}&amp;media={img}&amp;description={title}" target="_blank" rel="noopener">Save to Pinterest</a></p>
+</div></dialog>
+{JS}
 </body></html>""", encoding="utf-8")
 
     # Sitemap: add each template page with its image.
