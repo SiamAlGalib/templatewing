@@ -271,7 +271,7 @@ function draw(clean){
     cx.restore();
   });
   const s=layer(sel);
-  if(!clean&&s){
+  if(!clean&&s&&s.music){
     const b=box(s);cx.save();cx.translate(s.x,s.y);cx.rotate(s.rot||0);
     cx.setLineDash([22,14]);
     cx.strokeStyle='#ffffff';cx.lineWidth=11;cx.strokeRect(-b.w/2,-b.h/2,b.w,b.h);
@@ -3432,5 +3432,115 @@ html body #panel#panel{background:#000 !important;color-scheme:dark}
 html body #panel#panel select,html body #panel#panel select option{background:#000 !important;color:#fff !important}
 </style>
 <style id="sticker-tabs-wrap">html body .etabs{flex-wrap:wrap;overflow:visible}</style>
+<script id="cloud-photos">
+/* Photos from Google Drive and Dropbox. Paste your keys here (they are public browser keys: limit them to your domain). */
+(function(){
+  const K=window.CLOUD_KEYS||{
+    dropboxAppKey:'',
+    googleApiKey:'',
+    googleClientId:'',
+    googleProjectNumber:''
+  };
+  const driveOn=!!(K.googleApiKey&&K.googleClientId&&K.googleProjectNumber), dropOn=!!K.dropboxAppKey;
+  const visitor=!!new URLSearchParams(location.search).get('t');
+  const load=(src,attrs)=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;Object.assign(s,{onload:ok,onerror:no});for(const a in attrs)s.setAttribute(a,attrs[a]);document.head.appendChild(s)});
+  let tokenClient=null,token='',expires=0,loaded=false;
+  function preload(){
+    if(loaded)return;loaded=true;
+    if(dropOn&&!window.Dropbox)load('https://www.dropbox.com/static/api/2/dropins.js',{id:'dropboxjs','data-app-key':K.dropboxAppKey}).catch(()=>{loaded=false});
+    if(driveOn){
+      if(!window.google?.accounts)load('https://accounts.google.com/gsi/client').catch(()=>{loaded=false});
+      if(!window.gapi)load('https://apis.google.com/js/api.js').then(()=>gapi.load('picker')).catch(()=>{loaded=false});
+    }
+  }
+  /* download the chosen files and hand them to the normal Photos list */
+  async function add(list){
+    toast('Getting your photos\u2026');
+    const slot=layer(sel);let first=null,failed=0;
+    for(const f of list){
+      try{
+        const r=await fetch(f.url,f.options);if(!r.ok)throw 0;
+        const blob=await r.blob(), type=f.type||blob.type;
+        const file=new File([blob],f.name,{type:/^image\//.test(type)?type:'image/'+((f.name.split('.').pop()||'jpeg').toLowerCase().replace('jpg','jpeg'))});
+        mediaAdd(file);first=first||window.myUploads[window.myUploads.length-1];
+      }catch(e){failed++}
+    }
+    if(first&&slot&&slot.type==='photo'&&!slot.locked){sel=slot.id;mediaUse(first.id)}
+    else toast(failed?failed+' photo(s) could not be downloaded':'Photos added');
+  }
+  function dropbox(){
+    if(!dropOn){toast('Dropbox is not set up yet');return}
+    if(!window.Dropbox){preload();toast('Dropbox is loading, tap again');return}
+    Dropbox.choose({linkType:'direct',multiselect:true,extensions:['.jpg','.jpeg','.png','.webp','.gif'],
+      success:files=>add(files.map(f=>({url:f.link,name:f.name})))});
+  }
+  function picker(){
+    const P=google.picker;
+    new P.PickerBuilder()
+      .addView(new P.DocsView(P.ViewId.DOCS_IMAGES))
+      .enableFeature(P.Feature.MULTISELECT_ENABLED)
+      .setOAuthToken(token).setDeveloperKey(K.googleApiKey).setAppId(K.googleProjectNumber)
+      .setOrigin(location.protocol+'//'+location.host)
+      .setCallback(d=>{
+        if(d.action!==P.Action.PICKED)return;
+        add(d.docs.map(f=>({url:'https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media',options:{headers:{Authorization:'Bearer '+token}},name:f.name,type:f.mimeType})));
+      }).build().setVisible(true);
+  }
+  function drive(){
+    if(!driveOn){toast('Google Drive is not set up yet');return}
+    if(!window.google?.accounts||!window.google?.picker){preload();toast('Google Drive is loading, tap again');return}
+    if(token&&Date.now()<expires){picker();return}
+    tokenClient=tokenClient||google.accounts.oauth2.initTokenClient({client_id:K.googleClientId,scope:'https://www.googleapis.com/auth/drive.file',
+      callback:r=>{if(r.error){toast('Google sign-in was not completed');return}token=r.access_token;expires=Date.now()+(r.expires_in-60)*1000;picker()}});
+    tokenClient.requestAccessToken();
+  }
+  document.head.insertAdjacentHTML('beforeend',`<style>
+  #mediaPanel .mcloud{display:flex;gap:8px;margin-top:8px}
+  #mediaPanel .mbar .mcloud button{background:#2c2c31;font-size:13px}
+  @media(max-width:899px){#mediaPanel .mbar{display:flex;gap:8px}#mediaPanel .mcloud{margin:0;flex:2}}
+  </style>`);
+  const base=window.openMedia;
+  window.openMedia=function(){
+    base();preload();
+    const bar=document.querySelector('#mediaPanel .mbar');
+    if(!bar||bar.querySelector('.mcloud'))return;
+    bar.firstElementChild.textContent='Upload';
+    const row=document.createElement('div');row.className='mcloud';
+    [['Google Drive',drive,driveOn],['Dropbox',dropbox,dropOn]].forEach(([label,fn,on])=>{
+      if(visitor&&!on)return;
+      const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;row.appendChild(b);
+    });
+    if(row.children.length)bar.appendChild(row);
+  };
+})();
+</script>
+<style id="easy-look">
+html,body{background:#f1f2f4 !important}
+html body #cv{box-shadow:0 2px 12px rgba(0,0,0,.12)}
+#hov{position:fixed;z-index:20;display:none;pointer-events:none;box-sizing:border-box;border:2px solid #8b3dff}
+</style>
+<script id="easy-hover">
+/* outline what a click will select, and double-click text to type */
+(function(){
+  const box=document.createElement('div');box.id='hov';document.body.append(box);
+  const under=e=>{const p=pt(e);return[...st.layers].reverse().find(l=>hit(l,p[0],p[1]))};
+  const hide=()=>{box.style.display='none';cv.style.cursor=''};
+  cv.addEventListener('pointermove',e=>{
+    const l=e.pointerType==='mouse'&&!e.buttons&&!raf?under(e):null;
+    if(!l){hide();return}
+    cv.style.cursor=l.locked?'default':l.id===sel?'move':'pointer';
+    if(l.id===sel){box.style.display='none';return}
+    const r=cv.getBoundingClientRect(),k=r.width/W,b=box_(l);
+    Object.assign(box.style,{display:'block',width:b.w*k+'px',height:b.h*k+'px',left:r.left+(l.x-b.w/2)*k+'px',top:r.top+(l.y-b.h/2)*k+'px',transform:'rotate('+(l.rot||0)+'rad)'});
+  });
+  const box_=window.box;
+  ['pointerleave','pointerdown','wheel'].forEach(n=>cv.addEventListener(n,hide));
+  addEventListener('scroll',hide,true);
+  cv.addEventListener('dblclick',e=>{
+    const l=under(e);if(!l||l.type!=='text'||l.locked)return;
+    const t=$('tx');if(t){t.focus();t.select()}
+  });
+})();
+</script>
 </body>    
 </html>
