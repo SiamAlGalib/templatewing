@@ -1,23 +1,39 @@
 (function(){
   var css=document.createElement('style');
-  css.textContent=
-  '#mediaPanel{position:fixed;z-index:90;background:#202024;color:#fff;display:none;box-sizing:border-box;font-family:inherit}'+
-  '@media(min-width:900px){#mediaPanel{left:88px;top:56px;bottom:0;width:312px;border-right:1px solid #2c2c31}}'+
-  '@media(max-width:899px){#mediaPanel{left:0;right:0;bottom:0;height:60vh}}'+
-  '#mediaPanel .mcard{height:100%;display:flex;flex-direction:column;padding:14px;box-sizing:border-box}'+
-  '#mediaPanel .mcard.drag{outline:2px dashed #2f6bff;outline-offset:-6px}'+
-  '#mediaPanel .mhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}'+
-  '#mediaPanel .mhead h3{margin:0;font-size:16px;color:#fff;flex:1}'+
-  '#mediaPanel .mhead span{font-size:12px;color:#ffffff99}'+
-  '#mediaPanel .mhead button{border:0;background:transparent;color:#ffffff99;font-size:14px;cursor:pointer}'+
-  '#mediaPanel .mgrid{flex:1;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}'+
-  '#mediaPanel .mit{position:relative;cursor:grab;touch-action:none;user-select:none}'+
-  '#mediaPanel .mth{height:96px;border-radius:8px;overflow:hidden;background:#2c2c31}'+
-  '#mediaPanel .mth img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}'+
-  '#mediaPanel .mx{position:absolute;top:4px;right:4px;width:20px;height:20px;border:0;border-radius:50%;background:#000a;color:#fff;cursor:pointer;line-height:20px;padding:0}'+
-  '#mediaPanel .mbar{padding-top:10px}'+
-  '#mediaPanel .mbar button{width:100%;padding:11px;border:0;border-radius:10px;background:#2f6bff;color:#fff;font-weight:700;cursor:pointer}'+
-  '#mediaPanel .mempty{grid-column:1/3;color:#ffffff88;font-size:13px;padding:20px 0;text-align:center}';
+  var P='html body #mediaPanel';
+  css.textContent=[
+  '#mediaPanel{position:fixed;z-index:90;display:none;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}',
+  '@media(min-width:900px){#mediaPanel{left:88px;top:56px;bottom:0;width:312px}}',
+  '@media(max-width:899px){#mediaPanel{left:0;right:0;bottom:0;height:60vh}}',
+  P+'{background:#fff;color:#172033;color-scheme:light;border:1px solid #e5e7eb;border-radius:20px;box-shadow:0 12px 36px rgba(17,24,39,.12)}',
+  P+' .mcard{height:100%;display:flex;flex-direction:column;padding:18px;box-sizing:border-box;overflow:auto}',
+  P+' .mhead{display:flex;align-items:center;gap:8px;margin-bottom:12px}',
+  P+' .mhead h3{margin:0;font-size:18px;font-weight:800;color:#172033 !important;flex:1}',
+  P+' .mhead span{font-size:12px;color:#64708a}',
+  P+' .mhead button{width:32px;height:32px;border:0;background:transparent;color:#64708a;font-size:14px;cursor:pointer}',
+  P+' .mu{flex:none;padding:18px 14px;border:2px dashed #9db0f0;border-radius:16px;background:#f5f7ff;text-align:center;cursor:pointer}',
+  P+' .mu:hover,'+P+' .mcard.drag .mu{border-color:#3157e0;background:#e8edff}',
+  P+' .mu-ic{width:46px;height:46px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e2e8ff;color:#3157e0}',
+  P+' .mu-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
+  P+' .mu b{display:block;font-size:15px}',
+  P+' .mu small{display:block;margin:4px 0 12px;font-size:12px;color:#64708a}',
+  P+' .mu button{padding:10px 24px;border:0;border-radius:11px;background:#3157e0;color:#fff;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}',
+  P+' .mu progress{display:block;width:100%;height:8px;margin-top:12px;accent-color:#3157e0}',
+  P+' .mu [hidden]{display:none}',
+  P+' .mu-err{margin:8px 0 0;font-size:12.5px;color:#b91c1c;overflow-wrap:anywhere}',
+  P+' .mu-err:empty{display:none}',
+  P+' .mu-title{margin:16px 0 10px;font-size:13px;font-weight:700}',
+  P+' .mgrid{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}',
+  P+' .mit{position:relative;cursor:grab;touch-action:none;user-select:none}',
+  P+' .mth{height:100px;border-radius:12px;overflow:hidden;background:#f2f4f9}',
+  P+' .mth img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}',
+  P+' .mx{position:absolute;top:6px;right:6px;width:28px;height:28px;border:0;border-radius:50%;background:#172033cc;color:#fff;cursor:pointer;line-height:28px;padding:0}',
+  P+' .mbar{flex:none;padding-top:10px}',
+  P+' .mbar>button:first-child{display:none}',
+  P+' .mbar .mcloud{margin:0}',
+  P+' .mbar .mcloud button{width:100%;padding:11px;border:0;border-radius:11px;background:#f2f4f9;color:#172033;font-weight:700;cursor:pointer}',
+  P+' .mempty{grid-column:1/3;font-size:13px;color:#64708a;padding:16px 0;text-align:center}'
+  ].join('');
   document.head.appendChild(css);
 
   var uploads=window.myUploads=[];
@@ -27,10 +43,32 @@
   inp.onchange=function(){Array.prototype.forEach.call(inp.files,mediaAdd);inp.value=''};
 
   window.mediaPick=function(){inp.click()};
+  /* progress and error messages shown inside the upload area */
+  var total=0,done=0,failed=[];
+  function status(){
+    var a=document.querySelector('#mediaPanel .mu');if(!a)return;
+    var busy=done<total,bar=a.querySelector('progress');
+    bar.hidden=!busy;bar.max=total||1;bar.value=done;
+    a.querySelector('b').textContent=busy?'Adding photo '+(done+1)+' of '+total:'Drop photos here';
+    a.querySelector('.mu-err').textContent=failed.length?'Could not add '+failed.join(', ')+'. Use a JPG, PNG, WebP or GIF image.':'';
+  }
   window.mediaAdd=function(f){
-    if(!f||!/^image\//.test(f.type))return;
-    uploads.push({id:'mu'+Date.now()+Math.random().toString(36).slice(2,6),file:f,url:URL.createObjectURL(f)});
-    mediaRender();
+    if(!f)return;
+    if(done===total){total=done=0;failed=[]}
+    total++;
+    function finish(ok){done++;if(!ok)failed.push(f.name||'a file');status()}
+    if(!/^image\//.test(f.type)){finish(false);return}
+    var item={id:'mu'+Date.now()+Math.random().toString(36).slice(2,6),file:f,url:URL.createObjectURL(f)};
+    uploads.push(item);
+    mediaRender();status();
+    var test=new Image();
+    test.onload=function(){finish(true)};
+    test.onerror=function(){
+      var i=uploads.indexOf(item);
+      if(i>-1){uploads.splice(i,1);URL.revokeObjectURL(item.url);mediaRender()}
+      finish(false);
+    };
+    test.src=item.url;
   };
   function byId(id){return uploads.find(function(u){return u.id===id})}
   window.mediaUse=function(id){
@@ -46,7 +84,7 @@
     if(!uploads.length){g.innerHTML='<div class="mempty">No photos yet. Upload some, then drag them onto a slot.</div>';return}
     uploads.forEach(function(u){
       var d=document.createElement('div');d.className='mit';d.setAttribute('data-id',u.id);
-      d.innerHTML='<div class="mth"><img src="'+u.url+'" alt=""></div><button type="button" class="mx" title="Remove">\u2715</button>';
+      d.innerHTML='<div class="mth"><img src="'+u.url+'" alt=""></div><button type="button" class="mx" title="Remove" aria-label="Remove photo">\u2715</button>';
       d.querySelector('.mx').onclick=function(ev){
         ev.stopPropagation();
         uploads.splice(uploads.indexOf(u),1);mediaRender();
@@ -59,19 +97,24 @@
     if(!p){
       p=document.createElement('div');p.id='mediaPanel';
       var d=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-      p.innerHTML='<div class="mcard" id="mcard"><div class="mhead"><h3>Media</h3><span>'+d+'</span><button type="button" id="mclose" title="Close">\u2715</button></div><div id="mediaGrid" class="mgrid"></div><div class="mbar"><button type="button" onclick="mediaPick()">Upload photos</button></div></div>';
+      p.innerHTML='<div class="mcard" id="mcard"><div class="mhead"><h3>Media</h3><span>'+d+'</span><button type="button" id="mclose" title="Close" aria-label="Close">\u2715</button></div>'
+        +'<div class="mu"><div class="mu-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg></div>'
+        +'<b role="status">Drop photos here</b><small>or choose them from your device</small><button type="button">Upload photos</button>'
+        +'<progress hidden aria-label="Adding photos"></progress><p class="mu-err" role="alert"></p></div>'
+        +'<div class="mu-title">Your uploads</div><div id="mediaGrid" class="mgrid"></div><div class="mbar"><button type="button" onclick="mediaPick()">Upload photos</button></div></div>';
       document.body.appendChild(p);
       document.getElementById('mclose').onclick=function(){p.style.display='none'};
       var c=document.getElementById('mcard');
-      c.ondragover=function(ev){ev.preventDefault();c.classList.add('drag')};
-      c.ondragleave=function(){c.classList.remove('drag')};
-      c.ondrop=function(ev){ev.preventDefault();c.classList.remove('drag');Array.prototype.forEach.call(ev.dataTransfer.files,mediaAdd)};
+      p.querySelector('.mu').onclick=mediaPick;
+      c.ondragover=function(ev){if(Array.prototype.indexOf.call(ev.dataTransfer.types,'Files')<0)return;ev.preventDefault();c.classList.add('drag')};
+      c.ondragleave=function(ev){if(!c.contains(ev.relatedTarget))c.classList.remove('drag')};
+      c.ondrop=function(ev){ev.preventDefault();ev.stopPropagation();c.classList.remove('drag');Array.prototype.forEach.call(ev.dataTransfer.files,mediaAdd)};
       var rail=document.getElementById('rail');
       if(rail)rail.addEventListener('click',function(ev){var b=ev.target.closest('button');if(b&&!/openMedia/.test(b.getAttribute('onclick')||''))p.style.display='none'},true);
     }
     try{closeSheet()}catch(e){}
     p.style.display='block';
-    mediaRender();
+    mediaRender();status();
   };
 
   /* drag a thumbnail onto a photo slot */
@@ -192,18 +235,16 @@
     if(l){setPhoto(l,f);sel=l.id;draw();ui()}else readImg(f,window.setBgImg);
   });
 })();
-/* mediaStrip */
+/* mediaStrip: phones */
 (function(){
-  var s=document.createElement('style');
+  var s=document.createElement('style'),P='html body #mediaPanel';
   s.textContent='@media(max-width:899px){'+
-  '#mediaPanel{top:auto!important;bottom:0!important;left:0!important;right:0!important;height:170px!important;box-shadow:0 -6px 20px rgba(0,0,0,.45)}'+
-  '#mediaPanel .mcard{padding:8px 12px!important}'+
-  '#mediaPanel .mgrid{display:flex!important;overflow-x:auto!important;overflow-y:hidden!important;gap:8px!important}'+
-  '#mediaPanel .mit{flex:0 0 84px!important}'+
-  '#mediaPanel .mth{height:68px!important}'+
-  '#mediaPanel .mempty{flex:1!important;padding:12px 0!important}'+
-  '#mediaPanel .mbar{padding-top:6px!important}'+
-  '#mediaPanel .mbar button{padding:8px!important}'+
+  P+'{height:60vh;border-radius:20px 20px 0 0}'+
+  P+' .mcard{padding:12px}'+
+  P+' .mu{padding:12px}'+
+  P+' .mu-ic{display:none}'+
+  P+' .mbar{padding-top:8px}'+
+  P+' .mbar .mcloud{display:flex}'+
   '}';
   document.head.appendChild(s);
 })();
