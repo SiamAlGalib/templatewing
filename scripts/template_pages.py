@@ -8,7 +8,7 @@ footer{visibility:hidden}
 dialog.tv{position:fixed;inset:0;z-index:100000}.tv .tv-x{text-align:center;text-decoration:none;line-height:40px}
 .tv h1{margin:0;padding:0 44px;font-size:24px;font-weight:800;line-height:1.25}.tv .tv-stage{position:relative}
 .tv .tv-stage img,.tv .tv-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tv .tv-about{max-width:640px;margin:32px auto 0;text-align:center;font-size:13px;line-height:1.6;color:#64748b}.tv .tv-about a{color:#6d28d9}"""
+"""
 
 JS = """<script>
 document.querySelectorAll('.tv-chips button').forEach(function(b){b.onclick=function(){
@@ -85,7 +85,6 @@ def build(root, out):
 <video autoplay muted loop playsinline poster="/templates/thumbs/{s}.webp" src="/templates/previews/{s}.mp4"></video></div>
 <a class="tv-try" href="/editor.html?t={s}.json">Try it →</a></div>
 <h3>More like this</h3><div class="tv-chips">{chips}</div><div class="tv-grid">{more}</div>
-<p class="tv-about">{desc}<br><a href="https://www.pinterest.com/pin/create/button/?url={url}&amp;media={img}&amp;description={title}" target="_blank" rel="noopener">Save to Pinterest</a></p>
 </div></dialog>
 {JS}
 </body></html>""", encoding="utf-8")
@@ -103,4 +102,4 @@ def build(root, out):
         html = page.read_text(encoding="utf-8")
         page.write_text(re.sub(r'class="tw-card" href="/editor\.html\?t=([\w-]+)\.json"',
                                r'class="tw-card" href="/template/\1" data-tpl="\1.json"', html), encoding="utf-8")
-    print(f"Built {len(items)} template pages")
+    print(f"Built {len(items)} template pages")s")
