@@ -1294,7 +1294,7 @@ function fireworks(l){
   cx.restore();
 }
 function addFW(){const l={id:uid++,type:'sticker',fw:true,emoji:'',x:100,y:100,rot:0,size:120,editable:false,anim:'none',at:0};st.layers.unshift(l);sel=l.id;closeSheet();draw();ui()}
-(function(){let last=0;function tick(ts){try{if(ts-last>30&&st.layers.some(l=>l.fw)){last=ts;draw()}}catch(e){}requestAnimationFrame(tick)}requestAnimationFrame(tick)})();
+(function(){let last=0;function tick(ts){try{if(ts-last>30&&st.layers.some(l=>l.fw)){last=ts;window.fxTick=true;try{draw()}finally{window.fxTick=false}}}catch(e){}requestAnimationFrame(tick)}requestAnimationFrame(tick)})();
 function newPhoto(){return{id:uid++,type:'photo',x:W/2,y:H/2,rot:0,w:700,h:933,r:40,src:null,editable:true}}
 function addPhotoSlot(){const l=newPhoto();st.layers.push(l);sel=l.id;closeSheet();draw();ui()}
 function setGrid(c,r,gap,m){
@@ -2788,6 +2788,7 @@ window.addEventListener('load',function(){
   },200);
 })();
 </script>
+<script src="js/effects.js?v=1"></script>
 <script id="draft-js">
 /* autosave: keep the project when the page is reloaded */
 (function(){
@@ -2804,7 +2805,7 @@ window.addEventListener('load',function(){
   }
   const sched=()=>{clearTimeout(timer);timer=setTimeout(save,600)};
   const d0=draw;
-  draw=function(clean){const r=d0.apply(this,arguments);if(!clean)sched();return r};
+  draw=function(clean){const r=d0.apply(this,arguments);if(!clean&&!window.fxTick)sched();return r};
   document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);save()}});
   addEventListener('pagehide',()=>{clearTimeout(timer);save()});
   const start=()=>{
