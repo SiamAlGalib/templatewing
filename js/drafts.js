@@ -11,7 +11,7 @@ const P = (x, y, w, h, at, o) => nlPh(x, y, w, h, at, o);
 
 const DRAFTS = [
   ["New Year Wish", "Celebrations", () => [
-    [P(540, 850, 760, 900, .5, { r: 380, ring: true })],
+    [P(540, 850, 760, 900, .5, { r: 380, border: 14 })],
     [T("Wishing you a", 150, 80, "#ffffff", S, .1, "slide"), T("HAPPY 2027", 290, 150, "#ffd166", I, .4, "zoom"),
       T("Your Name", 1500, 90, "#ffffff", G, 1.2), T("new year, new dreams", 1640, 52, "#c7d2fe", G, 1.5),
       E("🎆", 130, 450, 150, 1.8), E("🎇", 950, 480, 140, 2), E("🥂", 920, 1330, 130, 2.2), nlSp(110, 1350, 70, 2.4)],
@@ -23,7 +23,7 @@ const DRAFTS = [
       T("thank you for the memories", 1640, 56, "#44403c", G, 2), E("✨", 950, 330, 110, 2.2), E("💛", 540, 1780, 100, 2.4)],
     "#f6efe4"]],
   ["Birthday Countdown", "Celebrations", () => [
-    [P(540, 1150, 720, 720, .8, { r: 360, ring: true })],
+    [P(540, 1150, 720, 720, .8, { r: 360, border: 14 })],
     [T("3", 250, 320, "#ffffff", I, .1, "zoom"), T("DAYS TO GO", 490, 100, "#fff3b0", I, .5, "slide"),
       T("until my birthday", 1620, 90, "#ffffff", S, 1.4), E("🎈", 140, 700, 170, 1.6, -.2), E("🎈", 940, 720, 170, 1.8, .2),
       E("🎂", 540, 1800, 130, 2), E("🎉", 920, 200, 140, 2.2)],
