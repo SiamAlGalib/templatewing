@@ -33,7 +33,7 @@
   draw=function(clean){
     const r=baseDraw.apply(this,arguments);
     const t=T===null?performance.now()/1000:T;
-    active().forEach(l=>{const e=LIST.find(x=>x[0]===l.effect);if(e)paint(e[0],e[3],t)});
+    active().forEach(l=>{if(T!==null&&T<(l.at||0))return;const e=LIST.find(x=>x[0]===l.effect);if(e)paint(e[0],e[3],t)});
     return r;
   };
   /* live preview; fxTick tells autosave not to restart on every frame */

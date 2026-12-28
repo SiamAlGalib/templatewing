@@ -239,6 +239,7 @@ function draw(clean){
   }
   let n=0;
   st.layers.forEach(l=>{
+    if(T!==null&&!l.music&&T<(l.at||0))return; // not on screen before its start time, animated or not
     cx.save();cx.translate(l.x,l.y);cx.rotate(l.rot||0);const f=fx(l);if(f){cx.globalAlpha=f.a;cx.translate(0,f.dy);cx.scale(f.s,f.s)}
     if(l.type==='photo'){
       n++;const hw=l.w/2,hh=l.h/2;
@@ -2793,7 +2794,7 @@ window.addEventListener('load',function(){
   },200);
 })();
 </script>
-<script src="js/effects.js?v=2"></script>
+<script src="js/effects.js?v=3"></script>
 <script id="draft-js">
 /* autosave: keep the project when the page is reloaded */
 (function(){
