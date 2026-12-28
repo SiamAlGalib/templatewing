@@ -25,3 +25,19 @@
     observer.observe(card);
   });
 })();
+/* Crown badge on Pro and Premium cards, using the same list as the homepage. */
+(function(){
+  "use strict";
+  import("/js/locked-templates.js").then(function(m){
+    document.querySelectorAll(".tw-grid .tw-card").forEach(function(card){
+      var file=card.getAttribute("data-tpl")||new URL(card.href,location.href).searchParams.get("t");
+      var lock=m.LOCKED[file];
+      if(!lock)return;
+      card.style.position="relative";
+      var b=document.createElement("b");
+      b.textContent="\u{1F451} "+(lock.tier==="premium"?"Premium":"Pro");
+      b.style.cssText="position:absolute;top:10px;right:10px;z-index:2;padding:5px 10px;border-radius:999px;background:#7c3aed;color:#fff;font:700 12px/1.2 Inter,Arial,sans-serif;pointer-events:none";
+      card.appendChild(b);
+    });
+  }).catch(function(){});
+})();
