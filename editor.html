@@ -1596,8 +1596,24 @@ if(q&&!q.includes('/'))fetch('templates/'+encodeURIComponent(q),{cache:'no-cache
       out.toBlob(b=>done(b,jpg?'story.jpg':'story.png',false),jpg?'image/jpeg':'image/png',opt.q==='small'?.75:.92);return
     }
     if(!window.MediaRecorder||!cv.captureStream){toast('This browser cannot export video');return}
+    const bitrate=opt.q==='small'?3000000:8000000, title=document.title;
+    const show=p=>{$('xpct').textContent=p+'%';document.querySelector('#xbar i').style.width=p+'%';document.title=p+'% exporting'};
     box.hidden=false;
     inner.innerHTML='<img class="media" src="'+cv.toDataURL('image/jpeg',.6)+'" alt=""><div id="xpct">0%</div><div id="xbar"><i></i></div><p id="xmsg">Exporting. You can switch tabs, but don\'t close this one.</p><button class="wide" id="xstop">Cancel</button>';
+    T=0;draw(true);exp.copy();
+    let stopped=false;
+    $('xstop').onclick=()=>{stopped=true;T=null;draw();document.title=title;close();toast('Export cancelled')};
+    const smooth=await smoothExport({canvas:out,seconds:dur,bitrate,song:$('aud')?.getAttribute('src'),songStart:window.musStart||0,
+      frame:t=>{T=t;draw(true);exp.copy()},progress:p=>{if(!stopped)show(Math.floor(p*100))},stopped:()=>stopped});
+    if(stopped)return;
+    if(smooth){
+      T=null;draw();
+      document.title='\u2713 Video ready';
+      setTimeout(()=>document.title=title,8000);
+      done(smooth,'story.'+(smooth.type.includes('mp4')?'mp4':'webm'),true);
+      return;
+    }
+    // older browsers: record the screen in real time
     T=0;draw(true);exp.copy();
     let stream=out.captureStream(0), track=stream.getVideoTracks()[0];
     if(!track.requestFrame){stream=out.captureStream(30);track=null}
@@ -1617,7 +1633,7 @@ if(q&&!q.includes('/'))fetch('templates/'+encodeURIComponent(q),{cache:'no-cache
       ?['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E028,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm','video/mp4']
       :['video/mp4','video/webm;codecs=vp9','video/webm'];
     const type=wanted.find(t=>MediaRecorder.isTypeSupported(t));
-    const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:opt.q==='small'?3000000:8000000}), parts=[], title=document.title;
+    const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:bitrate}), parts=[];
     rec.ondataavailable=e=>parts.push(e.data);
     rec.onstop=()=>{
       job=null;T=null;draw();song?.pause();
@@ -1637,10 +1653,7 @@ if(q&&!q.includes('/'))fetch('templates/'+encodeURIComponent(q),{cache:'no-cache
       last=now;
       T=Math.min(dur,(now-t0)/1000);
       draw(true);exp.copy();track?.requestFrame();
-      const pct=Math.min(99,Math.floor(T/dur*100));
-      $('xpct').textContent=pct+'%';
-      document.querySelector('#xbar i').style.width=pct+'%';
-      document.title=pct+'% exporting';
+      show(Math.min(99,Math.floor(T/dur*100)));
       if(T>=dur){clock.terminate();setTimeout(()=>{if(rec.state!=='inactive')rec.stop()},200)}
     };
     $('xstop').onclick=()=>{document.title=title;cancel()};
@@ -1966,8 +1979,20 @@ if(q&&!q.includes('/'))fetch('templates/'+encodeURIComponent(q),{cache:'no-cache
     if(raf)stop();
     openSheet('<h3>Card video length</h3><label class="fl">Seconds (1 to 30)<input id="clen" type="number" min="1" max="30" value="'+LEN+'"></label><button class="wide dark" onclick="cardGo($(\'clen\').value)">Start recording</button>');
   };
-  function record(){
+  function save(blob){
+    busy=false;label().textContent='Card video';
+    T=null;draw();
+    dl('card-preview.'+(blob.type.includes('mp4')?'mp4':'webm'),blob);
+    toast('Card video saved');
+  }
+  async function record(){
     if(busy)return;
+    if(raf)stop();
+    busy=true;sel=null;ui();label().textContent='Making\u2026';
+    const smooth=await smoothExport({canvas:cv,seconds:LEN,bitrate:3000000,
+      frame:t=>{T=Math.min(t,dur);draw(true)},progress:p=>label().textContent=Math.floor(p*100)+'%'});
+    if(smooth){save(smooth);return}
+    busy=false;label().textContent='Card video';
     if(!window.MediaRecorder||!cv.captureStream){toast('This browser cannot record video');return}
     if(raf)stop();
     busy=true;sel=null;ui();label().textContent='Recording';
@@ -1976,12 +2001,7 @@ if(q&&!q.includes('/'))fetch('templates/'+encodeURIComponent(q),{cache:'no-cache
     const type=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
     const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:3000000}), parts=[];
     rec.ondataavailable=e=>parts.push(e.data);
-    rec.onstop=()=>{
-      busy=false;label().textContent='Card video';
-      if(raf)stop();T=null;draw();
-      dl('card-preview.'+(type.includes('mp4')?'mp4':'webm'),new Blob(parts,{type}));
-      toast('Card video saved');
-    };
+    rec.onstop=()=>{if(raf)stop();save(new Blob(parts,{type}))};
     rec.start();play();
     setTimeout(()=>{if(rec.state!=='inactive')rec.stop()},LEN*1000+200);
   };
@@ -3285,6 +3305,7 @@ document.getElementById('home-back').addEventListener('click',e=>{
   if(undo && !undo.disabled && !confirm('Go to the home page? Your draft is saved on this device.')) e.preventDefault();
 });
 </script>
+<script src="js/smooth-export.js?v=1"></script>
 <script src="js/bg-click.js?v=1"></script>
 <script src="js/editor-extras.js?v=1"></script><script src="js/premium-tools.js?v=3"></script>
 <style>
