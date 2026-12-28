@@ -150,6 +150,8 @@ open('blog/index.html', 'w', encoding='utf-8').write(page('Blog', 'Story video g
 sm = open('sitemap.xml', encoding='utf-8').read()
 sm = re.sub(r'[ \t]*<url><loc>[^<]*/blog/.*?</url>\n', '', sm)
 urls = ['/blog/'] + [f'/blog/{p["slug"]}' for p in posts]
-new = ''.join(f'  <url><loc>{SITE}{u}</loc></url>\n' for u in urls)
+dates = {f'/blog/{p["slug"]}': p['date'] for p in posts}
+dates['/blog/'] = max(dates.values())
+new = ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{dates[u]}</lastmod></url>\n' for u in urls)
 open('sitemap.xml', 'w', encoding='utf-8').write(sm.replace('</urlset>', new + '</urlset>'))
 print('built', len(posts), 'posts')
