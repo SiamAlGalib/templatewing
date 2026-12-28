@@ -89,24 +89,29 @@ function cover(m, x, y, w, h) {
   cx.drawImage(m, (mw - sw) / 2, (mh - sh) / 2, sw, sh, x, y, w, h);
 }
 
-function backdrop(t) {
+// Like the reference: a 4:3 picture on black. Tiles pop in around the middle,
+// then the whole cloud slowly flies outwards and the middle clears.
+function backdrop(time) {
+  const t = time % dur, bh = W * .75, top = (H - bh) / 2, n = 22;
   cx.setTransform(1, 0, 0, 1, 0, 0);
-  cx.fillStyle = "#1d4a4f"; cx.fillRect(0, 0, W, H);
-  if (cBg) cover(cBg, 0, 0, W, H);
-  const n = Math.max(cClips.length, 14), far = Math.hypot(W, H) * .62, tiles = [];
+  cx.fillStyle = "#000"; cx.fillRect(0, 0, W, H);
+  cx.save();
+  cx.beginPath(); cx.rect(0, top, W, bh); cx.clip();
+  cx.fillStyle = "#4a7f83"; cx.fillRect(0, top, W, bh);
+  if (cBg) cover(cBg, 0, top, W, bh);
+  const u = Math.max(0, (t - 2) / (dur - 2)), S = 1 + 2.6 * Math.pow(u, 1.3), grow = 1 + .25 * u;
   for (let i = 0; i < n; i++) {
-    const age = t / 6 - i / n;
-    if (age >= 0) tiles.push({ i, p: age % 1, turn: Math.floor(age) });
-  }
-  tiles.sort((a, b) => a.p - b.p).forEach(({ i, p, turn }) => {
-    const a = i * 2.39996 + turn + t * .12, r = W * .2 + (far - W * .2) * Math.pow(p, 1.8);
-    const w = W * (.17 + .12 * p) * Math.min(1, .4 + p * 8), h = w * (i % 3 ? .66 : 1.1);
-    const x = W / 2 + Math.cos(a) * r - w / 2, y = H / 2 + Math.sin(a) * r - h / 2;
+    const age = t - .2 - ((i * 7) % n) * .1;
+    if (age < 0) continue;
+    const a = i * 2.39996, r = 130 + Math.sqrt((i + .5) / n) * 270;
+    const w = (i % 4 === 0 ? 290 : 220) * grow, h = w * (i % 5 === 2 ? 1.05 : .64);
+    const x = W / 2 + Math.cos(a) * r * S - w / 2, y = H / 2 + Math.sin(a) * r * .75 * S - h / 2;
     const m = cClips[i % cClips.length];
     if (m) cover(m, x, y, w, h);
-    else { cx.fillStyle = `hsl(${i * 47} 35% 45%)`; cx.fillRect(x, y, w, h); }
-    if (p < .03) { cx.fillStyle = `rgba(255,255,255,${1 - p / .03})`; cx.fillRect(x, y, w, h); }
-  });
+    else { cx.fillStyle = `hsl(${i * 47} 30% 40%)`; cx.fillRect(x, y, w, h); }
+    if (age < .2) { cx.fillStyle = `rgba(255,255,255,${1 - age / .2})`; cx.fillRect(x, y, w, h); }
+  }
+  cx.restore();
 }
 
 const baseDraw = window.draw;
