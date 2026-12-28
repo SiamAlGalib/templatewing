@@ -75,6 +75,95 @@ const DRAFTS = [
 ];
 
 let current = null;
+
+// ---------- Memory Collage: a video draft inside the editor ----------
+// The text layer marked "collage" switches this background on.
+let cBg = null, cClips = [];
+const isOn = () => st.layers.some(l => l.collage);
+const videos = () => [cBg, ...cClips].filter(m => m && m.tagName === "VIDEO");
+
+function cover(m, x, y, w, h) {
+  const mw = m.videoWidth || m.naturalWidth, mh = m.videoHeight || m.naturalHeight;
+  if (!mw) return;
+  const s = Math.max(w / mw, h / mh), sw = w / s, sh = h / s;
+  cx.drawImage(m, (mw - sw) / 2, (mh - sh) / 2, sw, sh, x, y, w, h);
+}
+
+function backdrop(t) {
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  cx.fillStyle = "#1d4a4f"; cx.fillRect(0, 0, W, H);
+  if (cBg) cover(cBg, 0, 0, W, H);
+  const n = Math.max(cClips.length, 14), far = Math.hypot(W, H) * .62, tiles = [];
+  for (let i = 0; i < n; i++) {
+    const age = t / 6 - i / n;
+    if (age >= 0) tiles.push({ i, p: age % 1, turn: Math.floor(age) });
+  }
+  tiles.sort((a, b) => a.p - b.p).forEach(({ i, p, turn }) => {
+    const a = i * 2.39996 + turn + t * .12, r = W * .2 + (far - W * .2) * Math.pow(p, 1.8);
+    const w = W * (.17 + .12 * p) * Math.min(1, .4 + p * 8), h = w * (i % 3 ? .66 : 1.1);
+    const x = W / 2 + Math.cos(a) * r - w / 2, y = H / 2 + Math.sin(a) * r - h / 2;
+    const m = cClips[i % cClips.length];
+    if (m) cover(m, x, y, w, h);
+    else { cx.fillStyle = `hsl(${i * 47} 35% 45%)`; cx.fillRect(x, y, w, h); }
+    if (p < .03) { cx.fillStyle = `rgba(255,255,255,${1 - p / .03})`; cx.fillRect(x, y, w, h); }
+  });
+}
+
+const baseDraw = window.draw;
+window.draw = function (...args) {
+  if (isOn()) { backdrop(T === null ? performance.now() / 1000 : T); st.bg = "rgba(0,0,0,0)"; }
+  return baseDraw.apply(this, args);
+};
+
+// keep the preview moving while nothing else is playing or exporting
+setInterval(() => {
+  if (!isOn() || T !== null || (!cBg && !cClips.length)) return;
+  const was = window.fxTick;
+  window.fxTick = true; draw(); window.fxTick = was;
+}, 40);
+
+// videos cannot be stepped frame by frame, so this draft records in real time
+const baseExport = window.smoothExport;
+window.smoothExport = async function (o) {
+  if (isOn() && videos().length) {
+    videos().forEach(v => { v.currentTime = 0; v.play(); });
+    return null;
+  }
+  return baseExport ? baseExport(o) : null;
+};
+
+function load(file) {
+  return new Promise((ok, no) => {
+    const isV = file.type.startsWith("video"), el = document.createElement(isV ? "video" : "img");
+    el.onerror = () => no(file.name);
+    if (isV) { el.muted = el.loop = el.playsInline = true; el.onloadeddata = () => { el.play(); ok(el); }; }
+    else el.onload = () => ok(el);
+    el.src = URL.createObjectURL(file);
+  });
+}
+async function pick(files) {
+  const r = await Promise.allSettled([...files].map(load));
+  if (r.some(a => a.status === "rejected")) toast("Some files could not be opened");
+  return r.filter(a => a.status === "fulfilled").map(a => a.value);
+}
+
+function openCollage() {
+  current = ["Memory Collage 2026", "Memories"];
+  setMode("video");
+  if (!isOn()) {
+    st.layers = st.layers.filter(l => l.music);
+    delete st.bgImg; st.bgFrame = false; dur = 10;
+    nlBuild([], [T("2026", 960, 130, "#ffffff", A, .1, "fade", { collage: true })], "rgba(0,0,0,0)", "Collage draft opened");
+  }
+  openSheet('<h3>Memory Collage</h3>' +
+    '<label class="fl">Main video or photo<input id="cbg" type="file" accept="video/*,image/*"></label>' +
+    '<label class="fl">Small clips and photos (8 to 20)<input id="ccl" type="file" accept="video/*,image/*" multiple></label>' +
+    '<button class="wide" id="cok">Done</button>');
+  document.getElementById("cbg").onchange = async e => { cBg = (await pick(e.target.files))[0] || cBg; draw(); };
+  document.getElementById("ccl").onchange = async e => { cClips = (await pick(e.target.files)).slice(0, 20); draw(); };
+  document.getElementById("cok").onclick = () => closeSheet();
+}
+
 function openDraft(i) {
   current = DRAFTS[i];
   setMode("video");
@@ -92,7 +181,9 @@ function addButton() {
   b.innerHTML = "<b>&#128221;</b><span>Drafts</span>";
   b.onclick = () => {
     openSheet('<h3>Drafts (only you can see this)</h3>' +
+      '<button class="wide" data-collage>Memory Collage 2026</button>' +
       DRAFTS.map((d, i) => `<button class="wide" data-draft="${i}">${d[0]}</button>`).join(""));
+    document.querySelector("[data-collage]").onclick = openCollage;
     document.querySelectorAll("[data-draft]").forEach(x => x.onclick = () => openDraft(+x.dataset.draft));
   };
   document.getElementById("rail").appendChild(b);
