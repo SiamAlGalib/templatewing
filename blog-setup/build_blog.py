@@ -16,7 +16,7 @@ def cover(p):
     tags = ''.join(f'<img src="{html.escape(x)}" alt="" loading="lazy">' for x in pics)
     return f'<div class="tw-cover{" full" if pics else ""}">{tags}</div>'
 
-def page(title, desc, path, body):
+def page(title, desc, path, body, top=''):
     t, d = html.escape(title), html.escape(desc)
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -25,7 +25,7 @@ def page(title, desc, path, body):
 <link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
 {styles}{extra}</head><body>
 <!-- site-header -->
-<main class="tw-wrap">{body}</main>
+{top}<main class="tw-wrap">{body}</main>
 <!-- site-footer -->
 </body></html>'''
 
@@ -49,9 +49,91 @@ for p in posts:
 <article class="tw-post">{p["body"]}<p><a class="tw-cta" href="/">Browse templates</a></p></article></div>'''
     open(f'blog/{p["slug"]}.html', 'w', encoding='utf-8').write(page(p['title'], p['description'], f'/blog/{p["slug"]}', body))
 
-cards = ''.join(f'<a href="/blog/{p["slug"]}">{cover(p)}<span class="tw-cat">{html.escape(p.get("category", "Guides"))}</span><strong>{html.escape(p["title"])}</strong><span class="tw-meta">{nice(p["date"])}</span></a>' for p in posts)
-open('blog/index.html', 'w', encoding='utf-8').write(page('News', 'News and story video guides from TemplateWing.', '/blog/',
-    f'<div><h1 class="tw-h1" style="text-align:center;margin:0 auto 48px">News</h1><div class="tw-list">{cards}</div></div>'))
+NEWS_CSS = '''<style>
+.nr-hero{display:flex;justify-content:center;align-items:center;min-height:250px;padding:24px;background:linear-gradient(105deg,#ff8a3d,#ff2e88 45%,#7c3aed)}
+.nr-hero h1{display:flex;align-items:center;gap:12px;margin:0;padding:16px 28px;border-radius:16px;background:#fff;color:#0f172a;font-size:clamp(24px,4vw,36px);letter-spacing:-.03em;box-shadow:0 16px 40px rgba(15,23,42,.22)}
+.nr-hero img{width:44px;height:44px}
+.nr h2{font-size:24px;letter-spacing:-.02em;margin:0 0 20px}
+.nr a.nr-card,.nr a.nr-big,.nr a.nr-side{color:#0f172a;text-decoration:none}
+.nr a:hover strong{color:#7c3aed}
+.nr strong{display:block;margin:8px 0;font-size:17px;line-height:1.45}
+.nr p{margin:0 0 8px;color:#64748b;font-size:15px;line-height:1.6}
+.nr .tw-cover{margin:0 0 14px;position:relative;transition:transform .25s,box-shadow .25s}
+.nr a:hover .tw-cover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(15,23,42,.14)}
+.nr-feature{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.nr-big strong{font-size:28px;letter-spacing:-.02em}
+.nr-list{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+.nr .tw-cover img{min-width:0;object-fit:cover}
+.nr-side{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:center}
+.nr-side .tw-cover{order:2;margin:0}
+.nr-tabs{display:flex;gap:8px;overflow-x:auto;justify-content:safe center;margin:56px 0 40px;padding:16px 0 0;border-top:1px solid #e5e7eb}
+.nr-tabs button{flex:none;border:0;border-bottom:2px solid transparent;background:none;padding:10px 14px;font:600 14px Inter,system-ui,sans-serif;color:#475569;cursor:pointer}
+.nr-tabs button[aria-pressed=true]{color:#0f172a;border-bottom-color:#7c3aed}
+.nr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 24px}
+.nr [hidden]{display:none!important}
+.nr-more{display:block;margin:36px auto 0;padding:11px 22px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.nr-follow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;margin-top:64px;padding:32px;border-radius:12px;background:#f4f4f6}
+.nr-follow h2,.nr-follow p{margin:0 0 4px}
+.nr-btns{display:flex;flex-wrap:wrap;gap:10px}
+.nr a.nr-btn{display:inline-block;padding:11px 20px;border-radius:10px;background:#7c3aed;color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+.nr-promos{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
+.nr-promo{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:28px;border-radius:12px;background:#3b0f8c}
+.nr .nr-promo h2,.nr .nr-promo p{margin:0;color:#fff}
+.nr-promo a.nr-btn{margin-top:auto}
+@media(max-width:900px){.nr-feature,.nr-promos{grid-template-columns:minmax(0,1fr)}.nr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.nr-grid{grid-template-columns:minmax(0,1fr)}.nr-side{grid-template-columns:minmax(0,1fr) 110px}}
+</style>'''
+
+def category(p):
+    return html.escape(p.get('category', 'Guides'))
+
+def card(p, cls, summary=False):
+    text = f'<p>{html.escape(p["description"])}</p>' if summary else ''
+    return (f'<a class="{cls}" href="/blog/{p["slug"]}" data-cat="{category(p)}">{cover(p)}<div>'
+            f'<span class="tw-cat">{category(p)}</span><strong>{html.escape(p["title"])}</strong>{text}'
+            f'<span class="tw-meta">{nice(p["date"])}</span></div></a>')
+
+featured = ''
+if posts:
+    side = ''.join(card(p, 'nr-side') for p in posts[1:4])
+    featured = f'<h2>Featured</h2><div class="nr-feature">{card(posts[0], "nr-big", True)}<div class="nr-list">{side}</div></div>'
+
+tabs = '<button type="button" data-tab="" aria-pressed="true">All stories</button>' + ''.join(
+    f'<button type="button" data-tab="{c}" aria-pressed="false">{c}</button>' for c in sorted({category(p) for p in posts}))
+
+follow = ''.join(f'<a class="nr-btn" href="{u}" target="_blank" rel="noopener">{n}</a>' for n, u in (
+    ('Facebook', 'https://www.facebook.com/profile.php?id=61598249033400'),
+    ('Instagram', 'https://www.instagram.com/templatewing_/'),
+    ('YouTube', 'https://www.youtube.com/@TemplateWing')))
+
+SCRIPT = '''<script>
+(function(){
+  var tabs=document.querySelectorAll('[data-tab]'),cards=document.querySelectorAll('.nr-grid a'),more=document.querySelector('.nr-more'),cat='',limit=12;
+  function show(){
+    var n=0;
+    cards.forEach(function(c){var ok=!cat||c.dataset.cat===cat;if(ok)n++;c.hidden=!ok||n>limit});
+    more.hidden=n<=limit;
+  }
+  tabs.forEach(function(t){t.onclick=function(){
+    cat=t.dataset.tab;limit=12;
+    tabs.forEach(function(x){x.setAttribute('aria-pressed',x===t)});
+    show();
+  }});
+  more.onclick=function(){limit+=12;show()};
+  show();
+})();
+</script>'''
+
+body = (f'{NEWS_CSS}<div class="nr">{featured}<nav class="nr-tabs" aria-label="Categories">{tabs}</nav>'
+    f'<h2>All stories</h2><div class="nr-grid">{"".join(card(p, "nr-card", True) for p in posts)}</div>'
+    '<button type="button" class="nr-more" hidden>See more</button>'
+    f'<div class="nr-follow"><div><h2>Stay updated</h2><p>Follow TemplateWing for new templates and stories.</p></div><div class="nr-btns">{follow}</div></div>'
+    '<div class="nr-promos">'
+    '<div class="nr-promo"><h2>Have a template idea?</h2><p>Tell us what you would like to make next.</p><a class="nr-btn" href="/?footerAction=suggest">Suggest an idea</a></div>'
+    '<div class="nr-promo"><h2>Made a template?</h2><p>Send us your design.</p><a class="nr-btn" href="/?footerAction=submit">Submit your template</a></div>'
+    f'</div></div>{SCRIPT}')
+hero = '<div class="nr-hero"><h1><img src="/wing.svg" alt="">TemplateWing Blog</h1></div>'
+open('blog/index.html', 'w', encoding='utf-8').write(page('Blog', 'News and story video guides from TemplateWing.', '/blog/', body, hero))
 
 sm = open('sitemap.xml', encoding='utf-8').read()
 sm = re.sub(r'[ \t]*<url><loc>[^<]*/blog/.*?</url>\n', '', sm)
