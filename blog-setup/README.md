@@ -9,3 +9,6 @@
 3. Paste, change title, description, date (YYYY-MM-DD) and text. Commit.
 
 The site rebuilds itself. The finished pages appear in /blog.
+
+## Pictures
+Add a line above --- such as `image: /templates/thumbs/wedding.webp` (up to 3, separated by commas). Without it the picture box stays empty.

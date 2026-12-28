@@ -5,11 +5,16 @@ SITE = 'https://www.templatewing.com'
 src = open('instagram-story-templates.html', encoding='utf-8').read()
 
 styles = ''.join(re.findall(r'<style.*?</style>', src, re.S))
-extra = '<style>.tw-news{max-width:720px;margin:auto}.tw-news header{text-align:center;margin:24px 0 48px}.tw-meta{font-size:14px;color:#64748b}.tw-news .tw-h1{margin:16px auto}.tw-post{line-height:1.8;font-size:18px;color:#1f2937}.tw-post h2{margin-top:44px;letter-spacing:-.02em}.tw-post a{color:inherit;text-decoration:underline}.tw-post a.tw-cta{color:#fff;text-decoration:none}.tw-list a{display:block;border-top:1px solid #e5e7eb;padding:28px 0;text-decoration:none}.tw-list strong{font-size:24px;letter-spacing:-.02em}.tw-list p{color:#475569;margin:8px 0 0}</style>'
+extra = '<style>.tw-news{max-width:720px;margin:auto}.tw-news header{text-align:center;margin:24px 0 48px}.tw-meta{font-size:14px;color:#64748b}.tw-news .tw-h1{margin:16px auto}.tw-post{line-height:1.8;font-size:18px;color:#1f2937}.tw-post h2{margin-top:44px;letter-spacing:-.02em}.tw-post a{color:inherit;text-decoration:underline}.tw-post a.tw-cta{color:#fff;text-decoration:none}.tw-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 24px}.tw-list a{text-decoration:none}.tw-list strong{display:block;font-size:17px;line-height:1.45;margin:10px 0}.tw-cover{display:flex;gap:8px;justify-content:center;align-items:center;aspect-ratio:16/9;border-radius:8px;border:1px solid #e5e7eb;background:#f8fafc;overflow:hidden;margin-bottom:16px}.tw-cover.full{background:linear-gradient(135deg,#ede9fe,#fce7f3)}.tw-cover img{height:86%;width:auto;border-radius:6px}.tw-cover img:only-child{width:100%;height:100%;object-fit:cover;border-radius:0}.tw-cat{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#64748b}@media(max-width:900px){.tw-list{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.tw-list{grid-template-columns:1fr}}</style>'
 
 def nice(d):
     d = datetime.date.fromisoformat(d)
     return f'{d:%B} {d.day}, {d.year}'
+
+def cover(p):
+    pics = [x.strip() for x in p.get('image', '').split(',') if x.strip()]
+    tags = ''.join(f'<img src="{html.escape(x)}" alt="" loading="lazy">' for x in pics)
+    return f'<div class="tw-cover{" full" if pics else ""}">{tags}</div>'
 
 def page(title, desc, path, body):
     t, d = html.escape(title), html.escape(desc)
@@ -38,15 +43,15 @@ for p in posts:
     ld = json.dumps({"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["title"],
         "datePublished": p["date"], "description": p["description"],
         "author": {"@type": "Organization", "name": "TemplateWing", "url": SITE}}).replace('<', '\\u003c')
-    body = f'''<script type="application/ld+json">{ld}</script><div class="tw-news"><header>
+    body = f'''<script type="application/ld+json">{ld}</script><div class="tw-news"><div style="text-align:center;margin:24px 0 48px">
 <div class="tw-meta">{nice(p["date"])} · <a href="/blog/">{html.escape(p.get("category", "Guides"))}</a></div>
-<h1 class="tw-h1">{html.escape(p["title"])}</h1><p class="tw-intro">{html.escape(p["description"])}</p></header>
+<h1 class="tw-h1">{html.escape(p["title"])}</h1><p class="tw-intro">{html.escape(p["description"])}</p></div>
 <article class="tw-post">{p["body"]}<p><a class="tw-cta" href="/">Browse templates</a></p></article></div>'''
     open(f'blog/{p["slug"]}.html', 'w', encoding='utf-8').write(page(p['title'], p['description'], f'/blog/{p["slug"]}', body))
 
-cards = ''.join(f'<a href="/blog/{p["slug"]}"><span class="tw-meta">{nice(p["date"])} · {html.escape(p.get("category", "Guides"))}</span><br><strong>{html.escape(p["title"])}</strong><p>{html.escape(p["description"])}</p></a>' for p in posts)
+cards = ''.join(f'<a href="/blog/{p["slug"]}">{cover(p)}<span class="tw-cat">{html.escape(p.get("category", "Guides"))}</span><strong>{html.escape(p["title"])}</strong><span class="tw-meta">{nice(p["date"])}</span></a>' for p in posts)
 open('blog/index.html', 'w', encoding='utf-8').write(page('News', 'News and story video guides from TemplateWing.', '/blog/',
-    f'<div class="tw-news"><header><h1 class="tw-h1">News</h1></header><div class="tw-list">{cards}</div></div>'))
+    f'<div><h1 class="tw-h1" style="text-align:center;margin:0 auto 48px">News</h1><div class="tw-list">{cards}</div></div>'))
 
 sm = open('sitemap.xml', encoding='utf-8').read()
 sm = re.sub(r'[ \t]*<url><loc>[^<]*/blog/.*?</url>\n', '', sm)
