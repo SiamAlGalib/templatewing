@@ -174,6 +174,8 @@ const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*((n>>8)&2
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
 
 /* ---------- geometry ---------- */
+// white edge width around a photo; l.edge is set by the slider, otherwise the layout's own style applies
+function edgeOf(l){return l.edge??(l.frame?28:l.ring?9:l.border||0)}
 function tm(l){
   cx.font='700 '+l.size+'px '+l.font;
   const ls=l.text.split('\n');let w=20;
@@ -240,10 +242,10 @@ function draw(clean){
     cx.save();cx.translate(l.x,l.y);cx.rotate(l.rot||0);const f=fx(l);if(f){cx.globalAlpha=f.a;cx.translate(0,f.dy);cx.scale(f.s,f.s)}
     if(l.type==='photo'){
       n++;const hw=l.w/2,hh=l.h/2;
-      if(l.frame){cx.save();cx.shadowColor='rgba(0,0,0,.45)';cx.shadowBlur=30;cx.shadowOffsetY=14;cx.fillStyle='#fff';cx.fillRect(-hw-28,-hh-28,l.w+56,l.h+128);cx.restore()}
-      if(l.border){cx.save();cx.shadowColor='rgba(0,0,0,.35)';cx.shadowBlur=24;cx.shadowOffsetY=8;cx.fillStyle='#fff';cx.beginPath();cx.roundRect(-hw-l.border,-hh-l.border,l.w+l.border*2,l.h+l.border*2,Math.min(l.r,hw,hh)+l.border);cx.fill();cx.restore()}
-      if(l.ring){cx.save();const rr=Math.min(l.r,hw,hh),R=Math.min(hw,hh);cx.shadowColor='rgba(0,0,0,.45)';cx.shadowBlur=26;cx.shadowOffsetY=8;cx.fillStyle='#fff';cx.beginPath();cx.roundRect(-hw-9,-hh-9,l.w+18,l.h+18,rr+9);cx.fill();cx.shadowColor='transparent';
-        if(rr>=R-1){cx.strokeStyle='rgba(255,255,255,.95)';cx.lineWidth=3;cx.lineCap='round';const N=Math.round(R*.26);for(let i=0;i<N;i++){const a=i/N*Math.PI*2,len=R*.09*(.7+.6*((i*7)%5)/4),r0=R+11;cx.beginPath();cx.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);cx.lineTo(Math.cos(a+.3)*(r0+len),Math.sin(a+.3)*(r0+len));cx.stroke()}}
+      const ew=edgeOf(l);if(l.frame&&ew){cx.save();cx.shadowColor='rgba(0,0,0,.45)';cx.shadowBlur=30;cx.shadowOffsetY=14;cx.fillStyle='#fff';cx.fillRect(-hw-ew,-hh-ew,l.w+ew*2,l.h+ew+ew*100/28);cx.restore()}
+      if(!l.frame&&!l.ring&&ew){cx.save();cx.shadowColor='rgba(0,0,0,.35)';cx.shadowBlur=24;cx.shadowOffsetY=8;cx.fillStyle='#fff';cx.beginPath();cx.roundRect(-hw-ew,-hh-ew,l.w+ew*2,l.h+ew*2,Math.min(l.r,hw,hh)+ew);cx.fill();cx.restore()}
+      if(l.ring){cx.save();const rr=Math.min(l.r,hw,hh),R=Math.min(hw,hh);cx.shadowColor='rgba(0,0,0,.45)';cx.shadowBlur=26;cx.shadowOffsetY=8;cx.fillStyle='#fff';if(ew){cx.beginPath();cx.roundRect(-hw-ew,-hh-ew,l.w+ew*2,l.h+ew*2,rr+ew);cx.fill()}cx.shadowColor='transparent';
+        if(rr>=R-1){cx.strokeStyle='rgba(255,255,255,.95)';cx.lineWidth=3;cx.lineCap='round';const N=Math.round(R*.26);for(let i=0;i<N;i++){const a=i/N*Math.PI*2,len=R*.09*(.7+.6*((i*7)%5)/4),r0=R+ew+2;cx.beginPath();cx.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);cx.lineTo(Math.cos(a+.3)*(r0+len),Math.sin(a+.3)*(r0+len));cx.stroke()}}
         cx.restore()}
       if(l.glow){cx.save();cx.shadowColor='#ffffff';cx.shadowBlur=l.glow;cx.fillStyle='#ffffff';cx.beginPath();cx.roundRect(-hw-6,-hh-6,l.w+12,l.h+12,l.r+6);cx.fill();cx.fill();cx.restore()}
       cx.beginPath();cx.roundRect(-hw,-hh,l.w,l.h,Math.min(l.r,hw,hh));cx.clip();
@@ -1356,7 +1358,7 @@ function ui(){
   if(l.type==='photo'){
     h+=`<button class="wide" onclick="pickOne()">${l.src?'Replace photo':'Add photo'}</button>
     ${l.src?'<button class="wide" onclick="openCrop()">Choose area</button>':''}
-    <label>Rounded corners<input type="range" min="0" max="400" value="${l.r}" oninput="upd('r',+this.value)"></label><div class="chips"><button class="chip ${l.flip?'on':''}" onclick="upd('flip',!layer(sel).flip);ui()">Mirror \u2194</button><button class="chip ${l.flipv?'on':''}" onclick="upd('flipv',!layer(sel).flipv);ui()">Flip \u2195</button></div>
+    <label>Rounded corners<input type="range" min="0" max="400" value="${l.r}" oninput="upd('r',+this.value)"></label><label>White edge<input type="range" min="0" max="80" value="${edgeOf(l)}" oninput="upd('edge',+this.value)"></label><div class="chips"><button class="chip ${l.flip?'on':''}" onclick="upd('flip',!layer(sel).flip);ui()">Mirror \u2194</button><button class="chip ${l.flipv?'on':''}" onclick="upd('flipv',!layer(sel).flipv);ui()">Flip \u2195</button></div>
     <label class="chk"><input type="checkbox" ${l.ring?'checked':''} onchange="upd('ring',this.checked)"> Circle edge (ring + leaves)</label>`;
   }else if(l.type==='text'){
     h+=`<textarea id="tx" oninput="upd('text',this.value)">${esc(l.text)}</textarea>
