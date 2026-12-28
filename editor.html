@@ -1243,11 +1243,14 @@ function newYearLayout(){
   st.layers.unshift({id:uid++,type:'sticker',fw:true,emoji:'',x:100,y:100,rot:0,size:120,editable:false,anim:'none',at:0});st.bg='#0b0a2a';sel=null;closeSheet();draw();ui();toast('Happy New Year layout added');
 }
 function fireworks(l){
-  const t=performance.now()/1000,RISE=1.2;
+  const t=T===null?performance.now()/1000:T-(l.at||0),RISE=1.2;
+  if(t<0)return;
   const hh=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
   cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation='lighter';cx.lineCap='round';
   for(let k=0;k<5;k++){
-    const P=3.6+hh(k+9)*1.4,u=t+k*.83,c=Math.floor(u/P),e=u-c*P,sd=k*31.7+c*7.9;
+    const P=3.6+hh(k+9)*1.4,u=T===null?t+k*.83:t-k*.83;
+    if(u<0)continue;
+    const c=Math.floor(u/P),e=u-c*P,sd=k*31.7+c*7.9;
     const type=Math.floor(hh(sd+8)*4),willow=type===2,ring=type===3;
     const bx=170+hh(sd+1)*740,by=90+hh(sd+2)*260;
     const hue=willow?40:[0,18,45,130,195,275,330][Math.floor(hh(sd+3)*7)];
