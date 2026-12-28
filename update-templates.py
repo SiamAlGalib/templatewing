@@ -19,6 +19,6 @@ for f in json.load(open('templates/index.json', encoding='utf-8')):
     if not os.path.exists(thumb) and src.startswith('data:image') and ';base64,' in src:
         open('/tmp/thumb','wb').write(base64.b64decode(src.split(',',1)[1]))
         subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-y','-i','/tmp/thumb','-vf','scale=540:-2',thumb])
-    meta[f] = {'name': t.get('name', n), 'thumb': thumb if os.path.exists(thumb) else src}
+    meta[f] = {'name': t.get('name', n), 'cat': t.get('cat', ''), 'thumb': thumb if os.path.exists(thumb) else src}
 json.dump(meta, open('templates/meta.json','w',encoding='utf-8'))
 print('templates listed:', len(meta))

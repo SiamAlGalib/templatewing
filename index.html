@@ -1358,6 +1358,8 @@ const T=[
 
   const cards=[...grid.querySelectorAll('.tcard')];
   const info=cards.map(c=>{const n=(c.querySelector('.tname')||c).textContent.trim();return {c,n,k:catOf(n)}});
+  // templates added later (not in the list above) join the filter with their own category
+  window.twAddCard=(c,n,k)=>{info.push({c,n,k:k||"Other"});apply()};
   const names=["All",...Object.keys(CATS)];
   function chips(){
     document.getElementById('tchips').innerHTML=names.map(n=>{
@@ -1397,15 +1399,20 @@ const T=[
   for(let i=0;i<50&&grid.querySelectorAll('.tcard').length<6;i++) await new Promise(r=>setTimeout(r,100));
   const cards=[...grid.querySelectorAll('.tcard')];
   const find=k=>k[0]==='#'?cards[+k.slice(1)-1]:cards.find(c=>c.querySelector('.tname')?.textContent.trim()===k);
-  const box=document.createElement('div');
-  box.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin:0 0 24px';
+  const first=cards[0]||null;
   for(const [f,t] of items){
     const url='editor.html?t='+encodeURIComponent(f);
     const img=document.createElement('img'), n=document.createElement('div');
     img.src=t.thumb; img.alt=t.name;
     n.className='tname'; n.textContent=t.name;
-    const card=SPOTS[f]&&find(SPOTS[f]);
-    if(card){
+    let card=SPOTS[f]&&find(SPOTS[f]), added=false;
+    if(!card){
+      // a new template: give it a card at the start of the grid
+      card=document.createElement('div');card.className='tcard';card.tabIndex=0;card.setAttribute('role','button');
+      card.setAttribute('aria-label','Use template '+t.name);
+      card.addEventListener('keydown',e=>{if(e.key==='Enter')location.href=url});
+      grid.insertBefore(card,first);added=true;
+    }
       const w=document.createElement('div'), o=document.createElement('div'), b=document.createElement('button');
       w.style.cssText='position:relative;width:100%;aspect-ratio:9/16;overflow:hidden';
       img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
@@ -1415,14 +1422,8 @@ const T=[
       b.style.cssText='width:100%;height:38px;border:0;border-radius:10px;background:#fff;color:#0f172a;font-weight:600';
       o.append(n,b); w.append(img,o); preview(w,img,f); card.replaceChildren(w); card.style.cursor='pointer'; card.dataset.tpl=f;
       card.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();location.href=url},true);
-    }else{
-      const a=document.createElement('a');
-      img.style.cssText='width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:16px';
-      n.style.cssText='font-weight:600;margin-top:8px;color:#1e293b';
-      a.href=url; a.style.textDecoration='none'; a.append(img,n); box.append(a);
-    }
+    if(added&&window.twAddCard)window.twAddCard(card,t.name,t.cat);
   }
-  if(box.children.length)(document.getElementById('tfilter')||grid).before(box);
 })();
 </script>
 
