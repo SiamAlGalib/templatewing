@@ -27,9 +27,12 @@ VIEW_STYLE_TAG = '<link rel="stylesheet" href="/assets/template-view.css?v=6">'
 VIEW_SCRIPT_TAG = '<script src="/assets/template-view.js?v=2" defer></script>'
 FOOTER_RE = re.compile(r"<footer\b[^>]*>.*?</footer\s*>", re.I | re.S)
 
+import subprocess
+subprocess.run([sys.executable, "blog-setup/build_blog.py"], cwd=ROOT, check=True)
+
 if OUT.exists():
     shutil.rmtree(OUT)
-shutil.copytree(ROOT, OUT, ignore=shutil.ignore_patterns(".git", ".github", ".site", "__pycache__", ".DS_Store"))
+shutil.copytree(ROOT, OUT, ignore=shutil.ignore_patterns(".git", ".github", ".site", "__pycache__", ".DS_Store", "blog-setup"))
 
 sys.path.insert(0, str(ROOT / "scripts"))
 import template_pages
