@@ -677,8 +677,11 @@ html body #templates a[href^="editor.html"]:hover::after{background:#fff;color:#
 html body #hero .tg-grid{gap:12px !important;padding:0 19% !important;scroll-snap-type:x mandatory}
 html body #hero .tg-card,html body #hero .tg-card:nth-child(n+3){
   flex:0 0 100% !important;scroll-snap-align:center !important;scroll-snap-stop:always;
-  opacity:.45;transition:opacity .35s ease}
-html body #hero .tg-card.active{opacity:1}
+}
+/* fade side cards with a white layer: opacity on a card with video left darker strips */
+html body #hero .tg-card::before{content:"";position:absolute;inset:0;z-index:1;background:#fff;
+  opacity:.55;transition:opacity .35s ease;pointer-events:none}
+html body #hero .tg-card.active::before{opacity:0}
 html body #hero .tg-card:not(.active){cursor:pointer}
 /* on side cards keep text calm */
 html body #hero .tg-card:not(.active) .tg-info{opacity:.0;transition:opacity .3s}
@@ -1453,7 +1456,7 @@ const T=[
   var items=[["Happy New Year 2027","happy-new-year-2027","linear-gradient(135deg,#1e1b4b,#7c2d12)","🎆"],["Little Angel","little-angel","linear-gradient(135deg,#fde68a,#fdba74)","👼"],["Travel More","travel-more-2","linear-gradient(135deg,#0ea5e9,#1e3a8a)","✈️"],["Past Memories","past-memories-2","linear-gradient(135deg,#171a14,#44403c)","📸"]];
   var h='<div class="tg"><div class="tg-grid">';
   items.forEach(function(it,i){
-    h+='<a class="tg-card" style="background:'+it[2]+'" href="editor.html?t='+it[1]+'.json">';
+    h+='<a class="tg-card" style="background:#e2e8f0 url(templates/thumbs/'+it[1]+'.webp) center/cover no-repeat" href="editor.html?t='+it[1]+'.json">';
     h+='<video muted loop playsinline preload="none" poster="templates/thumbs/'+it[1]+'.webp" data-src="templates/previews/'+it[1]+'.mp4" onerror="this.remove()"></video>';
     h+='<span class="tg-info"><b>'+it[0]+'</b><i>Use template &rarr;</i></span></a>';
   });

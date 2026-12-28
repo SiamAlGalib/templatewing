@@ -5,7 +5,7 @@ SITE = 'https://www.templatewing.com'
 src = open('instagram-story-templates.html', encoding='utf-8').read()
 
 styles = ''.join(re.findall(r'<style.*?</style>', src, re.S))
-extra = '<style>.tw-news{max-width:720px;margin:auto}.tw-news header{text-align:center;margin:24px 0 48px}.tw-meta{font-size:14px;color:#64748b}.tw-news .tw-h1{margin:16px auto}.tw-post{line-height:1.8;font-size:18px;color:#1f2937}.tw-post h2{margin-top:44px;letter-spacing:-.02em}.tw-post a{color:inherit;text-decoration:underline}.tw-post a.tw-cta{color:#fff;text-decoration:none}.tw-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 24px}.tw-list a{text-decoration:none}.tw-list strong{display:block;font-size:17px;line-height:1.45;margin:10px 0}.tw-cover{display:flex;gap:8px;justify-content:center;align-items:center;aspect-ratio:16/9;border-radius:8px;border:1px solid #e5e7eb;background:#f8fafc;overflow:hidden;margin-bottom:16px}.tw-cover.full{background:linear-gradient(135deg,#ede9fe,#fce7f3)}.tw-cover img{height:86%;width:auto;border-radius:6px}.tw-cover img:only-child{width:100%;height:100%;object-fit:cover;border-radius:0}.tw-cat{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#64748b}@media(max-width:900px){.tw-list{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.tw-list{grid-template-columns:1fr}}</style>'
+extra = '<style>.tw-news{max-width:1040px;margin:auto}.tw-post li{margin-bottom:8px}.tw-related-posts{margin-top:56px;border-top:1px solid #e5e7eb;padding-top:24px}.tw-news header{text-align:center;margin:24px 0 48px}.tw-meta{font-size:14px;color:#64748b}.tw-news .tw-h1{margin:16px auto}.tw-post{line-height:1.8;font-size:18px;color:#1f2937}.tw-post h2{margin-top:44px;letter-spacing:-.02em}.tw-post a{color:inherit;text-decoration:underline}.tw-post a.tw-cta{color:#fff;text-decoration:none}.tw-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 24px}.tw-list a{text-decoration:none}.tw-list strong{display:block;font-size:17px;line-height:1.45;margin:10px 0}.tw-cover{display:flex;gap:8px;justify-content:center;align-items:center;aspect-ratio:16/9;border-radius:8px;border:1px solid #e5e7eb;background:#f8fafc;overflow:hidden;margin-bottom:16px}.tw-cover.full{background:linear-gradient(135deg,#ede9fe,#fce7f3)}.tw-cover img{height:86%;width:auto;border-radius:6px}.tw-cover img:only-child{width:100%;height:100%;object-fit:cover;border-radius:0}.tw-cat{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#64748b}@media(max-width:900px){.tw-list{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.tw-list{grid-template-columns:1fr}}</style>'
 
 def nice(d):
     d = datetime.date.fromisoformat(d)
@@ -16,12 +16,13 @@ def cover(p):
     tags = ''.join(f'<img src="{html.escape(x)}" alt="" loading="lazy">' for x in pics)
     return f'<div class="tw-cover{" full" if pics else ""}">{tags}</div>'
 
-def page(title, desc, path, body, top=''):
+def page(title, desc, path, body, top='', image='/apple-touch-icon.png', kind='website'):
     t, d = html.escape(title), html.escape(desc)
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{t} | TemplateWing</title><meta name="description" content="{d}">
 <link rel="canonical" href="{SITE}{path}"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{SITE}{path}">
+<meta property="og:type" content="{kind}"><meta property="og:site_name" content="TemplateWing"><meta property="og:image" content="{SITE}{image}"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
 {styles}{extra}</head><body>
 <!-- site-header -->
@@ -38,16 +39,27 @@ for f in glob.glob('blog-setup/posts/*.html'):
     posts.append(m)
 posts.sort(key=lambda p: p['date'], reverse=True)
 
+def first_image(p):
+    return p.get('image', '').split(',')[0].strip() or '/apple-touch-icon.png'
+
+def related(p):
+    i = posts.index(p)
+    links = ''.join(f'<li><a href="/blog/{q["slug"]}">{html.escape(q["title"])}</a></li>'
+        for q in (posts[(i + n) % len(posts)] for n in (1, 2, 3)) if q is not p)
+    return f'<nav class="tw-related-posts"><h2>Read next</h2><ul>{links}</ul></nav>'
+
 os.makedirs('blog', exist_ok=True)
 for p in posts:
     ld = json.dumps({"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["title"],
-        "datePublished": p["date"], "description": p["description"],
+        "datePublished": p["date"], "dateModified": p["date"], "description": p["description"],
+        "image": SITE + first_image(p), "mainEntityOfPage": f'{SITE}/blog/{p["slug"]}',
+        "publisher": {"@type": "Organization", "name": "TemplateWing", "url": SITE},
         "author": {"@type": "Organization", "name": "TemplateWing", "url": SITE}}).replace('<', '\\u003c')
     body = f'''<script type="application/ld+json">{ld}</script><div class="tw-news"><div style="text-align:center;margin:24px 0 48px">
 <div class="tw-meta">{nice(p["date"])} · <a href="/blog/">{html.escape(p.get("category", "Guides"))}</a></div>
 <h1 class="tw-h1">{html.escape(p["title"])}</h1><p class="tw-intro">{html.escape(p["description"])}</p></div>
-<article class="tw-post">{p["body"]}<p><a class="tw-cta" href="/">Browse templates</a></p></article></div>'''
-    open(f'blog/{p["slug"]}.html', 'w', encoding='utf-8').write(page(p['title'], p['description'], f'/blog/{p["slug"]}', body))
+<article class="tw-post">{p["body"]}<p><a class="tw-cta" href="/">Browse templates</a></p>{related(p)}</article></div>'''
+    open(f'blog/{p["slug"]}.html', 'w', encoding='utf-8').write(page(p['title'], p['description'], f'/blog/{p["slug"]}', body, image=first_image(p), kind='article'))
 
 NEWS_CSS = '''<style>
 .nr-hero{display:flex;justify-content:center;align-items:center;min-height:250px;padding:24px;background:linear-gradient(105deg,#ff8a3d,#ff2e88 45%,#7c3aed)}
@@ -133,7 +145,7 @@ body = (f'{NEWS_CSS}<div class="nr">{featured}<nav class="nr-tabs" aria-label="C
     '<div class="nr-promo"><h2>Made a template?</h2><p>Send us your design.</p><a class="nr-btn" href="/?footerAction=submit">Submit your template</a></div>'
     f'</div></div>{SCRIPT}')
 hero = '<div class="nr-hero"><h1><img src="/wing.svg" alt="">TemplateWing Blog</h1></div>'
-open('blog/index.html', 'w', encoding='utf-8').write(page('Blog', 'News and story video guides from TemplateWing.', '/blog/', body, hero))
+open('blog/index.html', 'w', encoding='utf-8').write(page('Blog', 'Story video guides, birthday, wedding, business and travel story ideas from TemplateWing.', '/blog/', body, hero))
 
 sm = open('sitemap.xml', encoding='utf-8').read()
 sm = re.sub(r'[ \t]*<url><loc>[^<]*/blog/.*?</url>\n', '', sm)
