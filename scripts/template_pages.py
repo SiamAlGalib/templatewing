@@ -23,6 +23,14 @@ document.querySelectorAll('.tv-card').forEach(function(c){watch.observe(c);});
 </script>"""
 
 BLURBS = {
+    "new-year-2027-wish": "A New Year 2027 wish with a photo, gold lettering, fireworks and a name line.",
+    "2026-recap": "A four-photo look back at your best moments of 2026.",
+    "birthday-countdown": "A countdown to your birthday with a round photo, balloons and cake.",
+    "wedding-invitation": "A wedding invitation with the couple's photo, names, date, venue and flowers.",
+    "new-arrival": "A shop announcement with a product photo, price and an Order Now label.",
+    "customer-review": "A customer review card with a photo, five stars, a quote and your shop name.",
+    "before-and-after": "Two large photos to show a change from before to after.",
+    "travel-diary": "A travel story with three photos and a place name.",
     "past-memories-2": "A photo collage of instant-style prints and hand-drawn gold doodles over a wedding car moment.",
     "wedding": "A wedding design with instant-style photo prints, a Happy Wedding title, the couple's names and the date.",
     "i-love-you": "A four-photo grid with a round centre picture, flower accents and a date line.",
