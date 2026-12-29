@@ -15,10 +15,20 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
+      // logo-free time already earned, or now
+      function rewardBase() {
+        return resource.data.get('logoFreeUntil', request.time) > request.time
+          ? resource.data.logoFreeUntil : request.time;
+      }
+      function referral() {
+        return /databases/$(database)/documents/referrals/$(request.resource.data.lastReferral);
+      }
+
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
 
       allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.tier == 'free' && request.resource.data.role == 'member';
+        && request.resource.data.tier == 'free' && request.resource.data.role == 'member'
+        && !request.resource.data.keys().hasAny(['logoFreeUntil', 'lastReferral']);
 
       allow update: if signedIn() && (
         // own name + profile picture (picture is a small resized image kept as text)
@@ -33,10 +43,36 @@ service cloud.firestore {
           && request.resource.data.promoClaimed == true
           && request.resource.data.tierExpires <= request.time + duration.value(31, 'd'))
 
+        // referral reward: 7 days, once per referred friend
+        || (request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['logoFreeUntil', 'lastReferral'])
+          && get(referral()).data.referrer == uid
+          && get(referral()).data.claimed == false
+          && getAfter(referral()).data.claimed == true
+          && request.resource.data.logoFreeUntil is timestamp
+          && request.resource.data.logoFreeUntil <= rewardBase() + duration.value(7, 'd') + duration.value(1, 'h'))
+
         || (isAdmin()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tier','tierExpires']))
       );
 
+      allow delete: if false;
+    }
+
+    // one record per referred friend, written by the friend
+    match /referrals/{friend} {
+      allow create: if signedIn() && request.auth.uid == friend
+        && request.auth.token.email_verified == true
+        && request.resource.data.keys().hasOnly(['referrer', 'claimed', 'createdAt'])
+        && request.resource.data.referrer != friend
+        && request.resource.data.claimed == false
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.referrer))
+        && get(/databases/$(database)/documents/users/$(friend)).data.createdAt > request.time - duration.value(7, 'd');
+      allow read: if signedIn() && (request.auth.uid == friend
+        || resource.data.referrer == request.auth.uid || isAdmin());
+      allow update: if signedIn() && resource.data.referrer == request.auth.uid
+        && resource.data.claimed == false && request.resource.data.claimed == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimed']);
       allow delete: if false;
     }
 

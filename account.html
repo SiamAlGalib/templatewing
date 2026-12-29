@@ -41,6 +41,14 @@
   <label class="m-field"><span>Display name</span><input id="name" maxlength="60" autocomplete="name"></label>
   <button class="m-btn" id="save" type="button">Save changes</button>
 
+  <div id="refer" style="margin-top:18px">
+    <h3 style="margin:0 0 6px">Refer a friend</h3>
+    <p class="pf-hint">Get 7 days without the logo for each friend who signs up with your link and verifies their email.</p>
+    <label class="m-field"><span>Your invite link</span><input id="refLink" readonly></label>
+    <button class="m-btn m-alt" id="refCopy" type="button">Copy link</button>
+    <p class="pf-hint" id="refStatus"></p>
+  </div>
+
   <div style="display:grid;gap:10px;margin-top:16px">
     <a class="m-btn m-alt" id="upgrade" href="/pricing">Upgrade plan</a>
     <a class="m-btn m-alt" id="adminLink" href="/admin" hidden>Admin panel</a>
@@ -48,7 +56,7 @@
   </div>
 </div></div>
 <script type="module">
-import { requireLogin, auth, effectiveTier, updateMyName, updateMyPhoto, logOut, friendlyError, TIERS } from "./js/membership.js";
+import { requireLogin, auth, effectiveTier, updateMyName, updateMyPhoto, syncReferrals, referralLink, logoFreeUntil, getMember, logOut, friendlyError, TIERS } from "./js/membership.js";
 import { PATHS } from "./js/membership-config.js";
 const $ = id => document.getElementById(id);
 const m = await requireLogin();
@@ -121,6 +129,19 @@ $("save").onclick = async () => { const b = $("save"), label = b.textContent;
     say(e.message === "timeout" ? "Saving is taking too long. Check your connection and try again." : friendlyError(e));
   }
   b.disabled = false; b.textContent = label; };
+
+/* ---- referrals ---- */
+$("refLink").value = referralLink(m.uid);
+$("refCopy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("refLink").value); $("refCopy").textContent = "Copied"; }
+  catch (_) { $("refLink").select(); }
+};
+syncReferrals(auth.currentUser).then(async count => {
+  if (count === null) return;
+  const until = logoFreeUntil(await getMember(m.uid));
+  $("refStatus").textContent = "Friends joined: " + count +
+    (until ? " · No logo until " + until.toLocaleDateString() : "");
+});
 
 $("out").onclick = async () => { await logOut(); location.href = PATHS.home; };
 </script>

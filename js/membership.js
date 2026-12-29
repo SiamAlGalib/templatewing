@@ -48,6 +48,83 @@ export const db = getFirestore(app);
 
 export { TIERS };
 
+/* ---------- referrals: remember who invited this visitor ---------- */
+const REF_KEY = "tw_ref";
+export const REF_DAYS = 7;          // logo-free days per friend (also set in firestore rules)
+const NEW_ACCOUNT_DAYS = 7;         // only new accounts count as referred
+
+try {
+  const ref = new URLSearchParams(location.search).get("ref");
+  if (ref && /^[A-Za-z0-9]{10,128}$/.test(ref)) localStorage.setItem(REF_KEY, ref);
+} catch (_) {}
+
+export const referralLink = uid =>
+  "https://www.templatewing.com/login?ref=" + uid + "#signup";
+
+export const logoFreeUntil = member => {
+  const until = member?.logoFreeUntil?.toDate?.();
+  return until && until > new Date() ? until : null;
+};
+
+// friend's side: once the new account is verified, record who invited it
+async function recordReferral(user) {
+  const referrer = localStorage.getItem(REF_KEY);
+  if (!referrer) return;
+
+  const age = Date.now() - new Date(user.metadata.creationTime).getTime();
+  if (referrer === user.uid || age > NEW_ACCOUNT_DAYS * 864e5) {
+    localStorage.removeItem(REF_KEY);
+    return;
+  }
+
+  if (!user.emailVerified) await user.reload();
+  if (!user.emailVerified) return;          // try again on a later visit
+  await user.getIdToken(true);              // so the rules see the verified email
+  await ensureUserDoc(user);
+
+  const ref = doc(db, "referrals", user.uid);
+  if (!(await getDoc(ref)).exists()) {
+    await setDoc(ref, { referrer, claimed: false, createdAt: serverTimestamp() });
+  }
+  localStorage.removeItem(REF_KEY);
+}
+
+// referrer's side: turn each new referral into logo-free days, once
+async function claimReferrals(user) {
+  const list = await getDocs(
+    query(collection(db, "referrals"), where("referrer", "==", user.uid))
+  );
+
+  for (const item of list.docs.filter(d => d.data().claimed === false)) {
+    await runTransaction(db, async transaction => {
+      const userRef = doc(db, "users", user.uid);
+      const referral = await transaction.get(item.ref);
+      const me = await transaction.get(userRef);
+      if (!referral.exists() || referral.data().claimed !== false) return;
+
+      const current = logoFreeUntil(me.data());
+      const base = current ? current.getTime() : Date.now();
+
+      transaction.update(item.ref, { claimed: true });
+      transaction.update(userRef, {
+        logoFreeUntil: new Date(base + REF_DAYS * 864e5),
+        lastReferral: item.id
+      });
+    });
+  }
+
+  return list.size;
+}
+
+// never throws: a referral problem must not break login or the editor
+export async function syncReferrals(user) {
+  if (!user) return 0;
+  try { await recordReferral(user); }
+  catch (e) { console.warn("Referral not recorded:", e.code || e.message); }
+  try { return await claimReferrals(user); }
+  catch (e) { console.warn("Referral reward not claimed:", e.code || e.message); return null; }
+}
+
 const RANK = Object.fromEntries(
   Object.keys(TIERS).map((key, index) => [key, index])
 );
