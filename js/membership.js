@@ -29,6 +29,7 @@ import {
   getDocs,
   query,
   orderBy,
+  where,
   limit,
   deleteDoc,
   runTransaction
@@ -180,6 +181,16 @@ export function effectiveTier(member) {
   }
 
   return member.tier || "free";
+}
+
+// true only for a plan that was paid for (or set by an admin), not the free promo month
+export async function hasPaidPlan(member) {
+  if (!hasTier(member, "pro")) return false;
+  if (member.promoClaimed !== true) return true;
+  const snap = await getDocs(
+    query(collection(db, "upgradeRequests"), where("uid", "==", member.uid))
+  );
+  return snap.docs.some(d => d.data().status === "approved");
 }
 
 export const hasTier = (member, needed) =>

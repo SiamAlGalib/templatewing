@@ -3,12 +3,12 @@
 (function(){
   "use strict";
   const CROWN='\u{1F451}';
-  let paid=false, admin=false, ready, marked=false;
+  let paid=false, admin=false, bought=false, hidden=false, ready, marked=false;
 
   function check(){
     ready=import('./membership.js').then(m=>new Promise(res=>{
       const stop=m.auth.onAuthStateChanged(async u=>{
-        try{const me=u?await m.getMember(u.uid):null;admin=!!me&&me.role==='admin';paid=!!me&&m.hasTier(me,'pro')}catch(e){paid=admin=false}
+        try{const me=u?await m.getMember(u.uid):null;admin=!!me&&me.role==='admin';paid=!!me&&m.hasTier(me,'pro');bought=paid&&await m.hasPaidPlan(me)}catch(e){bought=false}
         if(typeof draw==='function'&&typeof raf!=='undefined'&&!raf)draw();
         setTimeout(()=>stop(),0);res();
       });
@@ -61,7 +61,7 @@
   /* ---- the logo mark on free designs: seen while editing and in every download ---- */
   const WING=['M8 46C18 40 30 38 44 40C38 46 32 52 24 56Z','M8 46C16 32 32 24 52 22C44 28 38 36 32 46Z','M8 46C14 24 34 10 58 8C48 18 40 28 34 40Z'].map(d=>new Path2D(d));
   const BOX={x:W-150,y:H-150,s:120};   // bottom right corner, in design pixels
-  const free=()=>!paid&&!admin;
+  const free=()=>!bought&&!hidden;   // the free month and admins see it too
   function mark(g,clean){
     g.save();g.setTransform(1,0,0,1,0,0);
     g.translate(BOX.x+12,BOX.y+14);g.scale(1.5,1.5);
@@ -104,6 +104,7 @@
       +'<a class="pm-main" href="/pricing" target="_blank" rel="noopener">Buy Premium</a>'
       +'<button type="button" class="pm-sub" data-refer>Refer a friend</button>'
       +'<p class="pm-hint">Premium removes the logo. Referring a friend shares TemplateWing, but does not remove the logo yet.</p>'
+      +(admin?'<button type="button" class="pm-sub" data-hide-logo>Hide for now (admin only)</button>':'')
       +'<button type="button" class="pm-sub" onclick="closeSheet()">Not now</button></div>');
   }
   pill.onclick=()=>{choose(false);removeSheet()};
@@ -114,7 +115,10 @@
       else{await navigator.clipboard.writeText(data.url);toast('Link copied. Send it to your friend')}
     }catch(e){if(e.name!=='AbortError')toast('Could not share. Copy this link: '+data.url)}
   }
-  document.addEventListener('click',e=>{if(e.target.closest('[data-refer]'))refer()});
+  document.addEventListener('click',e=>{
+    if(e.target.closest('[data-refer]'))refer();
+    if(admin&&e.target.closest('[data-hide-logo]')){hidden=true;closeSheet();draw()}
+  });
 
   const base=window.draw;
   window.draw=function(clean){
