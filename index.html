@@ -742,6 +742,49 @@ html body header a[href="#top"]{display:inline-flex !important;align-items:cente
 html body header a[href="#top"] .logo-svg{height:44px;width:auto;display:block}
 @media (max-width:640px){html body header a[href="#top"] .logo-svg{height:34px}}
 </style><!--FAV-->
+<style>
+#favView{display:none;padding:32px 0 64px;min-height:50vh}
+html.fav-page #favView{display:block}
+html.fav-page #hero,html.fav-page #templates,html.fav-page #about-templates{display:none !important}
+#favView h1{margin:0 0 20px;font-size:32px !important;color:#0f172a}
+#favGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.fc{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#1f2937}
+.fc img{width:100%;height:100%;object-fit:cover}
+.fc-foot{position:absolute;left:0;right:0;bottom:0;padding:48px 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff;font-weight:700;font-size:14px}
+.fc-foot a{display:block;margin-top:8px;padding:9px;border-radius:999px;background:#fff;color:#0f172a;text-align:center;font-size:13px}
+.fc button{position:absolute;top:10px;right:10px;padding:7px 12px;border:0;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+</style>
+<script>
+/* Favorites view inside the home page: templatewing.com/?favorites */
+(function(){
+  if(!new URLSearchParams(location.search).has('favorites')) var on=false; else { var on=true; document.documentElement.classList.add('fav-page'); }
+  function read(k){try{var a=JSON.parse(localStorage.getItem(k));return Array.isArray(a)?a:[]}catch(e){return []}}
+  document.addEventListener('DOMContentLoaded',function(){
+    var btn=document.getElementById('favBtn'); if(btn) btn.href='/?favorites';
+    if(!on) return;
+    var view=document.createElement('section'); view.id='favView';
+    view.innerHTML='<h1>My Favorites</h1><p id="favEmpty" hidden>No favorites yet. <a href="/" style="color:#4f46e5;font-weight:700">Browse templates</a> and tap the heart or bookmark.</p><div id="favGrid"></div>';
+    document.getElementById('top').append(view);
+    var files=read('tw-favorites').concat(read('tw-likes')).filter(function(f,i,a){return a.indexOf(f)===i});
+    view.querySelector('#favEmpty').hidden=files.length>0;
+    fetch('/templates/meta.json').then(function(r){return r.json()}).catch(function(){return {}}).then(function(meta){
+      files.forEach(function(f){
+        var t=meta[f]||{}, name=t.name||f.replace('.json','');
+        var card=document.createElement('article'), img=document.createElement('img'), foot=document.createElement('div'), use=document.createElement('a'), del=document.createElement('button');
+        card.className='fc'; foot.className='fc-foot'; foot.textContent=name;
+        img.alt=name; if(t.thumb) img.src='/'+t.thumb.replace(/^\//,'');
+        use.href='/editor.html?t='+encodeURIComponent(f); use.textContent='Use template \u2192'; foot.appendChild(use);
+        del.type='button'; del.textContent='Remove';
+        del.onclick=function(){
+          ['tw-favorites','tw-likes'].forEach(function(k){try{localStorage.setItem(k,JSON.stringify(read(k).filter(function(x){return x!==f})))}catch(e){}});
+          location.reload();
+        };
+        card.append(img,foot,del); view.querySelector('#favGrid').appendChild(card);
+      });
+    });
+  });
+})();
+</script>
 <!--/FAV-->
 <style id="black-headline">
 html body section#hero h1,
