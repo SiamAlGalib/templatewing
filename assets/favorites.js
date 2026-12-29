@@ -24,7 +24,7 @@
   document.head.appendChild(css);
 
   var btn = document.createElement('a');
-  btn.id = 'favBtn'; btn.href = '/favorites.html'; btn.setAttribute('aria-label', 'Favorites');
+  btn.id = 'favBtn'; btn.href = '/?favorites'; btn.setAttribute('aria-label', 'Favorites');
   btn.innerHTML = heart + '<span class="fav-label">Favorites</span><span id="favCount"></span>';
   right.insertBefore(btn, right.firstChild);
 
