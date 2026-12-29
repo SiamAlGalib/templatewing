@@ -747,12 +747,18 @@ html body header a[href="#top"] .logo-svg{height:44px;width:auto;display:block}
 html.fav-page #favView{display:block}
 html.fav-page #hero,html.fav-page #templates,html.fav-page #about-templates{display:none !important}
 #favView h1{margin:0 0 20px;font-size:32px !important;color:#0f172a}
-#favGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
-.fc{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#1f2937}
-.fc img{width:100%;height:100%;object-fit:cover}
-.fc-foot{position:absolute;left:0;right:0;bottom:0;padding:48px 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff;font-weight:700;font-size:14px}
-.fc-foot a{display:block;margin-top:8px;padding:9px;border-radius:999px;background:#fff;color:#0f172a;text-align:center;font-size:13px}
-.fc button{position:absolute;top:10px;right:10px;padding:7px 12px;border:0;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+#favView{max-width:1376px;margin:0 auto}
+#favGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.fc{position:relative;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#1f2937;cursor:pointer}
+.fc img,.fc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fc-foot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:56px 12px 12px;background:linear-gradient(to top,rgba(0,0,0,.55),transparent);color:#fff;transition:opacity .3s}
+.fc-foot span{min-width:0;font:600 14px Poppins,Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-foot a{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.3);backdrop-filter:blur(8px);color:#fff;font-size:12.5px;font-weight:600;text-decoration:none}
+.fc-foot a:hover{background:#fff;color:#111}
+.fc button{position:absolute;top:10px;right:10px;z-index:2;padding:7px 12px;border:0;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:opacity .3s}
+@media (hover:hover){.fc-foot,.fc button{opacity:0}.fc:hover .fc-foot,.fc:hover button,.fc:focus-within .fc-foot,.fc:focus-within button{opacity:1}}
+@media (max-width:1023px){#favGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){#favGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fc-foot{flex-direction:column;align-items:stretch}.fc-foot a{justify-content:center;height:32px}}
 </style>
 <script>
 /* Favorites view inside the home page: templatewing.com/?favorites */
@@ -771,7 +777,7 @@ html.fav-page #hero,html.fav-page #templates,html.fav-page #about-templates{disp
       files.forEach(function(f){
         var t=meta[f]||{}, name=t.name||f.replace('.json','');
         var card=document.createElement('article'), img=document.createElement('img'), foot=document.createElement('div'), use=document.createElement('a'), del=document.createElement('button');
-        card.className='fc'; foot.className='fc-foot'; foot.textContent=name;
+        card.className='fc'; foot.className='fc-foot'; var label=document.createElement('span'); label.textContent=name; foot.appendChild(label);
         img.alt=name; if(t.thumb) img.src='/'+t.thumb.replace(/^\//,'');
         use.href='/editor.html?t='+encodeURIComponent(f); use.textContent='Use template \u2192'; foot.appendChild(use);
         del.type='button'; del.textContent='Remove';
@@ -779,7 +785,12 @@ html.fav-page #hero,html.fav-page #templates,html.fav-page #about-templates{disp
           ['tw-favorites','tw-likes'].forEach(function(k){try{localStorage.setItem(k,JSON.stringify(read(k).filter(function(x){return x!==f})))}catch(e){}});
           location.reload();
         };
-        card.append(img,foot,del); view.querySelector('#favGrid').appendChild(card);
+        var video=document.createElement('video');
+        video.muted=true; video.loop=true; video.playsInline=true; video.preload='none'; video.setAttribute('playsinline','');
+        video.poster=img.getAttribute('src')||''; video.dataset.src='/templates/previews/'+encodeURIComponent(f.replace(/\.json$/,''))+'.mp4';
+        video.onerror=function(){video.remove()};
+        card.onclick=function(e){if(!e.target.closest('button,a')) location.href=use.href};
+        card.append(img,video,foot,del); view.querySelector('#favGrid').appendChild(card);
       });
     });
   });
