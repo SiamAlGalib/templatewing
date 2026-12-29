@@ -994,6 +994,8 @@ html body #about-templates ul a:hover{background:#0f172a !important;color:#fff}
   html body #templates a[href^="editor.html"]:hover img,html body #templates a[href^="editor.html"]:hover video{filter:brightness(.88)}
 }
 </style>
+<style id="boot-css">html.tw-boot main{visibility:hidden}</style>
+<script>document.documentElement.classList.add('tw-boot');setTimeout(function(){document.documentElement.classList.remove('tw-boot')},3000);</script>
 </head>
 <body>
 <!-- site-header -->
@@ -1180,7 +1182,7 @@ const T=[
 (function(){
   const g=document.getElementById('grid');
   g.innerHTML=T.map((t,i)=>`<div class="tcard" data-i="${i}" role="button" tabindex="0" aria-label="Use template ${t[0]}">
-    <div class="tart" style="background:${t[1]}">
+    <div class="tart" style="background:#e2e8f0">
       <div class="tfoot"><div class="tname">${t[0]}</div><div class="tuse">Use template <span>&rarr;</span></div></div>
     </div></div>`).join('');
 })();
@@ -1953,5 +1955,6 @@ html body .tg-nav{position:absolute;top:50%;transform:translateY(-50%);width:40p
 html body .tg-prev{left:0}
 html body .tg-next{right:0}
 </style>
+<script id="boot-done">requestAnimationFrame(function(){requestAnimationFrame(function(){document.documentElement.classList.remove('tw-boot')})});</script>
 </body>
 </html>
