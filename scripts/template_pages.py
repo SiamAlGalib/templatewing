@@ -23,6 +23,7 @@ document.querySelectorAll('.tv-card').forEach(function(c){watch.observe(c);});
 </script>"""
 
 BLURBS = {
+    "merry-christmas": "A Merry Christmas greeting with a photo in a white frame, a tree, Santa, gifts, snowflakes and your name.",
     "new-year-2027-wish": "A New Year 2027 wish with a photo, gold lettering, fireworks and a name line.",
     "2026-recap": "A four-photo look back at your best moments of 2026.",
     "birthday-countdown": "A countdown to your birthday with a round photo, balloons and cake.",
