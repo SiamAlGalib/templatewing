@@ -1432,7 +1432,7 @@ function loadTpl(o){
   if(!o||o.v!==2||!Array.isArray(o.layers)){alert('This file was not made with this version of the editor.');return}
   st={bgImg:o.bgImg,bgFrame:o.bgFrame,bgZ:o.bgZ,bgX:o.bgX,bgY:o.bgY,bg:o.bg||'#ffffff',layers:o.layers};imgs={};sel=null;
   uid=Math.max(0,...st.layers.map(l=>l.id))+1;
-  st.layers.forEach(l=>{if(l.src){const i=new Image();i.onload=draw;i.src=l.src;imgs[l.id]=i}});
+  st.layers.forEach(l=>{if(l.src){const i=new Image();i.onload=()=>draw();i.src=l.src;imgs[l.id]=i}});
   dur=o.dur||8;setMode(o.type==='video'?'video':'image');closeSheet();toast('Opened '+(o.name||'template'));
 }
 function openTpl(id){loadTpl(lib().find(t=>t.id===id))}
