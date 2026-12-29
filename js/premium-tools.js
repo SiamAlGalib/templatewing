@@ -3,12 +3,13 @@
 (function(){
   "use strict";
   const CROWN='\u{1F451}';
-  let paid=false, ready;
+  let paid=false, admin=false, ready, marked=false;
 
   function check(){
     ready=import('./membership.js').then(m=>new Promise(res=>{
       const stop=m.auth.onAuthStateChanged(async u=>{
-        try{paid=!!u&&m.hasTier(await m.getMember(u.uid),'pro')}catch(e){paid=false}
+        try{const me=u?await m.getMember(u.uid):null;admin=!!me&&me.role==='admin';paid=!!me&&m.hasTier(me,'pro')}catch(e){paid=admin=false}
+        if(typeof draw==='function'&&typeof raf!=='undefined'&&!raf)draw();
         setTimeout(()=>stop(),0);res();
       });
     })).catch(()=>{});
@@ -18,7 +19,7 @@
   addEventListener('focus',check);   // e.g. back from the pricing tab
   // never keep an export waiting long for a slow network
   window.premReady=()=>Promise.race([ready,new Promise(r=>setTimeout(r,4000))]);
-  window.premPaid=()=>paid;
+  window.premPaid=()=>paid||admin;
 
   const FILTERS=[['','None'],['vintage','Vintage'],['warm','Warm'],['cool','Cool'],['bw','Black & white']];
   const FX=[['','None'],['snow','Snow'],['sparkle','Sparkles'],['confetti','Confetti'],['frame','White frame']];
@@ -57,11 +58,70 @@
     }
     g.restore();
   }
+  /* ---- the logo mark on free designs: seen while editing and in every download ---- */
+  const WING=['M8 46C18 40 30 38 44 40C38 46 32 52 24 56Z','M8 46C16 32 32 24 52 22C44 28 38 36 32 46Z','M8 46C14 24 34 10 58 8C48 18 40 28 34 40Z'].map(d=>new Path2D(d));
+  const BOX={x:W-150,y:H-150,s:120};   // bottom right corner, in design pixels
+  const free=()=>!paid&&!admin;
+  function mark(g,clean){
+    g.save();g.setTransform(1,0,0,1,0,0);
+    g.translate(BOX.x+12,BOX.y+14);g.scale(1.5,1.5);
+    g.globalAlpha=.9;g.lineJoin='round';g.lineWidth=2;g.fillStyle='#fff';g.strokeStyle='#111';
+    for(const p of WING){g.fill(p);g.stroke(p)}
+    g.restore();
+    if(marked&&!clean){
+      g.save();g.setTransform(1,0,0,1,0,0);g.strokeStyle='#3157e0';g.lineWidth=6;g.setLineDash([18,12]);
+      g.strokeRect(BOX.x,BOX.y,BOX.s,BOX.s);g.restore();
+    }
+  }
+
+  const pill=document.createElement('button');
+  pill.type='button';pill.textContent='\u2715 Remove';pill.hidden=true;
+  pill.style.cssText='position:fixed;z-index:40;padding:9px 14px;border:0;border-radius:999px;background:#172033;color:#fff;font:700 13px system-ui,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.3);cursor:pointer';
+  document.body.appendChild(pill);
+  function place(){
+    const r=cv.getBoundingClientRect(), k=r.width/W;
+    pill.style.left=Math.max(8,r.left+(BOX.x+BOX.s)*k-pill.offsetWidth)+'px';
+    pill.style.top=Math.max(8,r.top+BOX.y*k-pill.offsetHeight-6)+'px';
+  }
+  function choose(on){
+    if(marked===on)return;
+    marked=on;pill.hidden=!on;
+    if(on){sel=null;ui();place()}
+    draw();
+  }
+  addEventListener('pointerdown',e=>{
+    if(e.target===pill)return;
+    const r=cv.getBoundingClientRect(), x=(e.clientX-r.left)*W/r.width, y=(e.clientY-r.top)*H/r.height;
+    const hit=free()&&e.target===cv&&x>=BOX.x&&y>=BOX.y&&x<=BOX.x+BOX.s&&y<=BOX.y+BOX.s;
+    if(hit){e.preventDefault();e.stopPropagation()}
+    choose(hit);
+  },true);
+  addEventListener('resize',()=>{if(marked)place()});
+  addEventListener('scroll',()=>{if(marked)place()},true);
+
+  function removeSheet(){
+    openSheet('<div class="pm"><div class="pm-head"><h3>Remove logo</h3><span class="pm-badge">'+CROWN+' Premium</span></div>'
+      +'<a class="pm-main" href="/pricing" target="_blank" rel="noopener">Buy Premium</a>'
+      +'<button type="button" class="pm-sub" data-refer>Refer a friend</button>'
+      +'<p class="pm-hint">Premium removes the logo. Referring a friend shares TemplateWing, but does not remove the logo yet.</p>'
+      +'<button type="button" class="pm-sub" onclick="closeSheet()">Not now</button></div>');
+  }
+  pill.onclick=()=>{choose(false);removeSheet()};
+  async function refer(){
+    const data={title:'TemplateWing',text:'Make story and video templates on TemplateWing',url:'https://www.templatewing.com/'};
+    try{
+      if(navigator.share)await navigator.share(data);
+      else{await navigator.clipboard.writeText(data.url);toast('Link copied. Send it to your friend')}
+    }catch(e){if(e.name!=='AbortError')toast('Could not share. Copy this link: '+data.url)}
+  }
+  document.addEventListener('click',e=>{if(e.target.closest('[data-refer]'))refer()});
+
   const base=window.draw;
   window.draw=function(clean){
     base(clean);
     if(st.filter)filter(cx,W,H,st.filter);
     if(st.fx)effect(cx,W,H,st.fx,typeof T==='number'?T:1.5,1,st.fx==='sparkle'?45:110);
+    if(free())mark(cx,clean);
   };
   window.premText=function(l,text,x,y){
     const s=l.style, z=l.size;
@@ -82,17 +142,12 @@
     cx.restore();
   };
 
-  /* ---- what gets downloaded: full size for members, 720p with a mark for free ---- */
+  /* ---- what gets downloaded: full size for members, 720p for free (draw() adds the logo) ---- */
   window.exportCanvas=function(){
-    if(paid)return {canvas:cv,copy(){}};
+    if(paid||admin)return {canvas:cv,copy(){}};
     const c=document.createElement('canvas');c.width=720;c.height=1280;
     const g=c.getContext('2d');
-    const copy=()=>{
-      g.drawImage(cv,0,0,720,1280);
-      g.save();g.font='700 30px system-ui,sans-serif';g.textAlign='right';g.textBaseline='bottom';
-      g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=8;g.fillStyle='rgba(255,255,255,.85)';
-      g.fillText('TemplateWing.com',696,1256);g.restore();
-    };
+    const copy=()=>g.drawImage(cv,0,0,720,1280);
     copy();
     return {canvas:c,copy};
   };
@@ -132,7 +187,7 @@ P .pm-sub{width:100%;height:40px;margin-top:8px;border:0;border-radius:12px;back
 
   function upsell(){
     openSheet('<div class="pm"><div class="pm-head"><h3>Pro feature</h3><span class="pm-badge">'+CROWN+' Premium</span></div>'
-      +'<p class="pm-hint">Upgrade to use premium filters, effects and text styles, and to download in full HD with no watermark.</p>'
+      +'<p class="pm-hint">Upgrade to use premium filters, effects and text styles, and to download in full HD without the logo.</p>'
       +'<a class="pm-main" href="/pricing" target="_blank" rel="noopener">See plans</a>'
       +'<button class="pm-sub" onclick="closeSheet()">Not now</button></div>');
   }
@@ -191,4 +246,5 @@ P .pm-sub{width:100%;height:40px;margin-top:8px;border:0;border-radius:12px;back
     btn.onclick=()=>{if(raf)stop();open()};
     rail.append(btn);
   }
+  draw();
 })();
