@@ -1035,8 +1035,8 @@ try{var tw=JSON.parse(localStorage.getItem("tw_user")||"null");if(tw){
 <main id="top" class="max-w-[1100px] mx-auto px-4">
   <section id="hero" data-swapped="1" class="grid lg:grid-cols-[1fr_1.15fr] gap-10 lg:gap-16 items-center pt-10 lg:pt-14 pb-10">
   <div>
-    <h1 class="font-extrabold tracking-tight text-slate-900">Create interactive <span class="text-indigo-600">story videos</span> in seconds</h1>
-    <p class="mt-5 text-slate-600 text-[17px] leading-relaxed max-w-[460px]">Pick a template, change the words, add your photo. You get a vertical video ready for Instagram, WhatsApp, TikTok and more.</p>
+    <h1 class="font-extrabold tracking-tight text-slate-900">Create animated <span class="text-indigo-600">story videos</span> in seconds</h1>
+    <p class="mt-5 text-slate-600 text-[17px] leading-relaxed max-w-[460px]">Pick a template, add your photos, download.</p>
     <div class="hsearch" id="hero-search">
       <label class="hcat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg>
         <select id="hcat" aria-label="Category"><option value="All">Templates</option><option value="Celebrations">Celebrations</option><option value="Love &amp; Friends">Love &amp; Friends</option><option value="Memories">Memories</option><option value="Lifestyle">Lifestyle</option></select>
@@ -1044,6 +1044,7 @@ try{var tw=JSON.parse(localStorage.getItem("tw_user")||"null");if(tw){
       <input id="hsearch" type="search" placeholder="Search for templates" aria-label="Search templates" autocomplete="off">
       <button id="hgo" type="button" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
     </div>
+    <p class="hero-apps">Make stories for Instagram, Facebook, WhatsApp, TikTok and Snapchat</p>
     </div>
 
   <div class="rounded-2xl bg-slate-900 text-white p-6 lg:p-8 grid lg:grid-cols-[auto_1fr_300px] gap-6 lg:gap-10 items-center trbox"></div>
@@ -1453,7 +1454,7 @@ const T=[
 <script id="trend-grid-js">
 (function(){
   var box=document.querySelector('#hero > .trbox'); if(!box) return;
-  var items=[["Happy New Year 2027","happy-new-year-2027","linear-gradient(135deg,#1e1b4b,#7c2d12)","🎆"],["Little Angel","little-angel","linear-gradient(135deg,#fde68a,#fdba74)","👼"],["Travel More","travel-more-2","linear-gradient(135deg,#0ea5e9,#1e3a8a)","✈️"],["Past Memories","past-memories-2","linear-gradient(135deg,#171a14,#44403c)","📸"]];
+  var items=[["Happy New Year 2027","happy-new-year-2027","linear-gradient(135deg,#1e1b4b,#7c2d12)","🎆"],["Past Memories","past-memories-2","linear-gradient(135deg,#171a14,#44403c)","📸"],["Little Angel","little-angel","linear-gradient(135deg,#fde68a,#fdba74)","👼"],["Travel More","travel-more-2","linear-gradient(135deg,#0ea5e9,#1e3a8a)","✈️"]];
   var h='<div class="tg"><div class="tg-grid">';
   items.forEach(function(it,i){
     h+='<a class="tg-card" style="background:#e2e8f0 url(templates/thumbs/'+it[1]+'.webp) center/cover no-repeat" href="editor.html?t='+it[1]+'.json">';
@@ -1497,6 +1498,10 @@ const T=[
   function reset(){clearInterval(timer);
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     timer=setInterval(function(){go(1)},4000);}
+  [['prev',-1,'\u2039','Previous template'],['next',1,'\u203a','Next template']].forEach(function(a){
+    var b=document.createElement('button');b.type='button';b.className='tg-nav tg-'+a[0];b.textContent=a[2];b.setAttribute('aria-label',a[3]);
+    b.addEventListener('click',function(){go(a[1])});tg.appendChild(b);
+  });
   tg.addEventListener('mouseenter',function(){clearInterval(timer)});
   tg.addEventListener('mouseleave',reset);
   tg.addEventListener('touchstart',function(){clearInterval(timer)},{passive:true});
@@ -1883,5 +1888,16 @@ badges();
 })();
 </script>
 <script src="/assets/template-view.js?v=2" defer></script>
+<style id="hero-single">
+html body section#hero{padding-top:20px !important;padding-bottom:12px !important}
+html body section#hero > div:first-child p{display:block !important}
+html body section#hero > div:first-child p.hero-apps{margin-top:14px;font-size:14px !important}
+html body section#hero > .trbox > .tg.tg{position:relative;width:100%;max-width:456px;margin:0 auto !important;padding:0 48px !important;box-sizing:border-box}
+html body #hero .tg-grid{padding:0 !important}
+html body #hero .tg-card,html body #hero .tg-card:nth-child(n+3){flex:0 0 100% !important;aspect-ratio:4/5 !important;scroll-snap-align:center}
+html body .tg-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;padding:0 0 4px;border-radius:50%;border:1px solid #e2e8f0;background:#fff;color:#0f172a;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.12)}
+html body .tg-prev{left:0}
+html body .tg-next{right:0}
+</style>
 </body>
 </html>
