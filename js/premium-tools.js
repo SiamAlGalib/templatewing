@@ -64,6 +64,8 @@
   const WING=['M8 46C18 40 30 38 44 40C38 46 32 52 24 56Z','M8 46C16 32 32 24 52 22C44 28 38 36 32 46Z','M8 46C14 24 34 10 58 8C48 18 40 28 34 40Z'].map(d=>new Path2D(d));
   const BOX={x:W-150,y:H-150,s:120};   // bottom right corner, in design pixels
   const free=()=>!paid&&!reward&&!hidden;   // any active Pro or Premium plan, the free month included, has no logo
+  // the hover outline in editor.html asks whether the pointer is on the logo
+  window.logoAt=(x,y)=>free()&&x>=BOX.x&&y>=BOX.y&&x<=BOX.x+BOX.s&&y<=BOX.y+BOX.s?{x:BOX.x+BOX.s/2,y:BOX.y+BOX.s/2,w:BOX.s,h:BOX.s,marked}:null;
   function mark(g,clean){
     g.save();g.setTransform(1,0,0,1,0,0);
     g.translate(BOX.x+12,BOX.y+14);g.scale(1.5,1.5);

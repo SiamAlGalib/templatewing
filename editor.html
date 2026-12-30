@@ -3308,7 +3308,7 @@ document.getElementById('home-back').addEventListener('click',e=>{
 </script>
 <script src="js/smooth-export.js?v=1"></script>
 <script src="js/bg-click.js?v=1"></script>
-<script src="js/editor-extras.js?v=1"></script><script src="js/premium-tools.js?v=7"></script>
+<script src="js/editor-extras.js?v=1"></script><script src="js/premium-tools.js?v=8"></script>
 <style>
 #cz{position:fixed;inset:0;z-index:35;pointer-events:none;display:none}
 #cz *{box-sizing:border-box}
@@ -3571,11 +3571,13 @@ html body #cv{box-shadow:0 2px 12px rgba(0,0,0,.12)}
   const under=e=>{const p=pt(e);return[...st.layers].reverse().find(l=>hit(l,p[0],p[1]))};
   const hide=()=>{box.style.display='none';cv.style.cursor=''};
   cv.addEventListener('pointermove',e=>{
-    const l=e.pointerType==='mouse'&&!e.buttons&&!raf?under(e):null;
+    const on=e.pointerType==='mouse'&&!e.buttons&&!raf;
+    const logo=on&&window.logoAt?logoAt(...pt(e)):null; // the logo is drawn on top of every layer
+    const l=logo||(on?under(e):null);
     if(!l){hide();return}
-    cv.style.cursor=l.locked?'default':l.id===sel?'move':'pointer';
-    if(l.id===sel){box.style.display='none';return}
-    const r=cv.getBoundingClientRect(),k=r.width/W,b=box_(l);
+    cv.style.cursor=l.locked?'default':!logo&&l.id===sel?'move':'pointer';
+    if(logo?logo.marked:l.id===sel){box.style.display='none';return}
+    const r=cv.getBoundingClientRect(),k=r.width/W,b=logo||box_(l);
     Object.assign(box.style,{display:'block',width:b.w*k+'px',height:b.h*k+'px',left:r.left+(l.x-b.w/2)*k+'px',top:r.top+(l.y-b.h/2)*k+'px',transform:'rotate('+(l.rot||0)+'rad)'});
   });
   const box_=window.box;
