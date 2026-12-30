@@ -68,20 +68,23 @@ export const logoFreeUntil = member => {
 
 // friend's side: once the new account is verified, record who invited it
 async function recordReferral(user) {
-  // Prefer the durable account attribution; browser storage is a fallback for
-  // accounts created before this fix.
+  // The Firestore account field is the durable source of truth. Browser storage
+  // is only a fallback for older accounts created before attribution was saved.
   let referrer = "";
-  try { referrer = localStorage.getItem(REF_KEY) || ""; } catch (_) {}
+  try {
+    const memberSnap = await getDoc(doc(db, "users", user.uid));
+    if (memberSnap.exists()) referrer = memberSnap.data().referredBy || "";
+  } catch (e) {
+    console.warn("Could not read referral attribution:", e.code || e.message);
+  }
 
   if (!referrer) {
-    try {
-      const memberSnap = await getDoc(doc(db, "users", user.uid));
-      referrer = memberSnap.exists() ? (memberSnap.data().referredBy || "") : "";
-    } catch (e) {
-      console.warn("Could not read referral attribution:", e.code || e.message);
-    }
+    try { referrer = localStorage.getItem(REF_KEY) || ""; } catch (_) {}
   }
-  if (!referrer) return;
+  if (!referrer) {
+    console.info("No referral attribution found for this account.");
+    return;
+  }
 
   const age = Date.now() - new Date(user.metadata.creationTime).getTime();
   if (referrer === user.uid || age > NEW_ACCOUNT_DAYS * 864e5) {
