@@ -60,7 +60,7 @@ It's a plain static site (HTML, CSS and JavaScript) with **Firebase** for login 
 | `index.html` | Template gallery (home page) |
 | `editor.html` | The editor. `editor.html?t=<template-name>` opens a template |
 | `templates/` | Template `.json` files, optional `.mp4` videos, thumbnails and previews |
-| `update-templates.py` | Builds thumbnails, preview videos and `templates/meta.json` |
+| `scripts/update-templates.py` | Builds thumbnails, preview videos and `templates/meta.json` |
 | `layers-tool.js` | Media panel, drag photos onto photo slots |
 | `editor-extras.js` | Draft auto-save, reset button, share video |
 | `bg-click.js` | Tap the background to change it |
@@ -81,7 +81,7 @@ It's a plain static site (HTML, CSS and JavaScript) with **Firebase** for login 
 4. Run the update script:
 
 ```bash
-python update-templates.py
+python scripts/update-templates.py
 ```
 
 > **Needs:** Python 3 and [`ffmpeg`](https://ffmpeg.org/) installed.
@@ -116,7 +116,7 @@ Features: email + Google login, password reset, email verification, Free / Pro /
    - Build → Authentication → Sign-in method → enable **Email/Password** and **Google**.
    - Authentication → Settings → Authorized domains → add your website domain.
    - Build → Firestore Database → create database.
-   - Firestore → Rules → paste the contents of `firestore.rules` → Publish.
+   - Firestore → Rules → paste the contents of `firebase/firestore.rules.example` → Publish.
    - Firestore → Indexes: none needed.
 2. Project settings → Your apps → Web app → copy the config into `membership-config.js`.
 3. Edit `TIERS` (names, prices, perks) and `PAYMENT_METHODS` in `membership-config.js`.
@@ -133,7 +133,7 @@ Features: email + Google login, password reset, email verification, Free / Pro /
 In the `<head>` of every page:
 
 ```html
-<link rel="stylesheet" href="membership.css">
+<link rel="stylesheet" href="assets/membership.css">
 ```
 
 Before `</body>`:
