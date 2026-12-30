@@ -1,0 +1,208 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function me() {
+      return get(
+        /databases/$(database)/documents/users/$(request.auth.uid)
+      ).data;
+    }
+
+    function isAdmin() {
+      return signedIn() && me().role == 'admin';
+    }
+
+    function rank(t) {
+      return t == 'premium' ? 2 :
+             t == 'pro' ? 1 : 0;
+    }
+
+    function activeTier() {
+      return (
+        'tierExpires' in me() &&
+        me().tierExpires != null &&
+        me().tierExpires < request.time
+      ) ? 'free' : me().tier;
+    }
+
+    /* ---------- USERS ---------- */
+
+    match /users/{uid} {
+
+      // Logo-free time already earned, or now.
+      function rewardBase() {
+        return resource.data.get('logoFreeUntil', request.time) > request.time
+          ? resource.data.logoFreeUntil : request.time;
+      }
+
+      // The referral that is being turned into a reward.
+      function referral() {
+        return /databases/$(database)/documents/referrals/$(request.resource.data.lastReferral);
+      }
+
+      // Members can read their own records.
+      // Admins can read all member records.
+      allow read: if signedIn() &&
+        (request.auth.uid == uid || isAdmin());
+
+      // New accounts always start with Free.
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.tier == 'free'
+        && request.resource.data.role == 'member'
+        && !request.resource.data.keys().hasAny(['logoFreeUntil', 'lastReferral']);
+
+      allow update: if signedIn() && (
+
+        // Update own name and profile picture.
+        (
+          request.auth.uid == uid
+          && request.resource.data.diff(resource.data)
+              .affectedKeys()
+              .hasOnly(['displayName', 'photoURL'])
+          && request.resource.data.get('photoURL', '').size() < 150000
+        )
+
+        ||
+
+        // One-time promotional Pro/Premium activation.
+        (
+          request.auth.uid == uid
+
+          && resource.data.get('promoClaimed', false) == false
+
+          && request.resource.data.diff(resource.data)
+              .affectedKeys()
+              .hasOnly(['tier', 'tierExpires', 'promoClaimed'])
+
+          && request.resource.data.tier in ['pro', 'premium']
+
+          && request.resource.data.promoClaimed == true
+
+          && request.resource.data.tierExpires is timestamp
+
+          && request.resource.data.tierExpires > request.time
+
+          && request.resource.data.tierExpires <=
+              request.time + duration.value(31, 'd')
+        )
+
+        ||
+
+        // Referral reward: 7 days, once per referred friend.
+        (
+          request.auth.uid == uid
+          && request.resource.data.diff(resource.data)
+              .affectedKeys()
+              .hasOnly(['logoFreeUntil', 'lastReferral'])
+          && get(referral()).data.referrer == uid
+          && get(referral()).data.claimed == false
+          && getAfter(referral()).data.claimed == true
+          && request.resource.data.logoFreeUntil is timestamp
+          && request.resource.data.logoFreeUntil <=
+              rewardBase() + duration.value(7, 'd') + duration.value(1, 'h')
+        )
+
+        ||
+
+        // Admin membership management.
+        (
+          isAdmin()
+          && request.resource.data.diff(resource.data)
+              .affectedKeys()
+              .hasOnly(['tier', 'tierExpires'])
+          && request.resource.data.tier in ['free', 'pro', 'premium']
+        )
+      );
+
+      allow delete: if false;
+    }
+
+    match /users/{uid}/favorites/{favoriteId} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['file', 'save', 'like', 'updatedAt'])
+        && request.resource.data.file is string
+        && request.resource.data.file.size() > 0
+        && request.resource.data.file.size() < 200
+        && request.resource.data.save is bool
+        && request.resource.data.like is bool;
+    }
+
+    /* ---------- REFERRALS ---------- */
+
+    // One record per referred friend, written by the friend.
+    match /referrals/{friend} {
+
+      allow create: if signedIn()
+        && request.auth.uid == friend
+        // Count a referral immediately after account creation; email verification is not required.
+        && request.resource.data.keys().hasOnly(['referrer', 'claimed', 'createdAt'])
+        && request.resource.data.referrer != friend
+        && request.resource.data.claimed == false
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.referrer))
+        && get(/databases/$(database)/documents/users/$(friend)).data.createdAt >
+            request.time - duration.value(7, 'd');
+
+      allow read: if signedIn() &&
+        (
+          request.auth.uid == friend ||
+          resource.data.referrer == request.auth.uid ||
+          isAdmin()
+        );
+
+      allow update: if signedIn()
+        && resource.data.referrer == request.auth.uid
+        && resource.data.claimed == false
+        && request.resource.data.claimed == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimed']);
+
+      allow delete: if false;
+    }
+
+    /* ---------- UPGRADE REQUESTS ---------- */
+
+    match /upgradeRequests/{id} {
+
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.tier in ['pro', 'premium'];
+
+      allow read: if signedIn() &&
+        (
+          resource.data.uid == request.auth.uid ||
+          isAdmin()
+        );
+
+      allow update: if isAdmin();
+
+      allow delete: if false;
+    }
+
+    /* ---------- MEMBER CONTENT ---------- */
+
+    match /memberContent/{id} {
+
+      allow read: if signedIn()
+        && rank(activeTier()) >= rank(resource.data.minTier);
+
+      allow write: if isAdmin();
+    }
+
+    /* ---------- NOTIFICATIONS ---------- */
+
+    match /notifications/{id} {
+
+      allow read: if signedIn();
+
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}
