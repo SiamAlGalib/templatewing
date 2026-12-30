@@ -1351,7 +1351,12 @@ $('many').onchange=e=>{
 /* ---------- side panel ---------- */
 function setc(c){upd('color',c);ui()}
 function ui(){
+  // Selecting a canvas layer takes priority over every tool popup.
+  if(window.closeMediaPanel)window.closeMediaPanel();
+  const activeSheet=$('sheet');
+  if(activeSheet&&!activeSheet.hidden){activeSheet.hidden=true;activeSheet.style.removeProperty('display')}
   const l=layer(sel),p=$('panel');
+  p.style.removeProperty('visibility');
   if(!l){
     p.className='empty';
     p.innerHTML='<h3>Build your template</h3><p>Tap Aa for text, Layout for photo grids, Stickers for decoration. Click a layer to edit it, drag to move, pinch or use + and \u2212 to resize.</p><p>When it looks right, press Save template at the top.</p>'+lenBox();
@@ -1387,8 +1392,15 @@ function underPhotos(){
   draw();toast('Moved under photos');
 }
 /* ---------- sheets ---------- */
-function openSheet(h){$('card').innerHTML=h;$('sheet').hidden=false}
-function closeSheet(){$('sheet').hidden=true}
+function openSheet(h){
+  if(window.closeMediaPanel)window.closeMediaPanel();
+  $('panel').style.setProperty('visibility','hidden','important');
+  const s=$('sheet');s.style.removeProperty('display');$('card').innerHTML=h;s.hidden=false;
+}
+function closeSheet(){
+  const s=$('sheet');s.hidden=true;s.style.removeProperty('display');
+  $('panel').style.removeProperty('visibility');
+}
 function openLayout(){
   const P=[[1,1,0,60,'1 photo'],[1,2,14,14,'2 photos'],[2,2,12,12,'4 photos'],[2,3,12,12,'6 photos'],[3,3,10,10,'9 photos']];
   openSheet('<h3>Photo layout</h3><p class="muted">Pick a grid. Photos you already added stay in their slots.</p><div class="lays">'+
