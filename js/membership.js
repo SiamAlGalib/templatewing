@@ -217,6 +217,10 @@ export async function logIn(email, password) {
 
   await ensureUserDoc(cred.user);
 
+  // Process an invite after login, when the user may have verified their email.
+  // syncReferrals handles verification refresh and keeps referral failures non-fatal.
+  await syncReferrals(cred.user);
+
   return cred.user;
 }
 
@@ -227,6 +231,9 @@ export async function googleLogin() {
   );
 
   await ensureUserDoc(cred.user);
+
+  // Google accounts are normally verified; process any saved invite immediately.
+  await syncReferrals(cred.user);
 
   return cred.user;
 }
