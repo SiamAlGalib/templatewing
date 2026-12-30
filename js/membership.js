@@ -27,6 +27,7 @@ import {
   collection,
   addDoc,
   getDocs,
+  getCountFromServer,
   query,
   orderBy,
   where,
@@ -128,6 +129,16 @@ async function claimReferrals(user) {
   }
 
   return list.size;
+}
+
+// Fast dashboard count: use Firestore's count aggregation without loading
+// every referral document or running reward transactions.
+export async function getReferralCount(uid = auth.currentUser?.uid) {
+  if (!uid) return 0;
+  const result = await getCountFromServer(
+    query(collection(db, "referrals"), where("referrer", "==", uid))
+  );
+  return result.data().count;
 }
 
 // never throws: a referral problem must not break login or the editor
