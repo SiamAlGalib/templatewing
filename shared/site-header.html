@@ -12,7 +12,7 @@
 </div>
     <div class="mw-right">
       <a id="favBtn" href="/?favorites" aria-label="Favorites"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20S3 15 3 8.500A4.500 4.500 0 0 1 12 6a4.500 4.500 0 0 1 9 2.500C21 15 12 20 12 20z"/></svg><span class="fav-label">Favorites</span><span id="favCount"></span></a>
-      <script>(function(){try{var a=JSON.parse(localStorage.getItem("tw-favorites"))||[],l=JSON.parse(localStorage.getItem("tw-likes"))||[],n=a.concat(l.filter(function(f){return a.indexOf(f)<0})).length;if(n){document.getElementById("favBtn").className="has";document.getElementById("favCount").textContent=n}}catch(e){}})();</script>
+      
       <a href="/pricing" class="mw-hide-sm tw-trial">Pricing<span>🎁 1st month free</span></a>
       <a data-auth="login" href="/login">Log in</a>
       <a data-auth="login" class="mw-signup" href="/login#signup">Sign up</a>
@@ -139,5 +139,5 @@
 @container (max-width:340px){#ny-bar em{width:36px}}
 </style>
 <style>@media(max-width:1100px){.site-header{position:relative;top:0}}</style>
-<script src="/assets/favorites.js?v=2" defer></script>
+<script type="module" src="/assets/favorites.js?v=3"></script>
 <style>@media(min-width:1101px){#ny-bar{justify-content:flex-end}}</style>
