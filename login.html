@@ -1,91 +1,135 @@
 <!doctype html>
-<html lang="en"><head>
-<script>try{var p=location.pathname;if(/\.html$/.test(p)&&!/\/editor\.html$/.test(p)){history.replaceState(null,"",p.replace(/\.html$/,"")+location.search+location.hash)}}catch(_){}</script>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<script>try{var p=location.pathname;if(/\\.html$/.test(p)&&!/\\/editor\\.html$/.test(p)){history.replaceState(null,"",p.replace(/\\.html$/,"")+location.search+location.hash)}}catch(_){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,follow">
 <title>Log in or sign up | TemplateWing</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/membership.css">
-</head><body class="m-page">
-<!-- site-header -->
+</head>
+<body class="m-page">
 <div class="m-wrap"><div class="m-card">
-  <h1 id="title">Welcome back</h1>
-  <p class="m-sub" id="sub">Sign in with a code sent to your email.</p>
-  <div class="m-tabs"><button id="tabLogin" class="on" type="button">Log in</button><button id="tabSignup" type="button">Sign up</button></div>
+  <h1 id="title">Welcome to TemplateWing</h1>
+  <p class="m-sub" id="sub">We'll email you a secure sign-in link. No password needed.</p>
+  <div class="m-tabs" id="tabs">
+    <button id="tabLogin" class="on" type="button">Log in</button>
+    <button id="tabSignup" type="button">Sign up</button>
+  </div>
   <div id="msg" class="m-msg" hidden role="status" aria-live="polite"></div>
   <form id="form" novalidate>
-    <label class="m-field" id="nameRow" hidden><span>Full name</span><input id="name" autocomplete="name" maxlength="80"></label>
-    <label class="m-field" id="emailRow"><span>Email</span><input id="email" type="email" autocomplete="email" maxlength="254" required></label>
-    <label class="m-field" id="codeRow" hidden><span>6-digit verification code</span><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></label>
-    <button class="m-btn" id="submit" type="submit">Send verification code</button>
+    <label class="m-field" id="nameRow" hidden>
+      <span>Full name</span><input id="name" autocomplete="name" maxlength="80">
+    </label>
+    <label class="m-field" id="emailRow">
+      <span>Email address</span><input id="email" type="email" autocomplete="email" maxlength="254" required>
+    </label>
+    <button class="m-btn" id="submit" type="submit">Email me a sign-in link</button>
   </form>
-  <p style="text-align:center;margin:12px 0 0" id="codeActions" hidden>
-    <button class="m-link" id="resend" type="button">Resend code</button>
-    <span style="color:#94a3b8;padding:0 8px">·</span>
-    <button class="m-link" id="back" type="button">Change email</button>
-  </p>
-  <div class="m-or">or</div>
+  <p class="m-sub" id="help" style="margin-top:14px">Open the email on this device and click the link to finish signing in. Check your spam folder if it doesn't arrive.</p>
+  <div class="m-or" id="or">or</div>
   <button class="m-btn m-alt" id="google" type="button">Continue with Google</button>
 </div></div>
 <script type="module">
-import { requestEmailCode, verifyEmailCode, googleLogin, friendlyError, auth } from "./js/membership.js";
+import {
+  sendEmailSignInLink, completeEmailSignIn, isEmailSignInLink,
+  googleLogin, friendlyError, auth
+} from "./js/membership.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { PATHS } from "./js/membership-config.js";
+
 const $ = id => document.getElementById(id);
 let mode = "login";
-let stage = "request";
 let busy = false;
+const emailLink = isEmailSignInLink();
 const next = new URLSearchParams(location.search).get("next");
 const go = () => location.href = (next && next.startsWith("/") && !next.startsWith("//")) ? next : PATHS.home;
-const say = (t, ok=false) => { const m=$("msg"); m.hidden=!t; m.textContent=t||""; m.className="m-msg "+(ok?"ok":"err"); };
-function setMode(m){
-  mode=m; stage="request"; say("");
-  $("tabLogin").classList.toggle("on",m==="login");
-  $("tabSignup").classList.toggle("on",m==="signup");
-  $("nameRow").hidden=m==="login";
-  $("title").textContent=m==="login"?"Welcome back":"Create your account";
-  $("sub").textContent=m==="login"?"Enter your email and we'll send you a sign-in code.":"Enter your name and email to get a verification code.";
-  $("codeRow").hidden=true; $("codeActions").hidden=true;
-  $("emailRow").hidden=false; $("email").disabled=false;
-  $("submit").textContent="Send verification code";
-  $("google").hidden=false;
-  $("code").value="";
+const say = (message, ok=false) => {
+  const box=$("msg"); box.hidden=!message; box.textContent=message||"";
+  box.className="m-msg "+(ok?"ok":"err");
+};
+function setBusy(value) {
+  busy=value;
+  $("submit").disabled=value;
+  $("google").disabled=value;
+  $("tabLogin").disabled=value;
+  $("tabSignup").disabled=value;
 }
-function setBusy(v){busy=v; $("submit").disabled=v; $("resend").disabled=v; $("google").disabled=v; $("tabLogin").disabled=v; $("tabSignup").disabled=v;}
-async function requestCode(){
+function setMode(value) {
+  mode=value; say("");
+  $("tabLogin").classList.toggle("on",value==="login");
+  $("tabSignup").classList.toggle("on",value==="signup");
+  $("nameRow").hidden=value!=="signup";
+  $("title").textContent=value==="login"?"Welcome back":"Create your account";
+  $("sub").textContent=value==="login"
+    ?"Enter your email and we'll send you a secure sign-in link."
+    :"Enter your name and email. We'll send you a link to verify your email and create your account.";
+  $("submit").textContent="Email me a sign-in link";
+  $("help").hidden=false;
+  $("google").hidden=false;
+}
+async function sendLink() {
   const email=$("email").value.trim();
   const name=$("name").value.trim();
   if(!email) return say("Enter your email address.");
   if(mode==="signup"&&!name) return say("Please enter your name.");
   setBusy(true); say("");
-  try{
-    const result=await requestEmailCode(email,mode,name);
-    stage="verify";
-    $("emailRow").hidden=true; $("codeRow").hidden=false; $("codeActions").hidden=false;
+  try {
+    await sendEmailSignInLink(email,name);
     $("title").textContent="Check your email";
-    $("sub").textContent="Enter the 6-digit code sent to "+email+". It expires in 5 minutes.";
-    $("submit").textContent="Verify code and continue";
-    $("google").hidden=true;
-    $("code").focus();
-    say(result.message||"Verification code sent. Check your inbox and spam folder.",true);
-  }catch(e){say(friendlyError(e));}
-  finally{setBusy(false);}
+    $("sub").textContent="We've sent a secure sign-in link to "+email+".";
+    $("form").hidden=true; $("tabs").hidden=true; $("google").hidden=true; $("or").hidden=true;
+    say("Email sent. Open the link in the same browser to finish signing in.",true);
+  } catch(error) { say(friendlyError(error)); }
+  finally { setBusy(false); }
 }
-async function verifyCode(){
-  const email=$("email").value.trim(), code=$("code").value.trim();
-  if(!/^\d{6}$/.test(code)) return say("Enter the 6-digit code from your email.");
-  setBusy(true); say("");
-  try{await verifyEmailCode(email,code,mode);go();}
-  catch(e){say(friendlyError(e));}
-  finally{setBusy(false);}
+async function finishLink() {
+  let savedEmail="";
+  try { savedEmail=localStorage.getItem("tw_email_link")||""; } catch (_) {}
+  let savedName="";
+  try { savedName=localStorage.getItem("tw_email_link_name")||""; } catch (_) {}
+  $("tabs").hidden=true; $("google").hidden=true; $("or").hidden=true;
+  $("title").textContent="Finish signing in";
+  $("sub").textContent="Confirm the email address that received this sign-in link.";
+  $("help").textContent="For security, enter the same email address where you received the link.";
+  $("nameRow").hidden=false;
+  $("name").value=savedName;
+  $("nameRow").querySelector("span").textContent="Your name (for new accounts)";
+  $("email").value=savedEmail;
+  $("submit").textContent="Complete sign in";
+  if(savedEmail) {
+    setBusy(true);
+    try { await completeEmailSignIn(savedEmail,savedName); go(); }
+    catch(error) { say(friendlyError(error)); setBusy(false); }
+  }
 }
 $("tabLogin").onclick=()=>setMode("login");
 $("tabSignup").onclick=()=>setMode("signup");
-$("form").onsubmit=e=>{e.preventDefault(); if(busy)return; return stage==="request"?requestCode():verifyCode();};
-$("resend").onclick=()=>{if(busy)return;stage="request";$("codeRow").hidden=true;$("codeActions").hidden=true;$("emailRow").hidden=false;$("email").disabled=false;$("submit").textContent="Send verification code";say("");requestCode();};
-$("back").onclick=()=>{stage="request";$("codeRow").hidden=true;$("codeActions").hidden=true;$("emailRow").hidden=false;$("email").disabled=false;$("submit").textContent="Send verification code";$("google").hidden=false;say("");};
-$("google").onclick=async()=>{setBusy(true);say("");try{await googleLogin();go();}catch(e){say(friendlyError(e));}finally{setBusy(false);}};
+$("form").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(busy)return;
+  if(emailLink) {
+    const email=$("email").value.trim();
+    if(!email)return say("Enter the email address that received the link.");
+    setBusy(true); say("");
+    try { await completeEmailSignIn(email,$("name").value.trim()); go(); }
+    catch(error) { say(friendlyError(error)); }
+    finally { setBusy(false); }
+  } else {
+    await sendLink();
+  }
+});
+$("google").onclick=async()=>{
+  if(busy)return;
+  setBusy(true); say("");
+  try { await googleLogin(); go(); }
+  catch(error) { say(friendlyError(error)); }
+  finally { setBusy(false); }
+};
 if(location.hash==="#signup")setMode("signup");
-onAuthStateChanged(auth,u=>{if(u)go();});
+if(emailLink)finishLink();
+onAuthStateChanged(auth,user=>{if(user&&!emailLink)go();});
 </script>
-</body></html>
+</body>
+</html>
