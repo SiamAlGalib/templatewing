@@ -179,6 +179,88 @@ const DRAFTS = [
     [T("IT'S",155,78,"#f9f4ea",M,.1,"slide"),T("LIVE!",290,205,"#b9e5d0",I,.5,"zoom"),T("MADE IT OUT OF THE LAB",1510,50,"#f9f4ea",M,1.5,"fade"),T("come take a look",1660,82,"#b9e5d0",S,2.1,"pop"),E("🚀",160,560,125,2.5),E("✦",920,1360,100,2.8)],
     "#193b36"], 8],
 
+
+  ["Garden In Progress", "Gardening", () => [
+    [P(540,980,820,1020,.4,{r:28,border:16}),P(190,1430,250,330,1.1,{r:18,frame:true})],
+    [T("GROW",155,130,"#f6f3df",I,.1,"zoom"),T("SOMETHING GOOD",310,58,"#c7e5a2",M,.5,"slide"),T("one leaf at a time",1510,72,"#f6f3df",S,1.5,"fade"),T("ROOTED IN PATIENCE",1680,42,"#c7e5a2",M,2.1,"pop"),E("🌱",920,520,115,2.5)],
+    "#294b3a"], 8],
+  ["Game Night Loading", "Gaming", () => [
+    [P(540,940,860,940,.3,{r:22,border:18})],
+    [T("PLAYER",155,82,"#f3f1ff",M,.1,"slide"),T("TWO",290,190,"#a99bff",I,.5,"zoom"),T("READY?",510,90,"#f3f1ff",I,.9,"pop"),T("ONE MORE ROUND",1510,54,"#a99bff",M,1.6,"fade"),T("GAME ON",1680,90,"#f3f1ff",I,2.2,"slide"),E("🎮",160,560,125,2.5)],
+    "linear-gradient(145deg, #17152f, #40316e)"], 8],
+  ["Match Day Ritual", "Sports", () => [
+    [P(540,960,900,1120,.3,{r:8,border:12})],
+    [T("IT'S",155,90,"#ffffff",M,.1,"slide"),T("MATCH DAY",285,160,"#f4d35e",I,.5,"zoom"),T("90 MINUTES. ALL HEART.",1510,52,"#ffffff",M,1.5,"fade"),T("LET'S GO!",1680,100,"#f4d35e",I,2.1,"pop"),E("🏆",160,550,120,2.5)],
+    "#183b35"], 8],
+  ["Under A Million Stars", "Astronomy", () => [
+    [P(540,980,860,1080,.4,{r:18,border:14})],
+    [T("LOOK UP",155,100,"#e8e9ff",I,.1,"zoom"),T("AND WONDER",300,70,"#b8c4ff",M,.5,"slide"),T("a little closer to infinity",1510,62,"#e8e9ff",G,1.5,"fade"),T("TONIGHT'S SKY",1680,48,"#b8c4ff",M,2.1,"pop"),E("🌌",160,550,125,2.5),E("✦",920,1370,100,2.8)],
+    "#101a3b"], 8],
+  ["Made By Hand", "DIY Craft", () => [
+    [P(270,900,420,620,.3,{r:18,frame:true}),P(810,900,420,620,.9,{r:18,frame:true})],
+    [T("CUT",155,110,"#fff2df",I,.1,"zoom"),T(". FOLD. CREATE.",285,65,"#f2bd8d",M,.5,"slide"),T("a little patience, a lot of joy",1510,60,"#fff2df",G,1.5,"fade"),T("HANDMADE HAPPINESS",1680,46,"#f2bd8d",M,2.1,"pop"),E("✂️",160,550,115,2.5)],
+    "#594238"], 8],
+  ["Desk Setup Tour", "Technology", () => [
+    [P(540,980,900,920,.3,{r:16,border:16}),P(850,490,300,300,1.1,{r:16,frame:true})],
+    [T("MY",155,80,"#e9f5ff",M,.1,"slide"),T("COMMAND CENTER",285,100,"#7ed4e8",I,.5,"zoom"),T("where ideas get done",1510,60,"#e9f5ff",G,1.5,"fade"),T("SETUP TOUR  /  01",1680,44,"#7ed4e8",M,2.1,"pop"),E("💻",160,550,115,2.5)],
+    "#1c303d"], 8],
+  ["Money Reset Monday", "Personal Finance", () => [
+    [P(540,1010,660,780,.4,{r:24,border:18})],
+    [T("A FRESH",155,75,"#f5f1e7",M,.1,"slide"),T("START",290,175,"#a8d5bd",I,.5,"zoom"),T("plan it. track it. breathe.",1510,62,"#f5f1e7",G,1.5,"fade"),T("SMALL STEPS ADD UP",1680,46,"#a8d5bd",M,2.1,"pop"),E("🪙",160,550,115,2.5)],
+    "#263e37"], 8],
+  ["Study Mode Activated", "Study", () => [
+    [P(540,980,760,930,.4,{r:12,border:14}),P(190,1430,250,300,1.1,{r:12,frame:true})],
+    [T("FOCUS",155,110,"#f5f0df",I,.1,"zoom"),T("ON.",300,150,"#e9bd72",I,.5,"pop"),T("one page at a time",1510,62,"#f5f0df",G,1.5,"fade"),T("DEEP WORK SESSION",1680,44,"#e9bd72",M,2.1,"slide"),E("📚",920,550,120,2.5)],
+    "#34485b"], 8],
+  ["One More Word", "Language Learning", () => [
+    [P(540,980,650,850,.4,{r:22,border:16})],
+    [T("DAY",155,90,"#fff6e8",M,.1,"slide"),T("STREAK",285,170,"#f2c17b",I,.5,"zoom"),T("new words, new worlds",1510,62,"#fff6e8",G,1.5,"fade"),T("PRACTICE MAKES PROGRESS",1680,42,"#f2c17b",M,2.1,"pop"),E("🌍",160,550,120,2.5)],
+    "#3b3b65"], 8],
+  ["My Evening Ritual", "Skincare", () => [
+    [P(540,970,760,940,.4,{r:30,border:18}),P(880,470,220,270,1.1,{r:20,frame:true})],
+    [T("SLOW",155,90,"#fff5ec",M,.1,"slide"),T("DOWN",290,155,"#e7b4a5",S,.5,"zoom"),T("a moment just for me",1510,62,"#fff5ec",G,1.5,"fade"),T("CLEANSE • CARE • REST",1680,42,"#e7b4a5",M,2.1,"pop"),E("🫧",160,550,120,2.5)],
+    "#67505a"], 8],
+  ["Dance Floor Diaries", "Dance", () => [
+    [P(540,970,850,1120,.3,{r:8,border:12})],
+    [T("FEEL",155,110,"#fff4e9",I,.1,"zoom"),T("THE BEAT",300,95,"#ff9cbb",I,.5,"slide"),T("no perfect steps, just movement",1510,58,"#fff4e9",G,1.5,"fade"),T("MOVE LIKE YOU",1680,52,"#ff9cbb",M,2.1,"pop"),E("💃",160,550,125,2.5)],
+    "#48263e"], 8],
+  ["Curtain Call Tonight", "Theatre", () => [
+    [P(540,970,880,1080,.4,{r:12,border:14})],
+    [T("LIGHTS",155,100,"#fff0d1",M,.1,"slide"),T(". CAMERA. MAGIC.",290,70,"#d7a75d",I,.5,"zoom"),T("a night beyond the ordinary",1510,62,"#fff0d1",G,1.5,"fade"),T("TAKE YOUR SEAT",1680,48,"#d7a75d",M,2.1,"pop"),E("🎭",160,550,125,2.5)],
+    "#3e2430"], 8],
+  ["Weekend Car Meet", "Automotive", () => [
+    [P(540,980,920,980,.3,{r:10,border:12})],
+    [T("BUILT",155,100,"#f2f0e9",I,.1,"zoom"),T("NOT BOUGHT?",290,78,"#ef9b65",M,.5,"slide"),T("details tell the story",1510,62,"#f2f0e9",G,1.5,"fade"),T("PARKED WITH PRIDE",1680,46,"#ef9b65",M,2.1,"pop"),E("🏁",160,550,120,2.5)],
+    "#30343b"], 8],
+  ["Room Refresh Reveal", "Interior Design", () => [
+    [P(540,960,920,1080,.3,{r:12,border:14}),P(190,1450,250,300,1.1,{r:12,frame:true})],
+    [T("A SPACE",155,80,"#f7f0e4",M,.1,"slide"),T("TO EXHALE",290,145,"#c7a887",I,.5,"zoom"),T("small changes, softer corners",1510,58,"#f7f0e4",G,1.5,"fade"),T("ROOM RESET  /  01",1680,44,"#c7a887",M,2.1,"pop"),E("🪴",920,550,115,2.5)],
+    "#4b5148"], 8],
+  ["A World Beneath The Water", "Aquarium", () => [
+    [P(540,970,880,1100,.4,{r:26,border:16})],
+    [T("BLUE",155,120,"#e5fbff",I,.1,"zoom"),T("PLANET",300,90,"#83d8e7",M,.5,"slide"),T("quiet life in another world",1510,62,"#e5fbff",G,1.5,"fade"),T("LOOK CLOSER",1680,48,"#83d8e7",M,2.1,"pop"),E("🐠",160,550,125,2.5),E("🫧",920,1370,105,2.8)],
+    "#12485a"], 8],
+  ["Trail Above The Clouds", "Hiking", () => [
+    [P(540,970,900,1120,.3,{r:18,border:14})],
+    [T("EARN",155,100,"#fff8e9",M,.1,"slide"),T("THE VIEW",290,150,"#f1c77c",I,.5,"zoom"),T("one step, then another",1510,62,"#fff8e9",G,1.5,"fade"),T("SUMMIT STATE OF MIND",1680,44,"#f1c77c",M,2.1,"pop"),E("🥾",160,550,120,2.5)],
+    "#425b4e"], 8],
+  ["Campfire After Dark", "Camping", () => [
+    [P(540,970,860,1000,.4,{r:26,border:16})],
+    [T("NO SIGNAL",155,92,"#fff0d4",M,.1,"slide"),T(". ALL STORIES.",290,100,"#f0b66c",I,.5,"zoom"),T("the best nights glow softly",1510,62,"#fff0d4",G,1.5,"fade"),T("CAMP MODE",1680,50,"#f0b66c",M,2.1,"pop"),E("🔥",160,550,125,2.5),E("🌲",920,1370,115,2.8)],
+    "#3c302b"], 8],
+  ["Thrifted And Loved", "Thrift Shopping", () => [
+    [P(270,920,420,620,.3,{r:18,frame:true}),P(810,920,420,620,.9,{r:18,frame:true})],
+    [T("FOUND",155,100,"#f8f0df",I,.1,"zoom"),T("MY NEXT FAVE",290,75,"#d5b17b",M,.5,"slide"),T("pre-loved, re-loved",1510,62,"#f8f0df",S,1.5,"fade"),T("GOOD FINDS ONLY",1680,44,"#d5b17b",M,2.1,"pop"),E("🛍️",160,550,120,2.5)],
+    "#57483b"], 8],
+  ["Tabletop Champions", "Board Games", () => [
+    [P(540,980,900,940,.3,{r:18,border:14})],
+    [T("ROLL",155,110,"#fff3dd",I,.1,"zoom"),T("THE DICE",290,100,"#e6b96f",I,.5,"slide"),T("friendly rivalry starts here",1510,62,"#fff3dd",G,1.5,"fade"),T("YOUR MOVE",1680,52,"#e6b96f",M,2.1,"pop"),E("🎲",160,550,120,2.5)],
+    "#46344e"], 8],
+  ["Mic Check, New Episode", "Podcast", () => [
+    [P(540,980,760,920,.4,{r:26,border:18}),P(880,480,240,270,1.1,{r:18,frame:true})],
+    [T("NEW",155,110,"#f4f0e8",M,.1,"slide"),T("EPISODE",290,145,"#e6a66e",I,.5,"zoom"),T("press play and join the conversation",1510,58,"#f4f0e8",G,1.5,"fade"),T("NOW STREAMING",1680,48,"#e6a66e",M,2.1,"pop"),E("🎙️",160,550,120,2.5)],
+    "#2d3546"], 8],
+
 ];
 
 let current = null;
