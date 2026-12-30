@@ -68,7 +68,19 @@ export const logoFreeUntil = member => {
 
 // friend's side: once the new account is verified, record who invited it
 async function recordReferral(user) {
-  const referrer = localStorage.getItem(REF_KEY);
+  // Prefer the durable account attribution; browser storage is a fallback for
+  // accounts created before this fix.
+  let referrer = "";
+  try { referrer = localStorage.getItem(REF_KEY) || ""; } catch (_) {}
+
+  if (!referrer) {
+    try {
+      const memberSnap = await getDoc(doc(db, "users", user.uid));
+      referrer = memberSnap.exists() ? (memberSnap.data().referredBy || "") : "";
+    } catch (e) {
+      console.warn("Could not read referral attribution:", e.code || e.message);
+    }
+  }
   if (!referrer) return;
 
   const age = Date.now() - new Date(user.metadata.creationTime).getTime();
@@ -158,12 +170,22 @@ async function ensureUserDoc(user, extra = {}) {
   const snap = await getDoc(ref);
 
   if (!snap.exists()) {
+    // Persist referral attribution with the new account, not only in browser storage.
+    // This survives verification redirects and later sign-ins.
+    let referredBy = "";
+    try {
+      referredBy = localStorage.getItem(REF_KEY) || "";
+    } catch (_) {}
+
+    if (referredBy === user.uid) referredBy = "";
+
     await setDoc(ref, {
       email: user.email || "",
       displayName: user.displayName || extra.displayName || "",
       photoURL: user.photoURL || "",
       tier: "free",
       role: "member",
+      ...(referredBy ? { referredBy } : {}),
       createdAt: serverTimestamp()
     });
   }
