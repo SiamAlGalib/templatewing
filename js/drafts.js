@@ -92,10 +92,7 @@ const DRAFTS = [
     [P(270,680,340,460,.2,{frame:true,rot:-.05}),P(810,680,340,460,.6,{frame:true,rot:.05}),P(270,1270,340,460,1,{frame:true,rot:.05}),P(810,1270,340,460,1.4,{frame:true,rot:-.05})],
     [T("365 DAYS",155,78,"#fff1d6",M,.1,"slide"),T("of moments",300,150,"#ffd28a",S,.5,"zoom"),T("some we planned, some surprised us",1780,46,"#fff1d6",G,1.8,"fade"),E("♡",540,470,100,2.2),E("✦",150,1500,90,2.5),E("✦",930,1500,90,2.8)],
     "#29314f"], 8],
-  ["Your Next Chapter", "Personal", () => [
-    [P(540,930,720,920,.5,{r:30,border:16})],
-    [T("THIS IS",180,75,"#ffffff",M,.1,"slide"),T("your sign",330,165,"#f4d49b",S,.5,"zoom"),T("TO BEGIN AGAIN",520,85,"#ffffff",I,1,"pop"),T("new page. new energy. new you.",1580,54,"#ffffff",G,1.7,"fade"),T("START WHERE YOU ARE",1710,42,"#f4d49b",M,2.2,"slide"),E("✦",160,590,100,2.5),E("✦",920,1380,100,2.8)],
-    "#30314f"], 8],
+
 ];
 
 let current = null;
