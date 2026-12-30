@@ -1556,10 +1556,6 @@ const T=[
   function reset(){clearInterval(timer);
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     timer=setInterval(function(){go(1)},4000);}
-  [['prev',-1,'\u2039','Previous template'],['next',1,'\u203a','Next template']].forEach(function(a){
-    var b=document.createElement('button');b.type='button';b.className='tg-nav tg-'+a[0];b.textContent=a[2];b.setAttribute('aria-label',a[3]);
-    b.addEventListener('click',function(){go(a[1])});tg.appendChild(b);
-  });
   tg.addEventListener('mouseenter',function(){clearInterval(timer)});
   tg.addEventListener('mouseleave',reset);
   tg.addEventListener('touchstart',function(){clearInterval(timer)},{passive:true});
@@ -1950,13 +1946,10 @@ badges();
 html body section#hero{padding-top:20px !important;padding-bottom:12px !important}
 html body section#hero > div:first-child p{display:block !important}
 html body section#hero > div:first-child p.hero-apps{margin-top:14px;font-size:14px !important}
-html body section#hero > .trbox > .tg.tg{position:relative;width:100%;max-width:366px;margin:0 auto !important;padding:0 48px !important;box-sizing:border-box}
+html body section#hero > .trbox > .tg.tg{position:relative;width:100%;max-width:270px;margin:0 auto !important;padding:0 !important;box-sizing:border-box}
 html body #hero .tg-grid{padding:0 !important}
 html body #hero .tg-card,html body #hero .tg-card:nth-child(n+3){flex:0 0 100% !important;aspect-ratio:9/16 !important;scroll-snap-align:center}
-html body .tg-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;padding:0 0 4px;border-radius:50%;border:1px solid #e2e8f0;background:#fff;color:#0f172a;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.12)}
 html body section#hero .tg-info b{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;line-height:1.3}
-html body .tg-prev{left:0}
-html body .tg-next{right:0}
 </style>
 <script id="boot-done">requestAnimationFrame(function(){requestAnimationFrame(function(){document.documentElement.classList.remove('tw-boot')})});</script>
 </body>
