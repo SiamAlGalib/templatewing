@@ -1510,11 +1510,13 @@ const T=[
 <script id="trend-grid-js">
 (function(){
   var box=document.querySelector('#hero > .trbox'); if(!box) return;
-  var items=[["Happy New Year 2027","happy-new-year-2027","linear-gradient(135deg,#1e1b4b,#7c2d12)","🎆"],["Past Memories","past-memories-2","linear-gradient(135deg,#171a14,#44403c)","📸"],["Little Angel","little-angel","linear-gradient(135deg,#fde68a,#fdba74)","👼"],["Travel More","travel-more-2","linear-gradient(135deg,#0ea5e9,#1e3a8a)","✈️"]];
+  // [name, file, card colour, badge] - newest first, then this season's picks
+  var items=[["Countdown 2027","countdown-2027","#0b0e24","New"],["New Year 2027 Wish","new-year-2027-wish","#14102b","Hot"],["Happy New Year 2027","happy-new-year-2027","#1e1b4b","Hot"],["2026 Recap","2026-recap","#f6efe4","Hot"]];
   var h='<div class="tg"><div class="tg-grid">';
   items.forEach(function(it,i){
     h+='<a class="tg-card" style="background:#e2e8f0 url(templates/thumbs/'+it[1]+'.webp) center/cover no-repeat" href="editor.html?t='+it[1]+'.json">';
     h+='<video muted loop playsinline preload="none" poster="templates/thumbs/'+it[1]+'.webp" data-src="templates/previews/'+it[1]+'.mp4" onerror="this.remove()"></video>';
+    h+='<span style="position:absolute;top:12px;left:12px;z-index:3;padding:5px 12px;border-radius:99px;background:'+(it[3]==='New'?'#7c3aed':'#e11d48')+';color:#fff;font:700 12px Inter,system-ui,sans-serif">'+it[3]+'</span>';
     h+='<span class="tg-info"><b>'+it[0]+'</b><i>Use template &rarr;</i></span></a>';
   });
   h+='</div></div>';
@@ -1948,10 +1950,11 @@ badges();
 html body section#hero{padding-top:20px !important;padding-bottom:12px !important}
 html body section#hero > div:first-child p{display:block !important}
 html body section#hero > div:first-child p.hero-apps{margin-top:14px;font-size:14px !important}
-html body section#hero > .trbox > .tg.tg{position:relative;width:100%;max-width:456px;margin:0 auto !important;padding:0 48px !important;box-sizing:border-box}
+html body section#hero > .trbox > .tg.tg{position:relative;width:100%;max-width:366px;margin:0 auto !important;padding:0 48px !important;box-sizing:border-box}
 html body #hero .tg-grid{padding:0 !important}
-html body #hero .tg-card,html body #hero .tg-card:nth-child(n+3){flex:0 0 100% !important;aspect-ratio:4/5 !important;scroll-snap-align:center}
+html body #hero .tg-card,html body #hero .tg-card:nth-child(n+3){flex:0 0 100% !important;aspect-ratio:9/16 !important;scroll-snap-align:center}
 html body .tg-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;padding:0 0 4px;border-radius:50%;border:1px solid #e2e8f0;background:#fff;color:#0f172a;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.12)}
+html body section#hero .tg-info b{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;line-height:1.3}
 html body .tg-prev{left:0}
 html body .tg-next{right:0}
 </style>
