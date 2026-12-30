@@ -115,7 +115,7 @@ tabs = '<button type="button" data-tab="" aria-pressed="true">All stories</butto
 
 follow = ''.join(f'<a class="nr-btn" href="{u}" target="_blank" rel="noopener">{n}</a>' for n, u in (
     ('Facebook', 'https://www.facebook.com/profile.php?id=61598249033400'),
-    ('Instagram', 'https://www.instagram.com/templatewing_/'),
+    ('Instagram', 'https://www.instagram.com/template.wing/'),
     ('YouTube', 'https://www.youtube.com/@TemplateWing')))
 
 SCRIPT = '''<script>
