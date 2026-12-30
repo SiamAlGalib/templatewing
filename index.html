@@ -760,41 +760,10 @@ html.fav-page #hero,html.fav-page #templates,html.fav-page #about-templates{disp
 @media (max-width:1023px){#favGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:640px){#favGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fc-foot{flex-direction:column;align-items:stretch}.fc-foot a{justify-content:center;height:32px}}
 </style>
-<script>
-/* Favorites view inside the home page: templatewing.com/?favorites */
-(function(){
-  if(!new URLSearchParams(location.search).has('favorites')) var on=false; else { var on=true; document.documentElement.classList.add('fav-page'); }
-  function read(k){try{var a=JSON.parse(localStorage.getItem(k));return Array.isArray(a)?a:[]}catch(e){return []}}
-  document.addEventListener('DOMContentLoaded',function(){
-    var btn=document.getElementById('favBtn'); if(btn) btn.href='/?favorites';
-    if(!on) return;
-    var view=document.createElement('section'); view.id='favView';
-    view.innerHTML='<h1>My Favorites</h1><p id="favEmpty" hidden>No favorites yet. <a href="/" style="color:#4f46e5;font-weight:700">Browse templates</a> and tap the heart or bookmark.</p><div id="favGrid"></div>';
-    document.getElementById('top').append(view);
-    var files=read('tw-favorites').concat(read('tw-likes')).filter(function(f,i,a){return a.indexOf(f)===i});
-    view.querySelector('#favEmpty').hidden=files.length>0;
-    fetch('/templates/meta.json').then(function(r){return r.json()}).catch(function(){return {}}).then(function(meta){
-      files.forEach(function(f){
-        var t=meta[f]||{}, name=t.name||f.replace('.json','');
-        var card=document.createElement('article'), img=document.createElement('img'), foot=document.createElement('div'), use=document.createElement('a'), del=document.createElement('button');
-        card.className='fc'; foot.className='fc-foot'; var label=document.createElement('span'); label.textContent=name; foot.appendChild(label);
-        img.alt=name; if(t.thumb) img.src='/'+t.thumb.replace(/^\//,'');
-        use.href='/editor.html?t='+encodeURIComponent(f); use.textContent='Use template \u2192'; foot.appendChild(use);
-        del.type='button'; del.textContent='Remove';
-        del.onclick=function(){
-          ['tw-favorites','tw-likes'].forEach(function(k){try{localStorage.setItem(k,JSON.stringify(read(k).filter(function(x){return x!==f})))}catch(e){}});
-          location.reload();
-        };
-        var video=document.createElement('video');
-        video.muted=true; video.loop=true; video.playsInline=true; video.preload='none'; video.setAttribute('playsinline','');
-        video.poster=img.getAttribute('src')||''; video.dataset.src='/templates/previews/'+encodeURIComponent(f.replace(/\.json$/,''))+'.mp4';
-        video.onerror=function(){video.remove()};
-        card.onclick=function(e){if(!e.target.closest('button,a')) location.href=use.href};
-        card.append(img,video,foot,del); view.querySelector('#favGrid').appendChild(card);
-      });
-    });
-  });
-})();
+<script type="module">
+import { auth } from "./js/membership.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+(function(){const on=new URLSearchParams(location.search).has("favorites");document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("favBtn");if(b)b.href="/?favorites";if(!on)return;document.documentElement.classList.add("fav-page");const v=document.createElement("section");v.id="favView";v.innerHTML='<h1>My Favorites</h1><p id="favEmpty" hidden></p><div id="favGrid"></div>';document.getElementById("top").append(v);const empty=v.querySelector("#favEmpty"),grid=v.querySelector("#favGrid");onAuthStateChanged(auth,async u=>{grid.textContent="";if(!u){empty.hidden=false;empty.innerHTML='Please <a href="/login.html" style="color:#4f46e5;font-weight:700">log in</a> to see your saved favorites.';return;}empty.hidden=false;empty.textContent="Loading your favorites…";try{const files=await window.twFavoritesLoad();if(auth.currentUser?.uid!==u.uid)return;if(!files.length){empty.hidden=false;empty.innerHTML='No favorites yet. <a href="/" style="color:#4f46e5;font-weight:700">Browse templates</a> and tap the heart or bookmark.';return;}empty.hidden=true;const meta=await fetch("/templates/meta.json").then(r=>r.json()).catch(()=>({}));files.forEach(f=>{const t=meta[f]||{},name=t.name||f.replace(".json",""),card=document.createElement("article"),img=document.createElement("img"),foot=document.createElement("div"),use=document.createElement("a"),del=document.createElement("button"),label=document.createElement("span");card.className="fc";foot.className="fc-foot";label.textContent=name;foot.appendChild(label);img.alt=name;if(t.thumb)img.src="/"+t.thumb.replace(/^\//,"");use.href="/editor.html?t="+encodeURIComponent(f);use.textContent="Use template →";foot.appendChild(use);del.type="button";del.textContent="Remove";del.onclick=async()=>{del.disabled=true;try{await window.twFavoritesRemove(f);card.remove();if(!grid.children.length){empty.hidden=false;empty.textContent="No favorites yet.";}}catch(e){del.disabled=false;alert("Could not remove favorite. Please try again.");}};const video=document.createElement("video");video.muted=true;video.loop=true;video.playsInline=true;video.preload="none";video.poster=img.getAttribute("src")||"";video.dataset.src="/templates/previews/"+encodeURIComponent(f.replace(/\.json$/,""))+".mp4";video.onerror=()=>video.remove();card.onclick=e=>{if(!e.target.closest("button,a"))location.href=use.href};card.append(img,video,foot,del);grid.appendChild(card)});}catch(e){console.error(e);empty.hidden=false;empty.textContent="Could not load favorites. Please refresh and try again.";}});});})();
 </script>
 <!--/FAV-->
 <style id="black-headline">
