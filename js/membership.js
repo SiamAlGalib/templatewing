@@ -9,6 +9,7 @@ import {
   onAuthStateChanged,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  signInWithCustomToken,
   signInWithPopup,
   GoogleAuthProvider,
   sendPasswordResetEmail,
@@ -217,50 +218,35 @@ async function ensureUserDoc(user, extra = {}) {
 
 /* ---------- authentication ---------- */
 
-export async function signUp(name, email, password) {
-  const cred = await createUserWithEmailAndPassword(
-    auth,
-    email,
-    password
-  );
+const EMAIL_CODE_ENDPOINT = "https://us-central1-templatewing-a3da8.cloudfunctions.net/emailCode";
 
-  if (name) {
-    await updateProfile(cred.user, {
-      displayName: name
-    });
-  }
-
-  await ensureUserDoc(cred.user, {
-    displayName: name
+async function emailCodeRequest(payload) {
+  const response = await fetch(EMAIL_CODE_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
   });
-
-  // Record the referral immediately after the new account document exists.
-  // Referral errors are logged by syncReferrals and won't block signup.
-  await syncReferrals(cred.user);
-
-  try {
-    await sendEmailVerification(cred.user);
-  } catch (e) {
-    console.warn("Verification email could not be sent:", e);
+  let data = {};
+  try { data = await response.json(); } catch (_) {}
+  if (!response.ok) {
+    const error = new Error(data.error || "Email verification failed. Please try again.");
+    error.code = "email-code/failed";
+    throw error;
   }
-
-  return cred.user;
+  return data;
 }
 
-export async function logIn(email, password) {
-  const cred = await signInWithEmailAndPassword(
-    auth,
-    email,
-    password
-  );
+export async function requestEmailCode(email, mode, name = "") {
+  return emailCodeRequest({ action: "request", email, mode, name });
+}
 
-  await ensureUserDoc(cred.user);
-
-  // Process an invite after login, when the user may have verified their email.
-  // syncReferrals handles verification refresh and keeps referral failures non-fatal.
-  await syncReferrals(cred.user);
-
-  return cred.user;
+export async function verifyEmailCode(email, code, mode) {
+  const result = await emailCodeRequest({ action: "verify", email, code, mode });
+  if (!result.token) throw new Error("The server did not return a sign-in token.");
+  const credential = await signInWithCustomToken(auth, result.token);
+  await ensureUserDoc(credential.user, { displayName: credential.user.displayName || "" });
+  await syncReferrals(credential.user);
+  return credential.user;
 }
 
 export async function googleLogin() {
