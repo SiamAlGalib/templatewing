@@ -94,10 +94,24 @@
   };
   function setMediaPanelOpen(open){
     var panel=document.getElementById('panel');
+    var sheet=document.getElementById('sheet');
     var p=document.getElementById('mediaPanel');
-    if(panel){
-      // Keep the editor's contextual controls from showing underneath Media.
-      panel.style.visibility=open?'hidden':'';
+    if(open){
+      // Close the currently active tool sheet before showing Media.
+      if(sheet){
+        sheet.hidden=true;
+        sheet.style.setProperty('display','none','important');
+      }
+      if(panel)panel.style.setProperty('visibility','hidden','important');
+    }else{
+      // Leave other tool sheets closed; the next tool click opens its own sheet.
+      if(sheet){
+        sheet.hidden=true;
+        sheet.style.removeProperty('display');
+      }
+      if(panel){
+        panel.style.removeProperty('visibility');
+      }
     }
     if(p)p.style.display=open?'block':'none';
   }
