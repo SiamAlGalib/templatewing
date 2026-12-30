@@ -260,6 +260,14 @@ export async function completeEmailSignIn(email, name = "") {
   const credential = await signInWithEmailLink(auth, cleanEmail, location.href);
   let user = credential.user;
 
+  // Restore referral attribution from the email continuation URL, including on a new device.
+  try {
+    const referral = new URL(location.href).searchParams.get("ref");
+    if (referral && /^[A-Za-z0-9]{10,128}$/.test(referral)) {
+      localStorage.setItem(REF_KEY, referral);
+    }
+  } catch (_) {}
+
   let savedName = String(name || "").trim();
   try {
     savedName = savedName || localStorage.getItem(EMAIL_LINK_NAME_KEY) || "";
