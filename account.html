@@ -56,7 +56,7 @@
   </div>
 </div></div>
 <script type="module">
-import { requireLogin, auth, effectiveTier, updateMyName, updateMyPhoto, syncReferrals, referralLink, logoFreeUntil, getMember, logOut, friendlyError, TIERS } from "./js/membership.js";
+import { requireLogin, auth, effectiveTier, updateMyName, updateMyPhoto, getReferralCount, referralLink, logoFreeUntil, logOut, friendlyError, TIERS } from "./js/membership.js";
 import { PATHS } from "./js/membership-config.js";
 const $ = id => document.getElementById(id);
 const m = await requireLogin();
@@ -136,12 +136,20 @@ $("refCopy").onclick = async () => {
   try { await navigator.clipboard.writeText($("refLink").value); $("refCopy").textContent = "Copied"; }
   catch (_) { $("refLink").select(); }
 };
-syncReferrals(auth.currentUser).then(async count => {
-  if (count === null) return;
-  const until = logoFreeUntil(await getMember(m.uid));
-  $("refStatus").textContent = "Friends joined: " + count +
-    (until ? " · No logo until " + until.toLocaleDateString() : "");
-});
+// Show the invite URL immediately; load the count separately using a
+// lightweight Firestore aggregation instead of running referral transactions.
+const until = logoFreeUntil(m);
+$("refStatus").textContent = "Friends joined: Loading…" +
+  (until ? " · No logo until " + until.toLocaleDateString() : "");
+getReferralCount(m.uid)
+  .then(count => {
+    $("refStatus").textContent = "Friends joined: " + count +
+      (until ? " · No logo until " + until.toLocaleDateString() : "");
+  })
+  .catch(error => {
+    console.error("Referral count could not be loaded:", error);
+    $("refStatus").textContent = "Friends joined: Couldn't load. Refresh to try again.";
+  });
 
 $("out").onclick = async () => { await logOut(); location.href = PATHS.home; };
 </script>
