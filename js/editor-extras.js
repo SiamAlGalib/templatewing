@@ -48,25 +48,45 @@
     sel=null;draw();ui();
   }
   const BTN='border:2px solid #000;border-radius:999px;padding:8px 16px;font:700 14px system-ui,sans-serif;cursor:pointer;';
-  function banner(id,text,yes,no,onYes,onNo){
+  function banner(id,text,yes,no,onYes,onNo,showNo=true){
     document.getElementById(id)?.remove();
     const b=document.createElement('div');b.id=id;
     b.style.cssText='position:fixed;z-index:9000;top:64px;right:14px;background:#fff;color:#111;border:2px solid #000;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 14px system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.2)';
     const t=document.createElement('span');t.textContent=text;b.appendChild(t);
-    [[yes,onYes,'background:#c5f53c;color:#111'],[no,onNo,'background:#fff;color:#111']].forEach(([label,fn,look])=>{
+    const actions=[[yes,onYes,'background:#c5f53c;color:#111']];
+    if(showNo) actions.push([no,onNo,'background:#fff;color:#111']);
+    actions.forEach(([label,fn,look])=>{
       const x=document.createElement('button');x.type='button';x.textContent=label;x.style.cssText=BTN+look;
       x.onclick=()=>{b.remove();fn&&fn()};b.appendChild(x);
     });
     document.body.appendChild(b);
   }
 
+  async function isAdmin(){
+    try{
+      const [{auth,getMember},{onAuthStateChanged}]=await Promise.all([
+        import('./membership.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js')
+      ]);
+      const user=auth.currentUser||await new Promise(resolve=>{
+        const off=onAuthStateChanged(auth,u=>{off();resolve(u)});
+      });
+      if(!user) return false;
+      const member=await getMember(user.uid);
+      return member?.role==='admin';
+    }catch(e){console.warn('Could not verify editor admin role',e);return false}
+  }
+
   async function start(){
     await open;
     const d=await run(false,s=>s.get(KEY));
-    if(d) banner('tc-restore','Continue your last draft?','Restore','Discard',
-      ()=>{restore(d);ready=true},
-      async()=>{await run(true,s=>s.delete(KEY));ready=true});
-    else ready=true;
+    if(d){
+      const admin=await isAdmin();
+      banner('tc-restore','Continue your last draft?','Restore','Delete draft',
+        ()=>{restore(d);ready=true},
+        async()=>{await run(true,s=>s.delete(KEY));ready=true},
+        admin);
+    }else ready=true;
   }
   const wait=setInterval(()=>{
     if(document.documentElement.classList.contains('tc-loading')||!document.getElementById('dk-hist')) return;
