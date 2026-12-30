@@ -23,6 +23,7 @@ document.querySelectorAll('.tv-card').forEach(function(c){watch.observe(c);});
 </script>"""
 
 BLURBS = {
+    "countdown-2027": "A 3, 2, 1 countdown into fireworks, then your photo and a Hello 2027 message.",
     "merry-christmas": "A Merry Christmas greeting with a photo in a white frame, a tree, Santa, gifts, snowflakes and your name.",
     "new-year-2027-wish": "A New Year 2027 wish with a photo, gold lettering, fireworks and a name line.",
     "2026-recap": "A four-photo look back at your best moments of 2026.",
