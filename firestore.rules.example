@@ -142,7 +142,7 @@ service cloud.firestore {
 
       allow create: if signedIn()
         && request.auth.uid == friend
-        && request.auth.token.email_verified == true
+        // Count a referral immediately after account creation; email verification is not required.
         && request.resource.data.keys().hasOnly(['referrer', 'claimed', 'createdAt'])
         && request.resource.data.referrer != friend
         && request.resource.data.claimed == false
