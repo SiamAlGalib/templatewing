@@ -92,9 +92,8 @@ async function recordReferral(user) {
     return;
   }
 
-  if (!user.emailVerified) await user.reload();
-  if (!user.emailVerified) return;          // try again on a later visit
-  await user.getIdToken(true);              // so the rules see the verified email
+  // Count a referral as soon as account creation succeeds.
+  // Email verification is not part of the referral eligibility check.
   await ensureUserDoc(user);
 
   const ref = doc(db, "referrals", user.uid);
@@ -223,6 +222,10 @@ export async function signUp(name, email, password) {
   await ensureUserDoc(cred.user, {
     displayName: name
   });
+
+  // Record the referral immediately after the new account document exists.
+  // Referral errors are logged by syncReferrals and won't block signup.
+  await syncReferrals(cred.user);
 
   try {
     await sendEmailVerification(cred.user);
