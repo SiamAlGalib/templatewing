@@ -92,6 +92,15 @@
       g.appendChild(d);
     });
   };
+  function setMediaPanelOpen(open){
+    var panel=document.getElementById('panel');
+    var p=document.getElementById('mediaPanel');
+    if(panel){
+      // Keep the editor's contextual controls from showing underneath Media.
+      panel.style.visibility=open?'hidden':'';
+    }
+    if(p)p.style.display=open?'block':'none';
+  }
   window.openMedia=function(){
     var p=document.getElementById('mediaPanel');
     if(!p){
@@ -103,17 +112,17 @@
         +'<progress hidden aria-label="Adding photos"></progress><p class="mu-err" role="alert"></p></div>'
         +'<div class="mu-title">Your uploads</div><div id="mediaGrid" class="mgrid"></div><div class="mbar"><button type="button" onclick="mediaPick()">Upload photos</button></div></div>';
       document.body.appendChild(p);
-      document.getElementById('mclose').onclick=function(){p.style.display='none'};
+      document.getElementById('mclose').onclick=function(){setMediaPanelOpen(false)};
       var c=document.getElementById('mcard');
       p.querySelector('.mu').onclick=mediaPick;
       c.ondragover=function(ev){if(Array.prototype.indexOf.call(ev.dataTransfer.types,'Files')<0)return;ev.preventDefault();c.classList.add('drag')};
       c.ondragleave=function(ev){if(!c.contains(ev.relatedTarget))c.classList.remove('drag')};
       c.ondrop=function(ev){ev.preventDefault();ev.stopPropagation();c.classList.remove('drag');Array.prototype.forEach.call(ev.dataTransfer.files,mediaAdd)};
       var rail=document.getElementById('rail');
-      if(rail)rail.addEventListener('click',function(ev){var b=ev.target.closest('button');if(b&&!/openMedia/.test(b.getAttribute('onclick')||''))p.style.display='none'},true);
+      if(rail)rail.addEventListener('click',function(ev){var b=ev.target.closest('button');if(b&&!/openMedia/.test(b.getAttribute('onclick')||''))setMediaPanelOpen(false)},true);
     }
     try{closeSheet()}catch(e){}
-    p.style.display='block';
+    setMediaPanelOpen(true);
     mediaRender();status();
   };
 
