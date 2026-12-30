@@ -10,12 +10,24 @@ const E = (e, x, y, z, at, r) => nlSt(e, x, y, z, r || 0, at);
 const P = (x, y, w, h, at, o) => nlPh(x, y, w, h, at, o);
 
 // add new layouts here for review: ["Name", "Category", () => [photos, otherLayers, background]]
-const DRAFTS = [];
+const DRAFTS = [
+  ["Countdown 2027", "Celebrations", () => [
+    [P(540, 850, 760, 940, 4.2, { r: 380, border: 14 })],
+    [ // fireworks sit behind the photo; each number leaves the screen at its "end" time
+      { ...E("", 540, 960, 120, 3), fw: true, anim: "none" },
+      T("3", 720, 520, "#ffffff", I, 0, "pop", { end: 1 }),
+      T("2", 720, 520, "#ffd166", I, 1, "pop", { end: 2 }),
+      T("1", 720, 520, "#ff6b9a", I, 2, "pop", { end: 3 }),
+      T("HELLO 2027", 1500, 150, "#ffd166", I, 5.2, "zoom"),
+      T("new year, new chapter", 1680, 60, "#ffffff", G, 5.8)],
+    "#0b0e24"], 10], // 10 = video length in seconds
+];
 
 let current = null;
 function openDraft(i) {
   current = DRAFTS[i];
   setMode("video");
+  if (current[3]) dur = current[3];
   const [photos, rest, bg] = current[2]();
   // start clean so pictures from the previous draft do not carry over
   st.layers = st.layers.filter(l => l.music);
