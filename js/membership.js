@@ -260,10 +260,24 @@ export async function completeEmailSignIn(email, name = "") {
   const credential = await signInWithEmailLink(auth, cleanEmail, location.href);
   let user = credential.user;
 
-  // Restore referral attribution from the email continuation URL, including on a new device.
+  // Firebase may wrap the continuation URL inside a "link" parameter.
+  // Walk nested action URLs so referral attribution also works on another device.
   try {
-    const referral = new URL(location.href).searchParams.get("ref");
-    if (referral && /^[A-Za-z0-9]{10,128}$/.test(referral)) {
+    const pending = [location.href];
+    const seen = new Set();
+    let referral = "";
+    while (pending.length && seen.size < 6 && !referral) {
+      const raw = pending.shift();
+      if (!raw || seen.has(raw)) continue;
+      seen.add(raw);
+      const parsed = new URL(raw, location.origin);
+      referral = parsed.searchParams.get("ref") || "";
+      for (const key of ["continueUrl", "link"]) {
+        const nested = parsed.searchParams.get(key);
+        if (nested) pending.push(nested);
+      }
+    }
+    if (/^[A-Za-z0-9]{10,128}$/.test(referral)) {
       localStorage.setItem(REF_KEY, referral);
     }
   } catch (_) {}
