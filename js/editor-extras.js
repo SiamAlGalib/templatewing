@@ -27,13 +27,17 @@
     return cache.get(im);
   }
   const edited=()=>{const u=document.querySelector('#dk-hist button');return !!u&&!u.disabled};
+  function snapshot(){
+    const pics={};
+    for(const id in imgs){const src=pack(imgs[id]);if(src) pics[id]=src}
+    const data={st:JSON.stringify(st),pics,dur:typeof dur!=='undefined'?dur:null};
+    const sig=data.st+data.dur+Object.values(pics).map(v=>v.length+v.slice(-20)).join();
+    return {data,sig};
+  }
   async function save(){
     if(!ready||stopped||!edited()) return;
     try{
-      const pics={};
-      for(const id in imgs){const src=pack(imgs[id]);if(src) pics[id]=src}
-      const data={st:JSON.stringify(st),pics,dur:typeof dur!=='undefined'?dur:null};
-      const sig=data.st+data.dur+Object.values(pics).map(v=>v.length+v.slice(-20)).join();
+      const {data,sig}=snapshot();
       if(sig===last) return;
       await run(true,s=>s.put(data,KEY));last=sig;
     }catch(e){console.warn('Draft not saved',e)}
@@ -83,8 +87,20 @@
     if(d){
       const admin=await isAdmin();
       banner('tc-restore','Continue your last draft?','Restore','Delete draft',
-        ()=>{restore(d);ready=true},
-        async()=>{await run(true,s=>s.delete(KEY));ready=true},
+        ()=>{
+          restore(d);
+          // Treat the recovered version as the current baseline. Only later edits
+          // should create a new recovery draft.
+          last=snapshot().sig;
+          ready=true;
+        },
+        async()=>{
+          await run(true,s=>s.delete(KEY));
+          // Prevent the periodic autosave from immediately recreating the
+          // draft the user just deleted; later edits will be saved normally.
+          last=snapshot().sig;
+          ready=true;
+        },
         admin);
     }else ready=true;
   }
