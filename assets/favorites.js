@@ -1,7 +1,8 @@
 /* Favorites: header link, bookmark and heart on template cards (kept in this browser). */
 (function () {
   var right = document.querySelector('.site-header .mw-right');
-  if (!right || document.getElementById('favBtn')) return;
+  if (!right || !document.getElementById('favBtn') || window.twFavReady) return;
+  window.twFavReady = true;
   var KEY = 'tw-favorites';
   function read() { try { var a = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   var favs = read(), likes = [];
@@ -13,20 +14,13 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '.site-header #favBtn{flex:none;height:46px;min-width:128px;box-sizing:border-box;padding:0 18px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 15px Inter,system-ui,sans-serif;text-decoration:none}' +
-    '#favBtn svg{fill:none}#favBtn.has svg{fill:#e11d48;stroke:#e11d48}' +
-    '#favCount{min-width:20px;height:20px;border-radius:99px;background:#000;color:#fff;font:700 11px/20px Inter,sans-serif;text-align:center}#favCount:empty{display:none}' +
-    '@media(max-width:600px){.site-header #favBtn{min-width:46px;padding:0 10px}#favBtn .fav-label{display:none}}' +
     '.tcard .fav-acts{position:absolute;top:10px!important;right:10px!important;bottom:auto!important;left:auto!important;margin:0!important;padding:0!important;background:none!important;z-index:5;display:flex;gap:8px}' +
     '.fav-heart{width:36px;height:36px;border:0;border-radius:10px;background:rgba(0,0,0,.5);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:opacity .15s}' +
     '.fav-heart svg{fill:none}.fav-heart.on svg{fill:currentColor}.fav-heart[data-kind=save].on{background:#a5a0f5}.fav-heart[data-kind=like].on{color:#fb7185}' +
     '@media(hover:hover){.fav-heart:not(.on){opacity:0}.tcard:hover .fav-heart,.fav-heart:focus-visible{opacity:1}}';
   document.head.appendChild(css);
 
-  var btn = document.createElement('a');
-  btn.id = 'favBtn'; btn.href = '/?favorites'; btn.setAttribute('aria-label', 'Favorites');
-  btn.innerHTML = heart + '<span class="fav-label">Favorites</span><span id="favCount"></span>';
-  right.insertBefore(btn, right.firstChild);
+  var btn = document.getElementById('favBtn'); // already in shared/site-header.html
 
   /* Everything liked or bookmarked, without repeats. */
   function all() { return favs.concat(likes.filter(function (f) { return favs.indexOf(f) < 0; })); }

@@ -1,3 +1,4 @@
+<style>.site-header #favBtn{flex:none;height:46px;min-width:128px;box-sizing:border-box;padding:0 18px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 15px Inter,system-ui,sans-serif;text-decoration:none}#favBtn svg{fill:none}#favBtn.has svg{fill:#e11d48;stroke:#e11d48}#favCount{min-width:20px;height:20px;border-radius:99px;background:#000;color:#fff;font:700 11px/20px Inter,sans-serif;text-align:center}#favCount:empty{display:none}@media(max-width:600px){.site-header #favBtn{min-width:46px;padding:0 10px}#favBtn .fav-label{display:none}}</style>
 <div class="site-header" role="banner">
   <div class="site-header-in">
     <a href="/" class="site-header-logo" aria-label="Templatewing home"><img src="/wing.svg" alt=""><img src="/logo.svg?v=12" alt="Templatewing"></a>
@@ -10,6 +11,8 @@
 </div>
 </div>
     <div class="mw-right">
+      <a id="favBtn" href="/?favorites" aria-label="Favorites"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20S3 15 3 8.500A4.500 4.500 0 0 1 12 6a4.500 4.500 0 0 1 9 2.500C21 15 12 20 12 20z"/></svg><span class="fav-label">Favorites</span><span id="favCount"></span></a>
+      <script>(function(){try{var a=JSON.parse(localStorage.getItem("tw-favorites"))||[],l=JSON.parse(localStorage.getItem("tw-likes"))||[],n=a.concat(l.filter(function(f){return a.indexOf(f)<0})).length;if(n){document.getElementById("favBtn").className="has";document.getElementById("favCount").textContent=n}}catch(e){}})();</script>
       <a href="/pricing" class="mw-hide-sm tw-trial">Pricing<span>🎁 1st month free</span></a>
       <a data-auth="login" href="/login">Log in</a>
       <a data-auth="login" class="mw-signup" href="/login#signup">Sign up</a>
@@ -136,5 +139,5 @@
 @container (max-width:340px){#ny-bar em{width:36px}}
 </style>
 <style>@media(max-width:1100px){.site-header{position:relative;top:0}}</style>
-<script src="/assets/favorites.js" defer></script>
+<script src="/assets/favorites.js?v=2" defer></script>
 <style>@media(min-width:1101px){#ny-bar{justify-content:flex-end}}</style>
