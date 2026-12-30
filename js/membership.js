@@ -7,12 +7,12 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import {
   getAuth,
   onAuthStateChanged,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
+  sendSignInLinkToEmail,
+  isSignInWithEmailLink,
+  signInWithEmailLink,
   signInWithPopup,
   GoogleAuthProvider,
   sendPasswordResetEmail,
-  sendEmailVerification,
   updateProfile,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -217,50 +217,92 @@ async function ensureUserDoc(user, extra = {}) {
 
 /* ---------- authentication ---------- */
 
-export async function signUp(name, email, password) {
-  const cred = await createUserWithEmailAndPassword(
-    auth,
-    email,
-    password
-  );
+const EMAIL_LINK_EMAIL_KEY = "tw_email_link";
+const EMAIL_LINK_NAME_KEY = "tw_email_link_name";
 
-  if (name) {
-    await updateProfile(cred.user, {
-      displayName: name
-    });
-  }
-
-  await ensureUserDoc(cred.user, {
-    displayName: name
-  });
-
-  // Record the referral immediately after the new account document exists.
-  // Referral errors are logged by syncReferrals and won't block signup.
-  await syncReferrals(cred.user);
-
-  try {
-    await sendEmailVerification(cred.user);
-  } catch (e) {
-    console.warn("Verification email could not be sent:", e);
-  }
-
-  return cred.user;
+export function isEmailSignInLink() {
+  return isSignInWithEmailLink(auth, location.href);
 }
 
-export async function logIn(email, password) {
-  const cred = await signInWithEmailAndPassword(
-    auth,
-    email,
-    password
-  );
+export async function sendEmailSignInLink(email, name = "") {
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  if (!cleanEmail) throw new Error("Enter your email address.");
 
-  await ensureUserDoc(cred.user);
+  // Keep the invite code in the continuation URL so referral attribution
+  // survives opening the email link on another device.
+  let referrer = "";
+  try { referrer = localStorage.getItem(REF_KEY) || ""; } catch (_) {}
+  const continueUrl = new URL("https://templatewing.com/login?finishSignIn=1");
+  if (referrer) continueUrl.searchParams.set("ref", referrer);
 
-  // Process an invite after login, when the user may have verified their email.
-  // syncReferrals handles verification refresh and keeps referral failures non-fatal.
-  await syncReferrals(cred.user);
+  const actionCodeSettings = {
+    url: continueUrl.toString(),
+    handleCodeInApp: true
+  };
 
-  return cred.user;
+  await sendSignInLinkToEmail(auth, cleanEmail, actionCodeSettings);
+  try {
+    localStorage.setItem(EMAIL_LINK_EMAIL_KEY, cleanEmail);
+    if (name.trim()) localStorage.setItem(EMAIL_LINK_NAME_KEY, name.trim().slice(0, 80));
+    else localStorage.removeItem(EMAIL_LINK_NAME_KEY);
+  } catch (_) {}
+
+  return true;
+}
+
+export async function completeEmailSignIn(email, name = "") {
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  if (!isSignInWithEmailLink(auth, location.href)) {
+    throw new Error("This sign-in link is invalid or has already been used. Request a new link.");
+  }
+  if (!cleanEmail) throw new Error("Enter the email address that received the sign-in link.");
+
+  const credential = await signInWithEmailLink(auth, cleanEmail, location.href);
+  let user = credential.user;
+
+  // Firebase may wrap the continuation URL inside a "link" parameter.
+  // Walk nested action URLs so referral attribution also works on another device.
+  try {
+    const pending = [location.href];
+    const seen = new Set();
+    let referral = "";
+    while (pending.length && seen.size < 6 && !referral) {
+      const raw = pending.shift();
+      if (!raw || seen.has(raw)) continue;
+      seen.add(raw);
+      const parsed = new URL(raw, location.origin);
+      referral = parsed.searchParams.get("ref") || "";
+      for (const key of ["continueUrl", "link"]) {
+        const nested = parsed.searchParams.get(key);
+        if (nested) pending.push(nested);
+      }
+    }
+    if (/^[A-Za-z0-9]{10,128}$/.test(referral)) {
+      localStorage.setItem(REF_KEY, referral);
+    }
+  } catch (_) {}
+
+  let savedName = String(name || "").trim();
+  try {
+    savedName = savedName || localStorage.getItem(EMAIL_LINK_NAME_KEY) || "";
+  } catch (_) {}
+  if (!user.displayName) {
+    const displayName = savedName.slice(0, 80) || cleanEmail.split("@")[0];
+    try {
+      await updateProfile(user, { displayName });
+      user = auth.currentUser || user;
+    } catch (error) {
+      console.warn("Could not set display name:", error.code || error.message);
+    }
+  }
+
+  await ensureUserDoc(user, { displayName: user.displayName || savedName });
+  await syncReferrals(user);
+  try {
+    localStorage.removeItem(EMAIL_LINK_EMAIL_KEY);
+    localStorage.removeItem(EMAIL_LINK_NAME_KEY);
+  } catch (_) {}
+  return user;
 }
 
 export async function googleLogin() {
