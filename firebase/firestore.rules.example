@@ -55,7 +55,13 @@ service cloud.firestore {
         && request.auth.uid == uid
         && request.resource.data.tier == 'free'
         && request.resource.data.role == 'member'
-        && !request.resource.data.keys().hasAny(['logoFreeUntil', 'lastReferral']);
+        && !request.resource.data.keys().hasAny(['logoFreeUntil', 'lastReferral'])
+        // Referral attribution must point to a real, different account.
+        && (!request.resource.data.keys().hasAny(['referredBy']) || (
+          request.resource.data.referredBy is string
+          && request.resource.data.referredBy != uid
+          && exists(/databases/$(database)/documents/users/$(request.resource.data.referredBy))
+        ));
 
       allow update: if signedIn() && (
 
@@ -144,11 +150,19 @@ service cloud.firestore {
         && request.auth.uid == friend
         // Count a referral immediately after account creation; email verification is not required.
         && request.resource.data.keys().hasOnly(['referrer', 'claimed', 'createdAt'])
+        && request.resource.data.referrer is string
         && request.resource.data.referrer != friend
         && request.resource.data.claimed == false
+        && request.resource.data.createdAt is timestamp
         && exists(/databases/$(database)/documents/users/$(request.resource.data.referrer))
+        // The referred user's own account document is the source of truth.
+        // A client cannot create a referral for an unrelated user.
+        && get(/databases/$(database)/documents/users/$(friend)).data.referredBy ==
+            request.resource.data.referrer
+        && get(/databases/$(database)/documents/users/$(friend)).data.createdAt is timestamp
         && get(/databases/$(database)/documents/users/$(friend)).data.createdAt >
-            request.time - duration.value(7, 'd');
+            request.time - duration.value(7, 'd')
+        && request.resource.data.createdAt <= request.time;
 
       allow read: if signedIn() &&
         (

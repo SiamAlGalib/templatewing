@@ -66,7 +66,7 @@ It's a plain static site (HTML, CSS and JavaScript) with **Firebase** for login 
 | `bg-click.js` | Tap the background to change it |
 | `editor-guard.js`, `locked-templates.js` | Plan checks for locked templates |
 | `fluent-emoji.js`, `more-emoji.js`, `soft-emoji.js` | Sticker emoji sets |
-| `membership*.js/css`, `login.html`, `pricing.html`, `account.html`, `admin.html` | Membership system |
+| `js/membership.js`, `js/membership-config.js`, `assets/membership.css`, `login.html`, `pricing.html`, `account.html`, `admin.html` | Firebase membership, referrals and plan management |
 | `terms.html`, `privacy.html`, `cookies.html`, `disclaimer.html` | Legal pages |
 | `sitemap.xml`, `robots.txt` | Search engine files |
 | `.github/workflows/` | Automatic jobs that run on GitHub |
@@ -107,7 +107,7 @@ GitHub Actions config lives in `.github/workflows/`. *(Details coming soon.)*
 
 ## 🔐 Membership system (Firebase)
 
-Features: email + Google login, password reset, email verification, Free / Pro / Premium tiers, pricing page, account page, admin panel (approve payments, set plans, expiry dates), tier-locked content, secure Firestore rules.
+Features: email + Google login, password reset, email verification, Free / Pro / Premium tiers, referral links with 7-day logo-free rewards, pricing page, account page, admin panel (approve payments, set plans, expiry dates), tier-locked content, and Firestore rules.
 
 <details>
 <summary><b>Setup (10 minutes)</b></summary>
@@ -118,10 +118,12 @@ Features: email + Google login, password reset, email verification, Free / Pro /
    - Build → Firestore Database → create database.
    - Firestore → Rules → paste the contents of `firebase/firestore.rules.example` → Publish.
    - Firestore → Indexes: none needed.
-2. Project settings → Your apps → Web app → copy the config into `membership-config.js`.
-3. Edit `TIERS` (names, prices, perks) and `PAYMENT_METHODS` in `membership-config.js`.
-4. Upload all files to your site (same folder as your template pages).
-5. **Make yourself admin:** sign up on `login.html`, then in Firestore → `users` → your doc → change `role` from `member` to `admin`. (Done once, in the console, on purpose, so nobody can grant themselves admin from the website.)
+2. Project settings → Your apps → Web app → copy the config into `js/membership-config.js`.
+3. Edit `TIERS` (names, prices, perks) and `PAYMENT_METHODS` in `js/membership-config.js`.
+4. Referral attribution is stored on the new member's `users/{uid}.referredBy` field. The Firestore rules verify that this field matches the referral record before the referral can be counted.
+5. `pricing.html` currently has `PAYMENTS_PAUSED = true`, so plan buttons activate the one-time free promotion instead of opening paid checkout. Keep this enabled until you replace the placeholder Gumroad/Payhip links and wallet/contact details in `js/membership-config.js` with real payment details.
+6. Upload all files to your site, preserving the `js/`, `assets/`, and `firebase/` folders.
+7. **Make yourself admin:** sign up on `login.html`, then in Firestore → `users` → your doc → change `role` from `member` to `admin`. (Done once, in the console, on purpose, so nobody can grant themselves admin from the website.)
 
 > The site must be served over http(s), not opened as a `file://`, because it uses ES modules.
 
@@ -140,7 +142,7 @@ Before `</body>`:
 
 ```html
 <script type="module">
-  import { wireUI } from "./membership.js";
+  import { wireUI } from "./js/membership.js";
   wireUI();
 </script>
 ```
