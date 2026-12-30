@@ -93,6 +93,92 @@ const DRAFTS = [
     [T("365 DAYS",155,78,"#fff1d6",M,.1,"slide"),T("of moments",300,150,"#ffd28a",S,.5,"zoom"),T("some we planned, some surprised us",1780,46,"#fff1d6",G,1.8,"fade"),E("♡",540,470,100,2.2),E("✦",150,1500,90,2.5),E("✦",930,1500,90,2.8)],
     "#29314f"], 8],
 
+
+  ["Graduation Day", "Milestone", () => [
+    [P(540,900,900,1120,.4,{r:0,border:20})],
+    [T("THE NEXT",150,62,"#17324d",M,.1,"slide"),T("CHAPTER",275,160,"#c08b38",I,.5,"zoom"),T("starts now.",470,112,"#17324d",S,.9,"fade"),T("CLASS OF 2026",1580,64,"#17324d",M,1.6,"pop"),T("I DID IT.",1700,88,"#c08b38",I,2.2,"slide"),E("🎓",170,600,130,2.5)],
+    "#f3ead8"], 8],
+  ["New Job, New Chapter", "Career", () => [
+    [P(540,1000,570,800,.3,{r:8,border:10}),P(540,460,760,330,1.1,{r:8,frame:true})],
+    [T("SIGNED.",155,145,"#f4f0e8",I,.1,"zoom"),T("SEALED.",315,70,"#d6b77a",M,.5,"slide"),T("HI, NEW BEGINNING",1510,55,"#f4f0e8",A,1.5,"fade"),T("first day energy",1660,92,"#d6b77a",S,2.1,"pop"),E("✦",150,500,100,2.5)],
+    "#202b36"], 8],
+  ["Live From The Crowd", "Concert", () => [
+    [P(540,930,980,1220,.2,{r:0,border:0})],
+    [T("TONIGHT",145,90,"#fff4d7",I,.1,"zoom"),T("WAS LOUD.",275,110,"#ff5b75",I,.5,"pop"),T("SINGING EVERY WORD",1550,58,"#fff4d7",M,1.5,"slide"),T("still feel the bass",1690,80,"#ff9cac",S,2.1,"fade"),E("🎤",160,550,125,2.5),E("✦",920,500,90,2.8)],
+    "linear-gradient(155deg, #171329, #52213f)"], 8],
+  ["Meet My New Best Friend", "Pets", () => [
+    [P(540,900,760,900,.3,{r:380,border:22})],
+    [T("A LITTLE",155,70,"#624936",M,.1,"slide"),T("more love",280,165,"#bd795d",S,.5,"zoom"),T("JUST MOVED IN",1510,64,"#624936",I,1.5,"pop"),T("our newest family member",1670,48,"#87644c",G,2.1,"fade"),E("🐾",160,520,125,2.4),E("♡",920,1380,100,2.7)],
+    "#f4e6d4"], 8],
+  ["Currently Reading", "Books", () => [
+    [P(540,1000,670,960,.4,{r:12,border:16})],
+    [T("ON MY",170,64,"#e8dfc9",M,.1,"slide"),T("NIGHTSTAND",290,108,"#e8dfc9",I,.5,"zoom"),T("a story worth staying up for",1500,58,"#d5b88d",G,1.5,"fade"),T("BOOK NOTES  /  01",1680,42,"#e8dfc9",M,2.1,"slide"),E("📖",160,560,115,2.5)],
+    "#29382f"], 8],
+  ["Community Fundraiser", "Community", () => [
+    [P(270,900,420,610,.3,{r:18,frame:true}),P(810,900,420,610,.9,{r:18,frame:true})],
+    [T("TOGETHER",155,92,"#fff7e9",I,.1,"zoom"),T("we can help.",300,120,"#ffd18b",S,.5,"slide"),T("SMALL ACTS. REAL CHANGE.",1550,54,"#fff7e9",M,1.5,"fade"),T("Join the cause today",1680,64,"#ffd18b",G,2.1,"pop"),E("🤝",540,520,120,2.5)],
+    "#28504a"], 8],
+  ["You're Invited", "Event", () => [
+    [P(540,1110,740,720,.6,{r:370,border:14})],
+    [T("PLEASE",160,70,"#f6e9d2",M,.1,"slide"),T("JOIN US",290,160,"#e8bd79",S,.5,"zoom"),T("FOR AN EVENING",520,54,"#f6e9d2",A,1,"fade"),T("DATE  •  TIME  •  PLACE",1540,42,"#e8bd79",M,1.7,"slide"),T("YOU'RE ON THE LIST",1680,48,"#f6e9d2",I,2.2,"pop"),E("✉️",160,600,105,2.5)],
+    "#493a56"], 8],
+  ["Today's Menu", "Restaurant", () => [
+    [P(540,930,900,700,.4,{r:0,border:8})],
+    [T("THE",145,60,"#f4ead6",M,.1,"fade"),T("SPECIAL",250,145,"#e3b76c",G,.5,"zoom"),T("TODAY",420,75,"#f4ead6",I,.9,"slide"),T("FRESHLY PREPARED",1510,52,"#e3b76c",M,1.5,"fade"),T("Come hungry.",1650,82,"#f4ead6",S,2.1,"pop"),E("🍽️",160,550,115,2.5)],
+    "#3d2924"], 8],
+  ["Behind The Scenes", "Creator", () => [
+    [P(270,780,420,540,.2,{r:14,border:10}),P(810,780,420,540,.6,{r:14,border:10}),P(540,1400,760,460,1.1,{r:14,border:10})],
+    [T("NOT JUST",150,70,"#f8f1e7",M,.1,"slide"),T("THE FINAL CUT",275,118,"#f2a77b",I,.5,"zoom"),T("the messy middle matters",1780,50,"#f8f1e7",G,1.8,"fade"),E("🎬",160,500,115,2.3),E("✂️",920,500,105,2.6)],
+    "#30313c"], 8],
+  ["Before / After Reveal", "Transformation", () => [
+    [P(270,990,500,1040,.3,{r:0,border:12}),P(810,990,500,1040,.8,{r:0,border:12})],
+    [T("BEFORE",155,78,"#f7eee5",I,.1,"slide"),T("→",540,150,"#f1bd65",I,.6,"pop"),T("AFTER",925,78,"#f7eee5",I,1,"zoom"),T("the difference is in the details",1740,48,"#f7eee5",G,2,"fade"),E("✦",540,450,95,2.5)],
+    "#283b46"], 8],
+  ["A Little Thank You Giveaway", "Giveaway", () => [
+    [P(540,990,640,760,.4,{r:28,border:20})],
+    [T("GIFT",160,160,"#fff7ed",I,.1,"zoom"),T("TIME!",340,120,"#ffd36d",I,.5,"pop"),T("because you make this community",1500,52,"#fff7ed",G,1.5,"fade"),T("ENTER • SHARE • SMILE",1660,50,"#ffd36d",M,2.1,"slide"),E("🎁",160,590,130,2.4),E("✨",920,570,100,2.7)],
+    "linear-gradient(135deg, #4b235b, #a63e69)"], 8],
+  ["Your Turn To Choose", "Engagement", () => [
+    [P(270,850,420,570,.3,{r:24,frame:true}),P(810,850,420,570,.8,{r:24,frame:true})],
+    [T("HELP ME",155,76,"#253c50",M,.1,"slide"),T("decide!",285,150,"#d47c58",S,.5,"zoom"),T("A  OR  B?",550,105,"#253c50",I,1,"pop"),T("vote in the comments",1590,60,"#253c50",G,1.7,"fade"),E("👇",540,1770,100,2.3)],
+    "#e9e3d6"], 8],
+  ["A Question For You", "Conversation", () => [
+    [],
+    [T("LET'S",300,85,"#e8f4f0",M,.1,"slide"),T("TALK.",440,220,"#ffffff",I,.5,"zoom"),T("What's one thing you wish",850,70,"#a9d6c9",G,1.1,"fade"),T("you knew five years ago?",970,72,"#a9d6c9",G,1.5,"slide"),T("DROP YOUR ANSWER ↓",1440,55,"#ffffff",M,2.1,"pop"),E("💬",540,1650,135,2.5)],
+    "linear-gradient(150deg, #123b42, #276b65)"], 8],
+  ["Keys To Our New Place", "New Home", () => [
+    [P(540,960,880,1040,.4,{r:18,border:18})],
+    [T("NEW",155,105,"#fff8ed",I,.1,"zoom"),T("ADDRESS.",285,105,"#e9c18a",I,.5,"slide"),T("same people, new walls",1510,60,"#fff8ed",S,1.5,"fade"),T("HOME SWEET HOME",1680,52,"#e9c18a",M,2.1,"pop"),E("🔑",160,550,115,2.5),E("🏡",920,1370,110,2.8)],
+    "#465346"], 8],
+  ["Our Tiny Big News", "Family", () => [
+    [P(540,1040,580,760,.5,{r:300,border:20})],
+    [T("A NEW",160,76,"#fff3e9",M,.1,"slide"),T("little love",300,175,"#e7b2a6",S,.5,"zoom"),T("JOINING OUR STORY",1530,58,"#fff3e9",A,1.5,"fade"),T("coming soon",1680,90,"#e7b2a6",S,2.1,"pop"),E("🧸",160,560,115,2.5),E("♡",920,1370,100,2.8)],
+    "#6a4a55"], 8],
+  ["Weekend Route Map", "Local Adventure", () => [
+    [P(540,850,820,600,.3,{r:10,border:12}),P(300,1430,360,420,.9,{r:8,frame:true}),P(780,1430,360,420,1.3,{r:8,frame:true})],
+    [T("THE PLAN",155,72,"#233d50",M,.1,"slide"),T("WANDER.",280,125,"#d16c4d",I,.5,"zoom"),T("STOP 01  /  COFFEE",1510,44,"#233d50",M,1.5,"fade"),T("STOP 02  /  VIEWPOINT",1600,44,"#233d50",M,1.9,"slide"),T("NO RUSH, JUST ROAM",1740,42,"#d16c4d",I,2.3,"pop"),E("📍",160,520,110,2.6)],
+    "#e9e1ce"], 8],
+  ["New Work, Just Finished", "Art", () => [
+    [P(540,950,900,1100,.4,{r:0,border:18})],
+    [T("FRESH",155,75,"#f7f2e9",M,.1,"slide"),T("OFF THE CANVAS",280,105,"#e6a77e",I,.5,"zoom"),T("a piece of me, made visible",1510,60,"#f7f2e9",G,1.5,"fade"),T("AVAILABLE NOW",1680,52,"#e6a77e",M,2.1,"pop"),E("🎨",160,540,115,2.5)],
+    "#292d38"], 8],
+  ["A Day Of Giving Back", "Volunteering", () => [
+    [P(270,940,420,620,.3,{r:24,frame:true}),P(810,940,420,620,.9,{r:24,frame:true})],
+    [T("SHOW UP",155,95,"#fff7e8",I,.1,"zoom"),T("for someone.",290,112,"#f1c78d",S,.5,"slide"),T("TIME IS A GIFT",1510,58,"#fff7e8",M,1.5,"fade"),T("LEND A HAND",1670,70,"#f1c78d",I,2.1,"pop"),E("💛",540,520,120,2.5)],
+    "#3b5142"], 8],
+  ["First Rain Of The Season", "Weather", () => [
+    [P(540,950,800,1040,.4,{r:26,border:14})],
+    [T("RAIN",155,145,"#e8f2fa",I,.1,"zoom"),T("CHECK.",325,85,"#9cc5df",M,.5,"slide"),T("windows open, worries out",1510,64,"#e8f2fa",G,1.5,"fade"),T("a softer kind of day",1680,80,"#9cc5df",S,2.1,"pop"),E("🌧️",160,550,120,2.5),E("☔",920,1370,110,2.8)],
+    "#35495a"], 8],
+  ["Small Win Of The Day", "Personal Update", () => [
+    [P(540,1000,500,620,.4,{r:22,border:16})],
+    [T("TODAY I",170,70,"#27384a",M,.1,"slide"),T("DID THE THING.",300,115,"#e27c59",I,.5,"zoom"),T("it may look small to you",1500,55,"#27384a",G,1.5,"fade"),T("but it means a lot to me.",1640,60,"#27384a",G,2,"slide"),E("🌱",160,570,110,2.4),E("✦",920,1300,95,2.7)],
+    "#eee6d9"], 8],
+  ["Launch Day Is Here", "Product Launch", () => [
+    [P(540,1020,720,900,.4,{r:20,border:18})],
+    [T("IT'S",155,78,"#f9f4ea",M,.1,"slide"),T("LIVE!",290,205,"#b9e5d0",I,.5,"zoom"),T("MADE IT OUT OF THE LAB",1510,50,"#f9f4ea",M,1.5,"fade"),T("come take a look",1660,82,"#b9e5d0",S,2.1,"pop"),E("🚀",160,560,125,2.5),E("✦",920,1360,100,2.8)],
+    "#193b36"], 8],
+
 ];
 
 let current = null;
