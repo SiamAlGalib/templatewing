@@ -1440,7 +1440,7 @@ const T=[
   function preview(w,img,f){
     const v=document.createElement('video');
     v.muted=true;v.loop=true;v.playsInline=true;v.preload='none';v.setAttribute('playsinline','');
-    v.poster=img.src;v.dataset.src='templates/previews/'+encodeURIComponent(base(f))+'.mp4';
+    v.dataset.poster=img.getAttribute('src');v.dataset.src='templates/previews/'+encodeURIComponent(base(f))+'.mp4';
     v.onerror=()=>v.remove();
     v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
     img.after(v);
@@ -1475,7 +1475,7 @@ const T=[
     const first=cards[0]||null;
     for(const [f,t] of items){
       const img=document.createElement('img'), n=document.createElement('div');
-      img.src=t.thumb; img.alt=t.name;
+      img.loading='lazy'; img.decoding='async'; img.src=t.thumb; img.alt=t.name;
       n.className='tname'; n.textContent=t.name;
       let card=SPOTS[f]&&find(SPOTS[f]), added=false;
       if(!card){
@@ -1629,7 +1629,6 @@ const T=[
   var after=orig.map(function(c){var k=c.cloneNode(true);k.setAttribute('aria-hidden','true');return k});
   before.forEach(function(k){track.insertBefore(k,orig[0])});
   after.forEach(function(k){track.appendChild(k)});
-  track.querySelectorAll('video').forEach(function(v){v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){})});
 
   function all(){return [].slice.call(track.querySelectorAll('.tg-card'))}
   function centerOf(c){
@@ -1679,6 +1678,13 @@ const T=[
   /* start on the first real template, with neighbours both sides */
   jump(n);
   setTimeout(function(){jump(n)},300);
+
+  /* the card in the middle starts loading at once, before the rest of the page */
+  var first=all()[n].querySelector('video');
+  if(first){
+    first.muted=true;first.preload='auto';first.src=first.dataset.src;
+    var p=first.play();if(p&&p.catch)p.catch(function(){});
+  }
 })();
 </script>
 
@@ -1749,38 +1755,42 @@ document.addEventListener('mousemove',e=>{
   a.classList.toggle('use-on',x>=0&&x<=w&&y>=0&&y<=h);
 });
 </script>
-<script>
+<script id="video-player">
+/* Card previews: download shortly before a card is reached, play while it is on screen. */
 (()=>{
-  const seen=new WeakSet(), vis=new Set();
-  const phone=matchMedia('(max-width:768px)');
-  let scrolling=false, timer;
-  const dist=v=>{const r=v.getBoundingClientRect();return Math.hypot(r.left+r.width/2-innerWidth/2, r.top+r.height/2-innerHeight/2);};
-  function update(){
-    let best=[];
-    if(phone.matches) best=[...vis];
-    document.querySelectorAll('video[data-src]').forEach(v=>{
-      const on=vis.has(v) && (!phone.matches || best.includes(v));
-      if(on){
-        if(!v.getAttribute('src')) v.src=v.dataset.src;
-        v.muted=true; if(v.paused) v.play().catch(()=>{});
-      } else {
-        if(!v.paused) v.pause();
-        if(!vis.has(v) && v.getAttribute('src')){v.removeAttribute('src');v.load();}
-      }
-    });
+  const seen=new WeakSet(), near=new Set(), vis=new Set(), video=new Map();
+  let ahead=false;
+  function load(v){
+    if(v.getAttribute('src')) return;
+    if(v.dataset.poster) v.poster=v.dataset.poster;
+    v.preload='auto'; v.src=v.dataset.src;
   }
-  const io=new IntersectionObserver(list=>{
-    list.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target));
-    update();
-  },{threshold:0.1});
+  const play=v=>{v.muted=true; if(v.paused) v.play().catch(()=>{});};
+  function update(box){
+    const v=video.get(box); if(!v||!v.isConnected) return;
+    if(vis.has(box)){load(v);play(v);return;}
+    if(!v.paused) v.pause();
+    if(near.has(box)){if(ahead) load(v);}
+    else if(v.getAttribute('src')){v.removeAttribute('src');v.load();}
+  }
+  const watch=(set,options)=>new IntersectionObserver(list=>list.forEach(e=>{
+    e.isIntersecting?set.add(e.target):set.delete(e.target); update(e.target);
+  }),options);
+  const nearIO=watch(near,{rootMargin:'700px 0px'}), visIO=watch(vis,{threshold:0.1});
+  /* the whole card is watched: phones skip the inside of cards that are off screen */
   const scan=()=>document.querySelectorAll('video[data-src]').forEach(v=>{
-    if(!seen.has(v)){seen.add(v);io.observe(v);}
+    if(seen.has(v)) return;
+    seen.add(v);
+    const box=v.closest('.tcard,.tg-card')||v.parentNode;
+    video.set(box,v); nearIO.observe(box); visIO.observe(box);
   });
-  addEventListener('scroll',()=>{
-    if(!scrolling){scrolling=true; if(phone.matches) update();}
-    clearTimeout(timer);
-    timer=setTimeout(()=>{scrolling=false;update();},200);
-  },{passive:true});
+  function startAhead(){ if(ahead) return; ahead=true; near.forEach(update); }
+  /* let the top card start first, then fetch the ones below */
+  document.addEventListener('playing',startAhead,true);
+  addEventListener('scroll',startAhead,{once:true,passive:true});
+  setTimeout(startAhead,3000);
+  /* phones in battery or data saver block autoplay until the first touch */
+  addEventListener('touchstart',()=>vis.forEach(box=>{const v=video.get(box); if(v){load(v);play(v);}}),{passive:true});
   new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
   scan();
 })();

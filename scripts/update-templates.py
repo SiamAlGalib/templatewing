@@ -14,7 +14,7 @@ for f in json.load(open('templates/index.json', encoding='utf-8')):
         if not os.path.exists(thumb):
             subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-y','-ss','1','-i',video,'-frames:v','1','-vf','scale=540:-2',thumb])
         if not os.path.exists(preview):
-            subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-y','-i',video,'-an','-vf','scale=540:-2','-c:v','libx264','-crf','24','-pix_fmt','yuv420p','-movflags','+faststart',preview])
+            subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-y','-i',video,'-an','-vf','scale=540:-2,fps=24','-c:v','libx264','-preset','veryslow','-crf','30','-pix_fmt','yuv420p','-movflags','+faststart',preview])
     src = t.get('thumb','')
     if not os.path.exists(thumb) and src.startswith('data:image') and ';base64,' in src:
         open('/tmp/thumb','wb').write(base64.b64decode(src.split(',',1)[1]))
