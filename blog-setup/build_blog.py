@@ -69,6 +69,39 @@ def with_picks(p):
     i = p['body'].find('<h2')
     return p['body'] + row if i < 0 else p['body'][:i] + row + p['body'][i:]
 
+TOC_CSS = '<style>.tw-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:48px;align-items:start}.tw-toc{position:sticky;top:96px;max-height:calc(100vh - 120px);overflow:auto;border-right:1px solid #e5e7eb;padding-right:16px;font-size:15px;line-height:1.4}.tw-toc summary{font-weight:800;cursor:pointer;margin-bottom:8px}.tw-toc a{display:block;padding:8px 10px;border-radius:8px;color:#334155;text-decoration:none}.tw-toc a:hover{background:#f1f5f9}.tw-toc a[aria-current=true]{background:#ede9fe;color:#5b21b6;font-weight:700}.tw-post h2[id]{scroll-margin-top:96px}@media(max-width:900px){.tw-layout{grid-template-columns:minmax(0,1fr);gap:8px}.tw-toc{position:static;max-height:none;border:1px solid #e5e7eb;border-radius:12px;padding:14px;background:#fff}}</style>'
+
+TOC_SCRIPT = """<script>
+(function(){
+  var box=document.querySelector('.tw-toc');if(!box)return;
+  var links=[].slice.call(box.querySelectorAll('a')),heads=links.map(function(a){return document.getElementById(a.hash.slice(1))});
+  var phone=matchMedia('(max-width:900px)');if(phone.matches)box.open=false;
+  function mark(){var i=0;heads.forEach(function(h,n){if(h.getBoundingClientRect().top<140)i=n});links.forEach(function(a,n){a.setAttribute('aria-current',n===i)})}
+  links.forEach(function(a){a.addEventListener('click',function(){if(phone.matches)box.open=false})});
+  addEventListener('scroll',mark,{passive:true});mark();
+})();
+</script>"""
+
+def with_toc(text):
+    """Puts a clickable topic menu beside the article."""
+    topics = []
+    def add_id(m):
+        name = re.sub(r'<[^>]+>', '', m.group(1))
+        anchor = re.sub(r'[^a-z0-9]+', '-', html.unescape(name).lower()).strip('-') or 'topic'
+        while anchor in [t[0] for t in topics]:
+            anchor += '-2'
+        topics.append((anchor, name))
+        return f'<h2 id="{anchor}">{m.group(1)}</h2>'
+    text = re.sub(r'<h2>(.*?)</h2>', add_id, text, flags=re.S)
+    if len(topics) < 2:
+        return f'<article class="tw-post">{text}'
+    links = ''.join(f'<a href="#{a}">{n}</a>' for a, n in topics)
+    return (f'{TOC_CSS}<div class="tw-layout"><details class="tw-toc" open><summary>In this article</summary>'
+            f'<nav aria-label="Topics">{links}</nav></details><article class="tw-post">{text}')
+
+def toc_end(text):
+    return '</div>' + TOC_SCRIPT if len(re.findall(r'<h2>', text)) >= 2 else ''
+
 os.makedirs('blog', exist_ok=True)
 for p in posts:
     ld = json.dumps({"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["title"],
@@ -79,7 +112,7 @@ for p in posts:
     body = f'''<script type="application/ld+json">{ld}</script><div class="tw-news"><div style="text-align:center;margin:24px 0 48px">
 <div class="tw-meta">{nice(p["date"])} · <a href="/blog/">{html.escape(p.get("category", "Guides"))}</a></div>
 <h1 class="tw-h1">{html.escape(p["title"])}</h1><p class="tw-intro">{html.escape(p["description"])}</p></div>
-<article class="tw-post">{with_picks(p)}<p><a class="tw-cta" href="/">Browse templates</a></p>{related(p)}</article></div>'''
+{with_toc(with_picks(p))}<p><a class="tw-cta" href="/">Browse templates</a></p>{related(p)}</article>{toc_end(with_picks(p))}</div>'''
     open(f'blog/{p["slug"]}.html', 'w', encoding='utf-8').write(page(p['title'], p['description'], f'/blog/{p["slug"]}', body, image=first_image(p), kind='article'))
 
 NEWS_CSS = '''<style>
