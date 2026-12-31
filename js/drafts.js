@@ -310,10 +310,10 @@ function buildFreshConcept(d, i) {
   return [photos, layers[0], backgrounds[preset%4]];
 }
 
-  ["Meme Check-In", "Humor & Memes", () => [
-    [P(540,930,820,1080,.35,{r:24,border:16})],
-    [T("ME TRYING",155,100,"#fff7e9",M,.1,"slide"),T("TO BE NORMAL",285,155,"#ffd36f",I,.5,"zoom"),T("the plot twist nobody asked for",1510,58,"#fff7e9",G,1.5,"fade"),T("ANYWAY 😂",1680,72,"#ffd36f",I,2.1,"pop"),E("🤣",160,540,120,2.5),E("💀",920,1370,110,2.8)],
-    "#342a48"], 8],
+DRAFTS.push(["Meme Check-In", "Humor & Memes", () => [
+  [P(540,930,820,1080,.35,{r:24,border:16})],
+  [T("ME TRYING",155,100,"#fff7e9",M,.1,"slide"),T("TO BE NORMAL",285,155,"#ffd36f",I,.5,"zoom"),T("the plot twist nobody asked for",1510,58,"#fff7e9",G,1.5,"fade"),T("ANYWAY 😂",1680,72,"#ffd36f",I,2.1,"pop"),E("🤣",160,540,120,2.5),E("💀",920,1370,110,2.8)],
+  "#342a48"], 8]);
 
 DRAFTS.push(...FRESH_CONCEPTS.map((d, i) => [d[0], d[1], () => buildFreshConcept(d, i), 8]));
 
