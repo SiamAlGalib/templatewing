@@ -82,8 +82,11 @@ function dayKey(now) {
 }
 
 function makeCode() {
+  // Rejection sampling avoids modulo bias across the one-million possible codes.
+  const range = 0x100000000;
+  const ceiling = Math.floor(range / 1000000) * 1000000;
   const values = new Uint32Array(1);
-  crypto.getRandomValues(values);
+  do { crypto.getRandomValues(values); } while (values[0] >= ceiling);
   return String(values[0] % 1000000).padStart(6, "0");
 }
 
