@@ -179,6 +179,7 @@ exports.requestSignupOtp = onRequest(
     const ipRef = db.collection("emailOtpIpLimits").doc(ipId);
     const dayKey = getDayKey(now);
 
+    let otpStored = false;
     try {
       await db.runTransaction(async transaction => {
         const [emailSnap, ipSnap] = await Promise.all([
@@ -220,6 +221,7 @@ exports.requestSignupOtp = onRequest(
           updatedAt: admin.firestore.FieldValue.serverTimestamp()
         });
       });
+      otpStored = true;
 
       await sendResendEmail(email, name, code);
       return res.status(200).json({
@@ -227,6 +229,7 @@ exports.requestSignupOtp = onRequest(
         message: "If this email can be registered, a verification code will arrive shortly."
       });
     } catch (error) {
+      if (otpStored) await emailRef.delete().catch(() => {});
       if (error.code === "cooldown") {
         return sendError(res, 429, "otp-cooldown", error.message, { retryAfter: error.retryAfter });
       }
@@ -305,13 +308,13 @@ exports.verifySignupOtp = onRequest(
         throw error;
       }
 
-      let validReferrer = "";
-      if (/^[A-Za-z0-9]{10,128}$/.test(referredBy) && referredBy !== user.uid) {
-        const referrerSnap = await db.collection("users").doc(referredBy).get();
-        if (referrerSnap.exists) validReferrer = referredBy;
-      }
-
       try {
+        let validReferrer = "";
+        if (/^[A-Za-z0-9]{10,128}$/.test(referredBy) && referredBy !== user.uid) {
+          const referrerSnap = await db.collection("users").doc(referredBy).get();
+          if (referrerSnap.exists) validReferrer = referredBy;
+        }
+
         await db.collection("users").doc(user.uid).set({
           email,
           displayName: name,
