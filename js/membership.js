@@ -176,7 +176,7 @@ export function friendlyError(e) {
 
 /* ---------- user document ---------- */
 
-async function ensureUserDoc(user, extra = {}) {
+export async function ensureUserDoc(user, extra = {}) {
   if (!user) throw new Error("User is not authenticated.");
 
   const ref = doc(db, "users", user.uid);
