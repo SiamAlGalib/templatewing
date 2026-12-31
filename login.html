@@ -11,8 +11,8 @@
 </head>
 <body class="m-page">
 <div class="m-wrap"><div class="m-card">
-  <h1 id="title">Welcome to TemplateWing</h1>
-  <p class="m-sub" id="sub">We'll email you a secure sign-in link. No password needed.</p>
+  <h1 id="title">Welcome back</h1>
+  <p class="m-sub" id="sub">Log in with your email and password.</p>
   <div class="m-tabs" id="tabs">
     <button id="tabLogin" class="on" type="button">Log in</button>
     <button id="tabSignup" type="button">Sign up</button>
@@ -22,26 +22,43 @@
     <label class="m-field" id="nameRow" hidden>
       <span>Full name</span><input id="name" autocomplete="name" maxlength="80">
     </label>
-    <label class="m-field" id="emailRow">
+    <label class="m-field">
       <span>Email address</span><input id="email" type="email" autocomplete="email" maxlength="254" required>
     </label>
-    <button class="m-btn" id="submit" type="submit">Email me a sign-in link</button>
+    <label class="m-field" id="passwordRow">
+      <span>Password</span><input id="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required>
+    </label>
+    <label class="m-field" id="otpRow" hidden>
+      <span>Six-digit email code</span><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6">
+    </label>
+    <button class="m-btn" id="submit" type="submit">Log in</button>
   </form>
-  <p class="m-sub" id="help" style="margin-top:14px">Open the email on this device and click the link to finish signing in. Check your spam folder if it doesn't arrive.</p>
+  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px">
+    <button class="m-link" id="forgot" type="button">Forgot password?</button>
+    <button class="m-link" id="resend" type="button" hidden>Resend code</button>
+  </div>
+  <p class="m-sub" id="help" style="margin-top:14px">New accounts are verified using a six-digit code sent to your email.</p>
+  <button class="m-link" id="legacyLink" type="button" style="display:block;margin:0 auto 14px">Use the older email sign-in link</button>
   <div class="m-or" id="or">or</div>
   <button class="m-btn m-alt" id="google" type="button">Continue with Google</button>
 </div></div>
 <script type="module">
 import {
   sendEmailSignInLink, completeEmailSignIn, isEmailSignInLink,
-  googleLogin, friendlyError, auth
+  googleLogin, friendlyError, auth, resetPassword
 } from "./js/membership.js";
+import {
+  passwordLogin, requestSignupOtp, completeSignupWithOtp
+} from "./js/email-otp.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { PATHS } from "./js/membership-config.js";
 
 const $ = id => document.getElementById(id);
 let mode = "login";
 let busy = false;
+let otpSent = false;
+let cooldownUntil = 0;
+let cooldownTimer = null;
 const emailLink = isEmailSignInLink();
 const next = new URLSearchParams(location.search).get("next");
 const go = () => location.href = (next && next.startsWith("/") && !next.startsWith("//")) ? next : PATHS.home;
@@ -55,47 +72,112 @@ function setBusy(value) {
   $("google").disabled=value;
   $("tabLogin").disabled=value;
   $("tabSignup").disabled=value;
+  $("forgot").disabled=value;
+}
+function clearCooldown() {
+  if(cooldownTimer) clearInterval(cooldownTimer);
+  cooldownTimer=null;
+  cooldownUntil=0;
+}
+function startCooldown(seconds=60) {
+  if(cooldownTimer) clearInterval(cooldownTimer);
+  cooldownUntil=Date.now()+Math.max(1,Number(seconds)||60)*1000;
+  $("resend").hidden=false;
+  const tick=()=>{
+    const left=Math.ceil((cooldownUntil-Date.now())/1000);
+    if(left<=0) {
+      clearInterval(cooldownTimer); cooldownTimer=null;
+      $("resend").disabled=busy; $("resend").textContent="Resend code";
+    } else {
+      $("resend").disabled=true; $("resend").textContent="Resend in "+left+"s";
+    }
+  };
+  tick();
+  cooldownTimer=setInterval(tick,1000);
 }
 function setMode(value) {
-  mode=value; say("");
+  mode=value; otpSent=false; clearCooldown(); say("");
   $("tabLogin").classList.toggle("on",value==="login");
   $("tabSignup").classList.toggle("on",value==="signup");
   $("nameRow").hidden=value!=="signup";
+  $("otpRow").hidden=true;
+  $("forgot").hidden=value!=="login";
+  $("resend").hidden=true;
+  $("legacyLink").hidden=value!=="login";
+  $("password").autocomplete=value==="login"?"current-password":"new-password";
   $("title").textContent=value==="login"?"Welcome back":"Create your account";
   $("sub").textContent=value==="login"
-    ?"Enter your email and we'll send you a secure sign-in link."
-    :"Enter your name and email. We'll send you a link to verify your email and create your account.";
-  $("submit").textContent="Email me a sign-in link";
-  $("help").hidden=false;
+    ?"Log in with your email and password."
+    :"Enter your name, email and password. We'll send a six-digit verification code.";
+  $("submit").textContent=value==="login"?"Log in":"Send verification code";
+  $("help").textContent=value==="login"
+    ?"Forgot your password? Request a secure password-reset email."
+    :"Your account is created only after your email code is verified.";
   $("google").hidden=false;
 }
-async function sendLink() {
+async function sendOtp() {
   const email=$("email").value.trim();
   const name=$("name").value.trim();
+  const password=$("password").value;
+  if(!name) return say("Please enter your name.");
   if(!email) return say("Enter your email address.");
-  if(mode==="signup"&&!name) return say("Please enter your name.");
+  if(password.length<8) return say("Use a password with at least 8 characters.");
   setBusy(true); say("");
   try {
-    await sendEmailSignInLink(email,name);
-    $("title").textContent="Check your email";
-    $("sub").textContent="We've sent a secure sign-in link to "+email+".";
-    $("form").hidden=true; $("tabs").hidden=true; $("google").hidden=true; $("or").hidden=true;
-    say("Email sent. Open the link in the same browser to finish signing in.",true);
-  } catch(error) { say(friendlyError(error)); }
+    await requestSignupOtp(email,name);
+    otpSent=true;
+    $("otpRow").hidden=false;
+    $("submit").textContent="Verify code and create account";
+    $("help").textContent="Enter the six-digit code sent to your email. It expires in 10 minutes.";
+    $("otp").focus();
+    startCooldown(60);
+    say("If this email can be registered, a verification code will arrive shortly.",true);
+  } catch(error) {
+    if(error.retryAfter) startCooldown(error.retryAfter);
+    say(error.message || friendlyError(error));
+  } finally { setBusy(false); }
+}
+async function resendOtp() {
+  if(busy || (cooldownUntil && Date.now()<cooldownUntil)) return;
+  setBusy(true); say("");
+  try {
+    await requestSignupOtp($("email").value.trim(),$("name").value.trim());
+    startCooldown(60);
+    say("A new code has been requested. Check your inbox and spam folder.",true);
+  } catch(error) {
+    if(error.retryAfter) startCooldown(error.retryAfter);
+    say(error.message || friendlyError(error));
+  } finally { setBusy(false); }
+}
+async function finishSignup() {
+  const code=$("otp").value.trim();
+  if(!/^\d{6}$/.test(code)) return say("Enter the six-digit code from your email.");
+  setBusy(true); say("");
+  try {
+    await completeSignupWithOtp({
+      email:$("email").value.trim(),
+      name:$("name").value.trim(),
+      password:$("password").value,
+      code
+    });
+    go();
+  } catch(error) { say(error.message || friendlyError(error)); }
   finally { setBusy(false); }
 }
-async function finishLink() {
-  let savedEmail="";
-  try { savedEmail=localStorage.getItem("tw_email_link")||""; } catch (_) {}
-  let savedName="";
-  try { savedName=localStorage.getItem("tw_email_link_name")||""; } catch (_) {}
+async function finishLegacyLink() {
+  let savedEmail="",savedName="";
+  try {
+    savedEmail=localStorage.getItem("tw_email_link")||"";
+    savedName=localStorage.getItem("tw_email_link_name")||"";
+  } catch (_) {}
   $("tabs").hidden=true; $("google").hidden=true; $("or").hidden=true;
+  $("forgot").hidden=true; $("legacyLink").hidden=true;
   $("title").textContent="Finish signing in";
   $("sub").textContent="Confirm the email address that received this sign-in link.";
-  $("help").textContent="For security, enter the same email address where you received the link.";
+  $("help").textContent="Enter the same email address where you received the link.";
   $("nameRow").hidden=false;
   $("name").value=savedName;
-  $("nameRow").querySelector("span").textContent="Your name (for new accounts)";
+  $("passwordRow").hidden=true;
   $("email").value=savedEmail;
   $("submit").textContent="Complete sign in";
   if(savedEmail) {
@@ -116,10 +198,43 @@ $("form").addEventListener("submit",async event=>{
     try { await completeEmailSignIn(email,$("name").value.trim()); go(); }
     catch(error) { say(friendlyError(error)); }
     finally { setBusy(false); }
-  } else {
-    await sendLink();
+    return;
   }
+  if(mode==="signup") {
+    if(!otpSent) await sendOtp();
+    else await finishSignup();
+    return;
+  }
+  const email=$("email").value.trim();
+  const password=$("password").value;
+  if(!email)return say("Enter your email address.");
+  if(!password)return say("Enter your password.");
+  setBusy(true); say("");
+  try { await passwordLogin(email,password); go(); }
+  catch(error) { say(friendlyError(error)); }
+  finally { setBusy(false); }
 });
+$("resend").onclick=resendOtp;
+$("forgot").onclick=async()=>{
+  const email=$("email").value.trim();
+  if(!email)return say("Enter your email address first.");
+  setBusy(true); say("");
+  try {
+    await resetPassword(email);
+    say("If an account exists for this email, a password reset email has been sent.",true);
+  } catch(error) { say(friendlyError(error)); }
+  finally { setBusy(false); }
+};
+$("legacyLink").onclick=async()=>{
+  const email=$("email").value.trim();
+  if(!email)return say("Enter your email address first.");
+  setBusy(true); say("");
+  try {
+    await sendEmailSignInLink(email);
+    say("A sign-in link has been requested. Open it to continue.",true);
+  } catch(error) { say(friendlyError(error)); }
+  finally { setBusy(false); }
+};
 $("google").onclick=async()=>{
   if(busy)return;
   setBusy(true); say("");
@@ -128,7 +243,7 @@ $("google").onclick=async()=>{
   finally { setBusy(false); }
 };
 if(location.hash==="#signup")setMode("signup");
-if(emailLink)finishLink();
+if(emailLink)finishLegacyLink();
 onAuthStateChanged(auth,user=>{if(user&&!emailLink)go();});
 </script>
 </body>
