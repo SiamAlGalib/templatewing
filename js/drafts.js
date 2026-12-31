@@ -310,7 +310,41 @@ function buildFreshConcept(d, i) {
   return [photos, layers[0], backgrounds[preset%4]];
 }
 
+  ["Meme Check-In", "Humor & Memes", () => [
+    [P(540,930,820,1080,.35,{r:24,border:16})],
+    [T("ME TRYING",155,100,"#fff7e9",M,.1,"slide"),T("TO BE NORMAL",285,155,"#ffd36f",I,.5,"zoom"),T("the plot twist nobody asked for",1510,58,"#fff7e9",G,1.5,"fade"),T("ANYWAY 😂",1680,72,"#ffd36f",I,2.1,"pop"),E("🤣",160,540,120,2.5),E("💀",920,1370,110,2.8)],
+    "#342a48"], 8],
+
 DRAFTS.push(...FRESH_CONCEPTS.map((d, i) => [d[0], d[1], () => buildFreshConcept(d, i), 8]));
+
+// Put the ten requested high-frequency social-story themes first. Keep every
+// uniquely named concept after them, and discard exact duplicate draft titles.
+const PRIORITY_DRAFTS = [
+  "Coffee Journal",
+  "Fresh From The Kitchen",
+  "Fashion Lookbook",
+  "Postcard From Somewhere",
+  "Meme Check-In",
+  "Training Log",
+  "Behind The Scenes",
+  "Your Turn To Choose",
+  "Keep Going",
+  "48 Hour Flash"
+];
+const uniqueDrafts = [];
+const seenDraftTitles = new Set();
+for (const draft of DRAFTS) {
+  const key = String(draft[0] || "").trim().toLowerCase().replace(/\\s+/g, " ");
+  if (!key || seenDraftTitles.has(key)) continue;
+  seenDraftTitles.add(key);
+  uniqueDrafts.push(draft);
+}
+const draftByTitle = new Map(uniqueDrafts.map(draft => [draft[0], draft]));
+const priorityDrafts = PRIORITY_DRAFTS.map(title => draftByTitle.get(title)).filter(Boolean);
+const priorityTitles = new Set(priorityDrafts.map(draft => draft[0]));
+DRAFTS.splice(0, DRAFTS.length, ...priorityDrafts,
+  ...uniqueDrafts.filter(draft => !priorityTitles.has(draft[0])));
+
 
 let current = null;
 function openDraft(i) {
