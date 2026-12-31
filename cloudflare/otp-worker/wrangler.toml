@@ -1,0 +1,12 @@
+name = "templatewing-email-otp"
+main = "src/index.js"
+compatibility_date = "2026-12-31"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "templatewing-email-otp"
+database_id = "REPLACE_AFTER_CREATING_D1_DATABASE"
+
+[vars]
+ALLOWED_ORIGINS = "https://templatewing.com,https://www.templatewing.com"
+MAIL_FROM = "TemplateWing <no-reply@templatewing.com>"
