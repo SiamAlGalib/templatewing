@@ -5,7 +5,7 @@ SITE = 'https://www.templatewing.com'
 src = open('instagram-story-templates.html', encoding='utf-8').read()
 
 styles = ''.join(re.findall(r'<style.*?</style>', src, re.S))
-extra = '<style>.tw-news{max-width:1040px;margin:auto}.tw-post li{margin-bottom:8px}.tw-related-posts{margin-top:56px;border-top:1px solid #e5e7eb;padding-top:24px}.tw-news header{text-align:center;margin:24px 0 48px}.tw-meta{font-size:14px;color:#64748b}.tw-news .tw-h1{margin:16px auto}.tw-post{line-height:1.8;font-size:18px;color:#1f2937}.tw-post h2{margin-top:44px;letter-spacing:-.02em}.tw-post a{color:inherit;text-decoration:underline}.tw-post a.tw-cta{color:#fff;text-decoration:none}.tw-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 24px}.tw-list a{text-decoration:none}.tw-list strong{display:block;font-size:17px;line-height:1.45;margin:10px 0}.tw-cover{display:flex;gap:8px;justify-content:center;align-items:center;aspect-ratio:16/9;border-radius:8px;border:1px solid #e5e7eb;background:#f8fafc;overflow:hidden;margin-bottom:16px}.tw-cover.full{background:linear-gradient(135deg,#ede9fe,#fce7f3)}.tw-cover img{height:86%;width:auto;border-radius:6px}.tw-cover img:only-child{width:100%;height:100%;object-fit:cover;border-radius:0}.tw-cat{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#64748b}@media(max-width:900px){.tw-list{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.tw-list{grid-template-columns:1fr}}.tw-post .tw-picks{grid-template-columns:repeat(3,minmax(0,1fr));margin:32px 0 8px;line-height:1.4}.tw-post a.tw-card{text-decoration:none}.tw-picks .tw-card img{height:auto;aspect-ratio:9/16}@media(max-width:560px){.tw-post .tw-picks{gap:8px}.tw-picks .tw-card img{aspect-ratio:9/16}.tw-picks .tw-card{border-radius:10px}.tw-picks .tw-card span{padding:8px;font-size:12px}}</style>'
+extra = '<style>.tw-news{margin:auto}.tw-post li{margin-bottom:8px}.tw-related-posts{margin-top:56px;border-top:1px solid #e5e7eb;padding-top:24px}.tw-news header{text-align:center;margin:24px 0 48px}.tw-meta{font-size:14px;color:#64748b}.tw-news .tw-h1{margin:16px auto}.tw-post{line-height:1.8;font-size:18px;color:#1f2937}.tw-post h2{margin-top:44px;letter-spacing:-.02em}.tw-post a{color:inherit;text-decoration:underline}.tw-post a.tw-cta{color:#fff;text-decoration:none}.tw-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 24px}.tw-list a{text-decoration:none}.tw-list strong{display:block;font-size:17px;line-height:1.45;margin:10px 0}.tw-cover{display:flex;gap:8px;justify-content:center;align-items:center;aspect-ratio:16/9;border-radius:8px;border:1px solid #e5e7eb;background:#f8fafc;overflow:hidden;margin-bottom:16px}.tw-cover.full{background:linear-gradient(135deg,#ede9fe,#fce7f3)}.tw-cover img{height:86%;width:auto;border-radius:6px}.tw-cover img:only-child{width:100%;height:100%;object-fit:cover;border-radius:0}.tw-cat{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#64748b}@media(max-width:900px){.tw-list{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.tw-list{grid-template-columns:1fr}}.tw-post .tw-picks{grid-template-columns:repeat(3,minmax(0,1fr));margin:32px 0 8px;line-height:1.4}.tw-post a.tw-card{text-decoration:none}.tw-picks .tw-card img{height:auto;aspect-ratio:9/16}@media(max-width:1023px){html body .tw-post .tw-picks{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:560px){.tw-post .tw-picks{gap:8px}.tw-picks .tw-card img{aspect-ratio:9/16}.tw-picks .tw-card{border-radius:10px}.tw-picks .tw-card span{padding:8px;font-size:12px}}</style>'
 
 def nice(d):
     d = datetime.date.fromisoformat(d)
@@ -51,9 +51,14 @@ def related(p):
 META = json.load(open('templates/meta.json', encoding='utf-8'))
 
 def with_picks(p):
-    """Adds the post's three templates (from its image line) as cards before the first heading."""
+    """Adds the post's templates (from its image line, plus one more) as cards before the first heading."""
     cards = ''
-    for thumb in [x.strip() for x in p.get('image', '').split(',') if x.strip()][:3]:
+    thumbs = [x.strip() for x in p.get('image', '').split(',') if x.strip()][:3]
+    if thumbs:
+        # a fourth card fills the row on wide screens, like the home page
+        extras = [f'/templates/thumbs/{n}.webp' for n in ('good-memories', 'graduation', 'eid-mubarak', 'nature')]
+        thumbs.append(next(x for x in extras if x not in thumbs))
+    for thumb in thumbs:
         slug = os.path.splitext(os.path.basename(thumb))[0]
         name = html.escape(META[slug + '.json']['name'])
         cards += (f'<a class="tw-card" href="/editor.html?t={slug}.json"><img src="{html.escape(thumb)}" '
