@@ -114,6 +114,27 @@ async function sendEmail(env, email, name, code) {
   if (!response.ok) throw new Error("Email provider rejected the message (" + response.status + ").");
 }
 
+async function reserveLimit(env, key, day, now, maxCount, cooldownSeconds = 0) {
+  return env.DB.prepare(`INSERT INTO rate_limits (limit_key, day_key, request_count, last_sent_at)
+    VALUES (?, ?, 1, ?)
+    ON CONFLICT(limit_key) DO UPDATE SET
+      day_key = excluded.day_key,
+      request_count = CASE
+        WHEN rate_limits.day_key = excluded.day_key THEN rate_limits.request_count + 1
+        ELSE 1
+      END,
+      last_sent_at = excluded.last_sent_at
+    WHERE
+      (rate_limits.day_key != excluded.day_key OR rate_limits.request_count < ?)
+      AND (
+        ? = 0 OR rate_limits.day_key != excluded.day_key
+        OR rate_limits.last_sent_at <= excluded.last_sent_at - ?
+      )
+    RETURNING request_count`)
+    .bind(key, day, now, maxCount, cooldownSeconds, cooldownSeconds)
+    .first();
+}
+
 async function requestOtp(req, env, origin) {
   let body;
   try { body = await req.json(); } catch { return json({ error: { message: "Invalid request." } }, 400, origin); }
@@ -131,47 +152,43 @@ async function requestOtp(req, env, origin) {
   const emailLimitKey = "email:" + emailHash;
   const ipLimitKey = "ip:" + ipHash;
 
-  const [emailLimit, ipLimit] = await Promise.all([
-    env.DB.prepare("SELECT * FROM rate_limits WHERE limit_key = ?").bind(emailLimitKey).first(),
-    env.DB.prepare("SELECT * FROM rate_limits WHERE limit_key = ?").bind(ipLimitKey).first()
-  ]);
+  const emailLimitKey = "email:" + emailHash;
+  const ipLimitKey = "ip:" + ipHash;
 
-  const emailCount = emailLimit?.day_key === day ? Number(emailLimit.request_count) : 0;
-  const ipCount = ipLimit?.day_key === day ? Number(ipLimit.request_count) : 0;
-  const lastSent = Number(emailLimit?.last_sent_at || 0);
-
-  if (now - lastSent < RESEND_COOLDOWN_SECONDS) {
-    return json({ error: { code: "otp-cooldown", message: "Please wait before requesting another code.", retryAfter: RESEND_COOLDOWN_SECONDS - (now - lastSent) } }, 429, origin);
-  }
-  if (emailCount >= EMAIL_DAILY_LIMIT || ipCount >= IP_DAILY_LIMIT) {
+  const emailReservation = await reserveLimit(
+    env, emailLimitKey, day, now, EMAIL_DAILY_LIMIT, RESEND_COOLDOWN_SECONDS
+  );
+  if (!emailReservation) {
+    const previous = await env.DB.prepare("SELECT * FROM rate_limits WHERE limit_key = ?")
+      .bind(emailLimitKey).first();
+    if (previous?.day_key === day && now - Number(previous.last_sent_at || 0) < RESEND_COOLDOWN_SECONDS) {
+      return json({
+        error: {
+          code: "otp-cooldown",
+          message: "Please wait before requesting another code.",
+          retryAfter: RESEND_COOLDOWN_SECONDS - (now - Number(previous.last_sent_at || 0))
+        }
+      }, 429, origin);
+    }
     return json({ error: { code: "otp-rate-limited", message: "Too many code requests. Try again tomorrow." } }, 429, origin);
+  }
+
+  const ipReservation = await reserveLimit(env, ipLimitKey, day, now, IP_DAILY_LIMIT);
+  if (!ipReservation) {
+    return json({ error: { code: "otp-rate-limited", message: "Too many code requests from this network. Try again tomorrow." } }, 429, origin);
   }
 
   const code = makeCode();
   const codeHash = await hmac(env.OTP_HMAC_SECRET, "otp:" + email + ":" + code);
-  const statements = [
-    env.DB.prepare(`INSERT INTO rate_limits (limit_key, day_key, request_count, last_sent_at)
-      VALUES (?, ?, 1, ?)
-      ON CONFLICT(limit_key) DO UPDATE SET
-        day_key = excluded.day_key,
-        request_count = CASE WHEN rate_limits.day_key = excluded.day_key THEN rate_limits.request_count + 1 ELSE 1 END,
-        last_sent_at = excluded.last_sent_at`).bind(emailLimitKey, day, now),
-    env.DB.prepare(`INSERT INTO rate_limits (limit_key, day_key, request_count, last_sent_at)
-      VALUES (?, ?, 1, ?)
-      ON CONFLICT(limit_key) DO UPDATE SET
-        day_key = excluded.day_key,
-        request_count = CASE WHEN rate_limits.day_key = excluded.day_key THEN rate_limits.request_count + 1 ELSE 1 END,
-        last_sent_at = excluded.last_sent_at`).bind(ipLimitKey, day, now),
-    env.DB.prepare(`INSERT INTO otp_codes (email_hash, code_hash, expires_at, attempts, consumed, last_sent_at)
-      VALUES (?, ?, ?, 0, 0, ?)
-      ON CONFLICT(email_hash) DO UPDATE SET
-        code_hash = excluded.code_hash,
-        expires_at = excluded.expires_at,
-        attempts = 0,
-        consumed = 0,
-        last_sent_at = excluded.last_sent_at`).bind(emailHash, codeHash, now + OTP_TTL_SECONDS, now)
-  ];
-  await env.DB.batch(statements);
+  await env.DB.prepare(`INSERT INTO otp_codes (email_hash, code_hash, expires_at, attempts, consumed, last_sent_at)
+    VALUES (?, ?, ?, 0, 0, ?)
+    ON CONFLICT(email_hash) DO UPDATE SET
+      code_hash = excluded.code_hash,
+      expires_at = excluded.expires_at,
+      attempts = 0,
+      consumed = 0,
+      last_sent_at = excluded.last_sent_at`)
+    .bind(emailHash, codeHash, now + OTP_TTL_SECONDS, now).run();
 
   try {
     await sendEmail(env, email, name, code);
