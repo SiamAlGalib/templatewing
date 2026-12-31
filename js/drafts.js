@@ -57,9 +57,9 @@ const DRAFTS = [
     [T("DON'T",430,100,"#a9c6ff",M,.1,"slide"),T("STOP",590,220,"#ffffff",I,.5,"zoom"),T("when it gets hard.",820,76,"#dce7ff",G,1.1,"fade"),T("KEEP SHOWING UP.",1120,70,"#8eafff",I,1.7,"pop"),T("YOUR FUTURE SELF IS WATCHING",1570,38,"#c9d8ff",M,2.3,"slide"),E("✦",160,330,95,2.7),E("✦",920,1380,130,3)],
     "linear-gradient(145deg, #101a39, #354c83)"], 8],
   ["Fresh From The Kitchen", "Food", () => [
-    [P(540,940,800,960,.4,{r:30,border:16})],
-    [T("FRESH",170,120,"#fff2d9",I,.1,"zoom"),T("& delicious",320,140,"#ffc982",S,.5,"slide"),T("TODAY'S LITTLE JOY",1570,55,"#fff2d9",M,1.5,"fade"),T("made to be shared",1680,65,"#ffc982",G,2,"zoom"),E("🍋",150,520,100,2.4),E("🍓",930,520,105,2.7)],
-    "#633324"], 8],
+    [P(540,930,900,1280,.25,{r:12,frame:true})],
+    [T("THE DAILY",170,68,"#f8f1dc",M,.1,"slide"),T("fresh kitchen",275,145,"#f0c78d",S,.5,"zoom"),T("GOOD FOOD • GOOD MOOD",1580,48,"#f8f1dc",M,1.2,"fade"),T("simple ingredients, happy moments",1705,43,"#f0c78d",G,1.8,"slide"),T("MADE WITH LOVE",1850,32,"#f8f1dc",M,2.2,"fade"),E("🍋",145,460,92,2.4),E("🌿",930,480,90,2.7),E("✦",165,1640,54,3)],
+    "#294638"], 8],
   ["Training Log", "Fitness", () => [
     [P(540,960,700,1120,.3,{r:18,border:12}),P(880,480,230,300,1.2,{r:16,frame:true})],
     [T("DAY",150,65,"#d5ffe8",M,.1,"slide"),T("ONE",260,190,"#ffffff",I,.5,"zoom"),T("STRONGER THAN YESTERDAY",1550,52,"#d5ffe8",A,1.5,"fade"),T("REPEAT.",1670,95,"#ffffff",I,2.1,"pop"),E("⚡",160,540,115,2.5)],
