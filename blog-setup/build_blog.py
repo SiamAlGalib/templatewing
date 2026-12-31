@@ -20,7 +20,7 @@ def page(title, desc, path, body, top='', image='/apple-touch-icon.png', kind='w
     t, d = html.escape(title), html.escape(desc)
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{t} | TemplateWing</title><meta name="description" content="{d}">
+<title>{t}{"" if "TemplateWing" in title else " | TemplateWing"}</title><meta name="description" content="{d}">
 <link rel="canonical" href="{SITE}{path}"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{SITE}{path}">
 <meta property="og:type" content="{kind}"><meta property="og:site_name" content="TemplateWing"><meta property="og:image" content="{SITE}{image}"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
