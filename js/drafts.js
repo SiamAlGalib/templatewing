@@ -315,6 +315,13 @@ DRAFTS.push(["Meme Check-In", "Humor & Memes", () => [
   [T("ME TRYING",155,100,"#fff7e9",M,.1,"slide"),T("TO BE NORMAL",285,155,"#ffd36f",I,.5,"zoom"),T("the plot twist nobody asked for",1510,58,"#fff7e9",G,1.5,"fade"),T("ANYWAY 😂",1680,72,"#ffd36f",I,2.1,"pop"),E("🤣",160,540,120,2.5),E("💀",920,1370,110,2.8)],
   "#342a48"], 8]);
 
+
+DRAFTS.push(["Top 3 Winners Announcement", "Winner Announcement", () => [
+  [P(540,930,820,1080,.35,{r:24,border:16})],
+  [T("THE RESULTS ARE IN",145,95,"#fff7e9",M,.1,"slide"),T("TOP 3 WINNERS",285,155,"#ffd36f",I,.5,"zoom"),E("🏆",850,330,190,1.1),E("🥇",360,770,145,1.4),E("🥈",850,850,130,1.7),E("🥉",1340,920,120,2),T("1ST PLACE",530,85,"#ffd36f",M,2.2,"pop"),T("2ND PLACE",1010,85,"#e5e7eb",M,2.4,"fade"),T("3RD PLACE",1490,85,"#e9a875",M,2.6,"fade"),T("CONGRATULATIONS!",1690,72,"#fff7e9",G,3,"zoom"),T("YOU MADE IT HAPPEN",1850,52,"#ffd36f",I,3.4,"fade")],
+  "#21183d"], 8]);
+
+
 DRAFTS.push(...FRESH_CONCEPTS.map((d, i) => [d[0], d[1], () => buildFreshConcept(d, i), 8]));
 
 // Put the ten requested high-frequency social-story themes first. Keep every
