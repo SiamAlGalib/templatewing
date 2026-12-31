@@ -17,9 +17,9 @@ const DRAFTS = [
     [T("A DAY",190,76,"#fff4dc",M,.1,"slide"),T("to celebrate",330,158,"#ffd58c",S,.5,"zoom"),T("YOU MAKE LIFE BRIGHTER",1570,48,"#fff4dc",A,1.5,"fade"),T("HAPPY BIRTHDAY",1690,72,"#ffffff",I,2.1,"pop"),E("🎂",155,480,120,1.8),E("✨",925,600,100,2.3),E("♡",170,1450,100,2.6)],
     "linear-gradient(135deg, #35133f, #a33d65)"], 8],
   ["Coffee Journal", "Lifestyle", () => [
-    [P(300,760,390,620,.3,{r:24,frame:true}),P(780,760,390,620,.7,{r:24,frame:true}),P(540,1390,650,430,1.1,{r:28})],
-    [T("SUNDAY",170,68,"#56382b",M,.1,"slide"),T("slowdown",300,150,"#8b5c43",S,.5,"zoom"),T("coffee • pages • quiet",1770,52,"#76503c",G,1.7,"fade"),E("☕",890,380,115,2.1),E("✦",150,1250,90,2.4)],
-    "#eee0cf"], 8],
+    [P(540,930,900,1510,.25,{r:10,frame:true})],
+    [T("MONDAY MOOD",245,70,"#fff7e9",M,.1,"slide"),T("Coffee & relaxation",335,46,"#f2d8bd",G,.45,"fade"),T("a little pause for yourself",1650,48,"#f2d8bd",S,1.1,"fade"),T("SIP • PAUSE • REPEAT",1815,34,"#f7e8d7",M,1.7,"slide"),E("☕",900,520,112,2.1),E("✦",170,330,62,2.4),E("♡",910,1770,62,2.7)],
+    "#4a2d25"], 8],
   ["Postcard From Somewhere", "Travel", () => [
     [P(540,920,820,1220,.3,{r:22,border:16})],
     [T("GREETINGS",170,70,"#ffffff",M,.1,"slide"),T("from",300,92,"#fff0c7",G,.5,"fade"),T("PARADISE",430,150,"#ffffff",I,.9,"zoom"),T("wish you were here",1630,72,"#ffffff",S,1.7,"slide"),T("24° 48' N  •  90° 24' E",1760,34,"#fff0c7",M,2.2,"fade"),E("✈️",900,570,110,2.5)],
