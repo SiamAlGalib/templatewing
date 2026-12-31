@@ -1,0 +1,283 @@
+const OTP_TTL_SECONDS = 600;
+const RESEND_COOLDOWN_SECONDS = 60;
+const EMAIL_DAILY_LIMIT = 5;
+const IP_DAILY_LIMIT = 20;
+const MAX_ATTEMPTS = 5;
+
+function json(data, status = 200, origin = "") {
+  const headers = {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "Vary": "Origin"
+  };
+  if (origin) headers["Access-Control-Allow-Origin"] = origin;
+  return new Response(JSON.stringify(data), { status, headers });
+}
+
+function allowedOrigins(env) {
+  return String(env.ALLOWED_ORIGINS || "")
+    .split(",").map(x => x.trim()).filter(Boolean);
+}
+
+function cors(req, env) {
+  const origin = req.headers.get("Origin") || "";
+  const allowed = allowedOrigins(env);
+  if (req.method === "OPTIONS") {
+    if (!allowed.includes(origin)) return new Response(null, { status: 403 });
+    return new Response(null, {
+      status: 204,
+      headers: {
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type",
+        "Access-Control-Max-Age": "3600",
+        "Vary": "Origin"
+      }
+    });
+  }
+  if (!allowed.includes(origin)) return null;
+  return origin;
+}
+
+function normalizeEmail(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+function validEmail(email) {
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function validName(name) {
+  return typeof name === "string" && name.trim().length > 0 && name.trim().length <= 80;
+}
+
+function validPassword(password) {
+  return typeof password === "string" && password.length >= 8 && password.length <= 128;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
+}
+
+function hex(bytes) {
+  return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function sha256(value) {
+  return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+}
+
+async function hmac(secret, value) {
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+  return hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)));
+}
+
+function dayKey(now) {
+  return new Date(now * 1000).toISOString().slice(0, 10);
+}
+
+function makeCode() {
+  const values = new Uint32Array(1);
+  crypto.getRandomValues(values);
+  return String(values[0] % 1000000).padStart(6, "0");
+}
+
+async function sendEmail(env, email, name, code) {
+  const safeName = escapeHtml(name);
+  const html = `<!doctype html><html><body style="margin:0;padding:32px 12px;background:#f1f5f9;font-family:Arial,sans-serif;color:#0f172a">
+  <div style="max-width:480px;margin:auto;padding:32px;background:#fff;border:1px solid #e2e8f0;border-radius:16px">
+  <p style="font-size:13px;font-weight:700;letter-spacing:2px;color:#4f46e5">TEMPLATEWING</p>
+  <h1 style="font-size:24px">Verify your email</h1>
+  <p>Hi ${safeName}, use this six-digit code to create your TemplateWing account.</p>
+  <div style="margin:28px 0;padding:18px;text-align:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;font-size:34px;font-weight:800;letter-spacing:9px">${code}</div>
+  <p style="color:#64748b;font-size:13px">This code expires in 10 minutes. If you didn't request it, ignore this email.</p>
+  </div></body></html>`;
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + env.RESEND_API_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      from: env.MAIL_FROM || "TemplateWing <no-reply@templatewing.com>",
+      to: [email],
+      subject: "Your TemplateWing verification code",
+      html,
+      text: `Hi ${name}, your TemplateWing verification code is ${code}. It expires in 10 minutes.`
+    })
+  });
+  if (!response.ok) throw new Error("Email provider rejected the message (" + response.status + ").");
+}
+
+async function requestOtp(req, env, origin) {
+  let body;
+  try { body = await req.json(); } catch { return json({ error: { message: "Invalid request." } }, 400, origin); }
+
+  const email = normalizeEmail(body.email);
+  const name = String(body.name || "").trim();
+  if (!validEmail(email)) return json({ error: { message: "Enter a valid email address." } }, 400, origin);
+  if (!validName(name)) return json({ error: { message: "Enter your name." } }, 400, origin);
+
+  const now = Math.floor(Date.now() / 1000);
+  const day = dayKey(now);
+  const ip = req.headers.get("CF-Connecting-IP") || "unknown";
+  const emailHash = await sha256(email);
+  const ipHash = await hmac(env.OTP_HMAC_SECRET, "ip:" + ip);
+  const emailLimitKey = "email:" + emailHash;
+  const ipLimitKey = "ip:" + ipHash;
+
+  const [emailLimit, ipLimit] = await Promise.all([
+    env.DB.prepare("SELECT * FROM rate_limits WHERE limit_key = ?").bind(emailLimitKey).first(),
+    env.DB.prepare("SELECT * FROM rate_limits WHERE limit_key = ?").bind(ipLimitKey).first()
+  ]);
+
+  const emailCount = emailLimit?.day_key === day ? Number(emailLimit.request_count) : 0;
+  const ipCount = ipLimit?.day_key === day ? Number(ipLimit.request_count) : 0;
+  const lastSent = Number(emailLimit?.last_sent_at || 0);
+
+  if (now - lastSent < RESEND_COOLDOWN_SECONDS) {
+    return json({ error: { code: "otp-cooldown", message: "Please wait before requesting another code.", retryAfter: RESEND_COOLDOWN_SECONDS - (now - lastSent) } }, 429, origin);
+  }
+  if (emailCount >= EMAIL_DAILY_LIMIT || ipCount >= IP_DAILY_LIMIT) {
+    return json({ error: { code: "otp-rate-limited", message: "Too many code requests. Try again tomorrow." } }, 429, origin);
+  }
+
+  const code = makeCode();
+  const codeHash = await hmac(env.OTP_HMAC_SECRET, "otp:" + email + ":" + code);
+  const statements = [
+    env.DB.prepare(`INSERT INTO rate_limits (limit_key, day_key, request_count, last_sent_at)
+      VALUES (?, ?, 1, ?)
+      ON CONFLICT(limit_key) DO UPDATE SET
+        day_key = excluded.day_key,
+        request_count = CASE WHEN rate_limits.day_key = excluded.day_key THEN rate_limits.request_count + 1 ELSE 1 END,
+        last_sent_at = excluded.last_sent_at`).bind(emailLimitKey, day, now),
+    env.DB.prepare(`INSERT INTO rate_limits (limit_key, day_key, request_count, last_sent_at)
+      VALUES (?, ?, 1, ?)
+      ON CONFLICT(limit_key) DO UPDATE SET
+        day_key = excluded.day_key,
+        request_count = CASE WHEN rate_limits.day_key = excluded.day_key THEN rate_limits.request_count + 1 ELSE 1 END,
+        last_sent_at = excluded.last_sent_at`).bind(ipLimitKey, day, now),
+    env.DB.prepare(`INSERT INTO otp_codes (email_hash, code_hash, expires_at, attempts, consumed, last_sent_at)
+      VALUES (?, ?, ?, 0, 0, ?)
+      ON CONFLICT(email_hash) DO UPDATE SET
+        code_hash = excluded.code_hash,
+        expires_at = excluded.expires_at,
+        attempts = 0,
+        consumed = 0,
+        last_sent_at = excluded.last_sent_at`).bind(emailHash, codeHash, now + OTP_TTL_SECONDS, now)
+  ];
+  await env.DB.batch(statements);
+
+  try {
+    await sendEmail(env, email, name, code);
+  } catch (error) {
+    await env.DB.prepare("DELETE FROM otp_codes WHERE email_hash = ?").bind(emailHash).run();
+    console.error("OTP email delivery failed", error.message);
+    return json({ error: { message: "We couldn't send your code. Please try again later." } }, 502, origin);
+  }
+
+  return json({ ok: true, message: "If this email can be registered, a verification code will arrive shortly." }, 200, origin);
+}
+
+async function verifyOtp(req, env, origin) {
+  let body;
+  try { body = await req.json(); } catch { return json({ error: { message: "Invalid request." } }, 400, origin); }
+
+  const email = normalizeEmail(body.email);
+  const name = String(body.name || "").trim();
+  const password = body.password;
+  const code = String(body.code || "").trim();
+  if (!validEmail(email)) return json({ error: { message: "Enter a valid email address." } }, 400, origin);
+  if (!validName(name)) return json({ error: { message: "Enter your name." } }, 400, origin);
+  if (!validPassword(password)) return json({ error: { message: "Use a password between 8 and 128 characters." } }, 400, origin);
+  if (!/^\d{6}$/.test(code)) return json({ error: { message: "Enter the six-digit code." } }, 400, origin);
+
+  const emailHash = await sha256(email);
+  const stored = await env.DB.prepare("SELECT * FROM otp_codes WHERE email_hash = ?").bind(emailHash).first();
+  const now = Math.floor(Date.now() / 1000);
+  if (!stored || stored.consumed || stored.expires_at < now) {
+    return json({ error: { message: "Your code is missing or expired. Request a new code." } }, 400, origin);
+  }
+  if (stored.attempts >= MAX_ATTEMPTS) {
+    return json({ error: { message: "Too many incorrect attempts. Request a new code." } }, 429, origin);
+  }
+
+  const submittedHash = await hmac(env.OTP_HMAC_SECRET, "otp:" + email + ":" + code);
+  if (submittedHash !== stored.code_hash) {
+    await env.DB.prepare(`UPDATE otp_codes SET attempts = attempts + 1
+      WHERE email_hash = ? AND consumed = 0 AND expires_at >= ? AND attempts < ?`)
+      .bind(emailHash, now, MAX_ATTEMPTS).run();
+    return json({ error: { message: "That code is incorrect. Check it and try again." } }, 400, origin);
+  }
+
+  const consume = await env.DB.prepare(`UPDATE otp_codes SET consumed = 1
+    WHERE email_hash = ? AND code_hash = ? AND consumed = 0 AND expires_at >= ? AND attempts < ?
+    RETURNING email_hash`).bind(emailHash, submittedHash, now, MAX_ATTEMPTS).first();
+  if (!consume) return json({ error: { message: "This code has expired or has already been used. Request a new code." } }, 400, origin);
+
+  // Create the Firebase account only after the one-time code is consumed.
+  // Password is forwarded over HTTPS and is never stored or logged by this Worker.
+  const signupResponse = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + encodeURIComponent(env.FIREBASE_API_KEY), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password, returnSecureToken: true })
+  });
+  const signupData = await signupResponse.json().catch(() => ({}));
+  if (!signupResponse.ok) {
+    if (signupData?.error?.message === "EMAIL_EXISTS") {
+      return json({ error: { code: "email-already-in-use", message: "An account already exists with this email. Please log in." } }, 409, origin);
+    }
+    if (signupData?.error?.message === "WEAK_PASSWORD : Password should be at least 6 characters") {
+      return json({ error: { code: "weak-password", message: "Choose a stronger password." } }, 400, origin);
+    }
+    console.error("Firebase account creation failed", signupData?.error?.message || "unknown");
+    return json({ error: { message: "We couldn't create your account. Please try again." } }, 502, origin);
+  }
+
+  const updateResponse = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:update?key=" + encodeURIComponent(env.FIREBASE_API_KEY), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      idToken: signupData.idToken,
+      displayName: name,
+      emailVerified: true,
+      returnSecureToken: true
+    })
+  });
+  if (!updateResponse.ok) {
+    // The account was created, but verification-state update failed.
+    // Keep it unverified; the user can request a standard Firebase verification email.
+    console.error("Firebase email verification flag update failed");
+    return json({ error: { code: "verification-finalize-failed", message: "Your account was created but needs one more verification step. Please use the email verification message or contact support." } }, 502, origin);
+  }
+
+  await env.DB.prepare("DELETE FROM otp_codes WHERE email_hash = ?").bind(emailHash).run();
+  return json({ ok: true, message: "Your email is verified and your account is ready." }, 200, origin);
+}
+
+export default {
+  async fetch(req, env) {
+    const origin = cors(req, env);
+    if (req.method === "OPTIONS") return origin || new Response(null, { status: 403 });
+    if (!origin) return json({ error: { message: "Origin not allowed." } }, 403);
+    if (req.method !== "POST") return json({ error: { message: "Use POST." } }, 405, origin);
+    if (!req.headers.get("Content-Type")?.toLowerCase().includes("application/json")) {
+      return json({ error: { message: "Send JSON." } }, 415, origin);
+    }
+
+    try {
+      const url = new URL(req.url);
+      if (url.pathname === "/request-otp") return await requestOtp(req, env, origin);
+      if (url.pathname === "/verify-otp") return await verifyOtp(req, env, origin);
+      return json({ error: { message: "Not found." } }, 404, origin);
+    } catch (error) {
+      console.error("OTP worker error", error.message);
+      return json({ error: { message: "A temporary server error occurred. Please try again." } }, 500, origin);
+    }
+  }
+};
