@@ -152,9 +152,6 @@ async function requestOtp(req, env, origin) {
   const emailLimitKey = "email:" + emailHash;
   const ipLimitKey = "ip:" + ipHash;
 
-  const emailLimitKey = "email:" + emailHash;
-  const ipLimitKey = "ip:" + ipHash;
-
   const emailReservation = await reserveLimit(
     env, emailLimitKey, day, now, EMAIL_DAILY_LIMIT, RESEND_COOLDOWN_SECONDS
   );
