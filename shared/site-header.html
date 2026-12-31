@@ -14,7 +14,7 @@
       <a id="favBtn" href="/?favorites" aria-label="Favorites"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20S3 15 3 8.500A4.500 4.500 0 0 1 12 6a4.500 4.500 0 0 1 9 2.500C21 15 12 20 12 20z"/></svg><span class="fav-label">Favorites</span><span id="favCount"></span></a>
       
       <a href="/pricing" class="mw-hide-sm tw-trial">Pricing<span>🎁 1st month free</span></a>
-      <a data-auth="login" href="/login">Log in</a>
+      <a data-auth="login" class="tw-top-login" href="/login">Log in</a>
       <a data-auth="login" class="mw-signup" href="/login#signup">Sign up</a>
       <div class="tw-bell" data-auth="bell" hidden>
         <button type="button" id="bellBtn" aria-label="Notifications" aria-expanded="false" aria-controls="bellBox"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span id="bellDot" hidden></span></button>
@@ -26,9 +26,17 @@
       <a data-auth="account" href="/account" hidden aria-label="My account"><svg class="tw-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="currentColor" opacity=".14"/><circle cx="12" cy="9.2" r="3.6" fill="currentColor"/><path d="M4.9 19.6c1.3-3.3 4-5 7.1-5s5.8 1.7 7.1 5A11.9 11.9 0 0 1 12 24a11.9 11.9 0 0 1-7.1-4.4z" fill="currentColor"/></svg><img class="tw-ico tw-photo" alt="" width="28" height="28"><span class="tw-plan">Account</span><span data-member="name" hidden></span></a>
       <div class="tw-xm">
   <button class="tw-xm-toggle" id="twExploreBtn" type="button" aria-expanded="false" aria-controls="twExploreMenu" aria-label="Explore template collections">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Explore
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span class="tw-xm-label">Explore</span><span class="tw-mdot" hidden></span>
   </button>
   <nav class="tw-xm-panel" id="twExploreMenu" aria-label="Explore templates" hidden>
+    <div class="tw-mnav">
+      <a class="tw-mrow" data-auth="login" href="/login">Log in</a>
+      <div data-auth="account" hidden><a class="tw-mrow" href="/account">My account<span class="tw-plan tw-mtag"></span></a></div>
+      <a class="tw-mrow" href="/?favorites">Favorites<span class="tw-mtag" data-mirror="favCount"></span></a>
+      <div data-auth="bell" hidden><a class="tw-mrow" id="twMNotes" href="/?notifications">Notifications<span class="tw-mtag tw-mtag-red" data-mirror="bellDot"></span></a></div>
+      <a class="tw-mrow" href="/pricing">Pricing<span class="tw-mtag">🎁 1st month free</span></a>
+      <button class="tw-mrow" type="button" data-auth="logout" hidden>Log out</button>
+    </div>
     <div class="tw-xm-head"><h2 class="tw-xm-title">Explore templates</h2><span class="tw-xm-tag">Popular collections</span></div>
     <div class="tw-xm-grid">
       <a class="tw-xm-item" href="/instagram-story-templates">
@@ -141,3 +149,55 @@
 <style>@media(max-width:1100px){.site-header{position:relative;top:0}}</style>
 <script type="module" src="/assets/favorites.js?v=3"></script>
 <style>@media(min-width:1101px){#ny-bar{justify-content:flex-end}}</style>
+<style>
+.site-header .tw-mnav,.site-header .tw-mdot{display:none}
+@media(max-width:640px){
+  .site-header .site-header-in{flex-wrap:nowrap;gap:8px}
+  .site-header .ny-slot,.site-header #favBtn,.site-header .mw-right>a.tw-trial,.site-header .mw-right>a.tw-top-login,.site-header .mw-right>a[data-auth="account"],.site-header #bellBtn{display:none !important}
+  .site-header .mw-right{width:auto}
+  /* The bell button moves into the menu; its message box still opens from there */
+  .site-header .tw-bell{position:absolute;width:0;height:0}
+  .site-header .tw-xm-toggle{position:relative;width:42px;height:38px;padding:0;justify-content:center;gap:0}
+  .site-header .tw-xm-toggle svg{width:22px;height:22px}
+  .site-header .tw-xm-label{display:none}
+  .site-header .tw-mdot{display:block;position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#ef4444;border:2px solid #fff}
+  .site-header .tw-xm-panel{top:64px;max-height:calc(100dvh - 76px)}
+  .site-header .tw-mnav{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+  .site-header .tw-mnav .tw-mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:46px;margin:0;padding:0 14px !important;border:1px solid #e2e8f0;border-radius:12px;background:#fff;color:#0f172a;font:600 15px Inter,system-ui,sans-serif;text-align:left;text-decoration:none;cursor:pointer}
+  .site-header .tw-mtag{padding:3px 9px;border-radius:99px;background:#000;color:#fff;font-size:11px;font-weight:700}
+  .site-header .tw-mtag-red{background:#ef4444}
+  .site-header .tw-mtag:empty{display:none}
+}
+@media(max-width:360px){.site-header .site-header-in .site-header-logo img{height:28px}.site-header .site-header-in .site-header-logo img:first-child{height:24px;margin-right:4px}}
+</style>
+<script>
+(function(){
+  var head=document.querySelector('.site-header');
+  // Remembered login: show the right header at once, before Firebase answers.
+  try{if(localStorage.getItem('tw_user')){
+    head.querySelectorAll('[data-auth="login"]').forEach(function(e){e.hidden=true});
+    head.querySelectorAll('[data-auth="account"],[data-auth="logout"],[data-auth="bell"]').forEach(function(e){e.hidden=false});
+  }}catch(_){}
+  // Copy the favourite and unread counts into the phone menu.
+  head.querySelectorAll('[data-mirror]').forEach(function(tag){
+    var src=document.getElementById(tag.getAttribute('data-mirror'));if(!src)return;
+    function copy(){
+      tag.textContent=src.hidden?'':src.textContent;
+      if(src.id==='bellDot')head.querySelector('.tw-mdot').hidden=!tag.textContent;
+    }
+    new MutationObserver(copy).observe(src,{childList:true,characterData:true,subtree:true,attributes:true});
+    copy();
+  });
+  document.getElementById('twMNotes').addEventListener('click',function(e){
+    var bell=document.getElementById('bellBtn');
+    if(!bell)return; // other pages: follow the link to the home page
+    e.preventDefault();e.stopPropagation();
+    document.getElementById('twExploreBtn').click();
+    bell.click();
+  });
+  if(/[?&]notifications\b/.test(location.search))document.addEventListener('member-ready',function(e){
+    var bell=document.getElementById('bellBtn');
+    if(e.detail.user&&bell)setTimeout(function(){bell.click()},0);
+  },{once:true});
+})();
+</script>
