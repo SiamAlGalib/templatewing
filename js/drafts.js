@@ -334,7 +334,7 @@ const PRIORITY_DRAFTS = [
 const uniqueDrafts = [];
 const seenDraftTitles = new Set();
 for (const draft of DRAFTS) {
-  const key = String(draft[0] || "").trim().toLowerCase().replace(/\\s+/g, " ");
+  const key = String(draft[0] || "").trim().toLowerCase().replace(/\s+/g, " ");
   if (!key || seenDraftTitles.has(key)) continue;
   seenDraftTitles.add(key);
   uniqueDrafts.push(draft);
