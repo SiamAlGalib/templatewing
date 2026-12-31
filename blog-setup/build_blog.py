@@ -57,7 +57,7 @@ def with_picks(p):
     if thumbs:
         # a fourth card fills the row on wide screens, like the home page
         extras = [f'/templates/thumbs/{n}.webp' for n in ('good-memories', 'graduation', 'eid-mubarak', 'nature')]
-        thumbs.append(next(x for x in extras if x not in thumbs))
+        thumbs.append(p.get('fourth') or next(x for x in extras if x not in thumbs))
     for thumb in thumbs:
         slug = os.path.splitext(os.path.basename(thumb))[0]
         name = html.escape(META[slug + '.json']['name'])
