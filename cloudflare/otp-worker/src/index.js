@@ -184,6 +184,88 @@ async function requestOtp(req, env, origin) {
   return json({ ok: true, message: "If this email can be registered, a verification code will arrive shortly." }, 200, origin);
 }
 
+let cachedGoogleToken = null;
+
+function base64Url(value) {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+}
+
+async function getGoogleAccessToken(env) {
+  if (cachedGoogleToken && cachedGoogleToken.expiresAt > Date.now() + 60000) return cachedGoogleToken.value;
+  const pem = String(env.FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY || "")
+    .replace(/\\n/g, "\n")
+    .replace("-----BEGIN PRIVATE KEY-----", "")
+    .replace("-----END PRIVATE KEY-----", "")
+    .replace(/\s/g, "");
+  if (!pem || !env.FIREBASE_SERVICE_ACCOUNT_EMAIL || !env.FIREBASE_PROJECT_ID) {
+    throw new Error("Firebase Admin service-account secrets are not configured.");
+  }
+  const keyBytes = Uint8Array.from(atob(pem), ch => ch.charCodeAt(0));
+  const privateKey = await crypto.subtle.importKey("pkcs8", keyBytes,
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const now = Math.floor(Date.now() / 1000);
+  const unsigned = base64Url(JSON.stringify({alg:"RS256",typ:"JWT"})) + "." +
+    base64Url(JSON.stringify({
+      iss:env.FIREBASE_SERVICE_ACCOUNT_EMAIL,
+      scope:"https://www.googleapis.com/auth/identitytoolkit",
+      aud:"https://oauth2.googleapis.com/token",
+      iat:now, exp:now+3600
+    }));
+  const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", privateKey, new TextEncoder().encode(unsigned));
+  const sigBytes = new Uint8Array(signature);
+  let binary = "";
+  for (const byte of sigBytes) binary += String.fromCharCode(byte);
+  const assertion = unsigned + "." + btoa(binary).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
+  const response = await fetch("https://oauth2.googleapis.com/token", {
+    method:"POST",
+    headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:new URLSearchParams({
+      grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion
+    })
+  });
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok || !data.access_token) {
+    console.error("Google OAuth token exchange failed", data.error || "unknown");
+    throw new Error("Could not authenticate with Firebase Admin.");
+  }
+  cachedGoogleToken = {value:data.access_token, expiresAt:Date.now()+Number(data.expires_in||3600)*1000};
+  return cachedGoogleToken.value;
+}
+
+async function createVerifiedFirebaseUser(env, email, password, name) {
+  const accessToken = await getGoogleAccessToken(env);
+  const url = "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + encodeURIComponent(env.FIREBASE_API_KEY || "");
+  const response = await fetch(url, {
+    method:"POST",
+    headers:{"Authorization":"Bearer "+accessToken,"Content-Type":"application/json"},
+    body:JSON.stringify({
+      email, password, displayName:name, emailVerified:true,
+      targetProjectId:env.FIREBASE_PROJECT_ID
+    })
+  });
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok) {
+    const code = data?.error?.message || "UNKNOWN";
+    if (code === "EMAIL_EXISTS") {
+      const error = new Error("An account already exists with this email. Please log in.");
+      error.code = "email-already-in-use";
+      throw error;
+    }
+    if (code.startsWith("WEAK_PASSWORD")) {
+      const error = new Error("Choose a password with at least 8 characters.");
+      error.code = "weak-password";
+      throw error;
+    }
+    console.error("Firebase Admin account creation failed", code);
+    throw new Error("Firebase could not create the account.");
+  }
+  return data;
+}
+
 async function verifyOtp(req, env, origin) {
   let body;
   try { body = await req.json(); } catch { return json({ error: { message: "Invalid request." } }, 400, origin); }
@@ -221,39 +303,18 @@ async function verifyOtp(req, env, origin) {
   if (!consume) return json({ error: { message: "This code has expired or has already been used. Request a new code." } }, 400, origin);
 
   // Create the Firebase account only after the one-time code is consumed.
-  // Password is forwarded over HTTPS and is never stored or logged by this Worker.
-  const signupResponse = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + encodeURIComponent(env.FIREBASE_API_KEY), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password, returnSecureToken: true })
-  });
-  const signupData = await signupResponse.json().catch(() => ({}));
-  if (!signupResponse.ok) {
-    if (signupData?.error?.message === "EMAIL_EXISTS") {
-      return json({ error: { code: "email-already-in-use", message: "An account already exists with this email. Please log in." } }, 409, origin);
+  // A restricted service account sets emailVerified on the server. The password is never stored or logged.
+  try {
+    await createVerifiedFirebaseUser(env, email, password, name);
+  } catch (error) {
+    if (error.code === "email-already-in-use") {
+      return json({ error: { code: error.code, message: error.message } }, 409, origin);
     }
-    if (signupData?.error?.message === "WEAK_PASSWORD : Password should be at least 6 characters") {
-      return json({ error: { code: "weak-password", message: "Choose a stronger password." } }, 400, origin);
+    if (error.code === "weak-password") {
+      return json({ error: { code: error.code, message: error.message } }, 400, origin);
     }
-    console.error("Firebase account creation failed", signupData?.error?.message || "unknown");
+    console.error("Verified account creation failed", error.message);
     return json({ error: { message: "We couldn't create your account. Please try again." } }, 502, origin);
-  }
-
-  const updateResponse = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:update?key=" + encodeURIComponent(env.FIREBASE_API_KEY), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      idToken: signupData.idToken,
-      displayName: name,
-      emailVerified: true,
-      returnSecureToken: true
-    })
-  });
-  if (!updateResponse.ok) {
-    // The account was created, but verification-state update failed.
-    // Keep it unverified; the user can request a standard Firebase verification email.
-    console.error("Firebase email verification flag update failed");
-    return json({ error: { code: "verification-finalize-failed", message: "Your account was created but needs one more verification step. Please use the email verification message or contact support." } }, 502, origin);
   }
 
   await env.DB.prepare("DELETE FROM otp_codes WHERE email_hash = ?").bind(emailHash).run();
