@@ -25,6 +25,12 @@ COLLECTION_STYLE_TAG = '<link rel="stylesheet" href="/assets/collection-cards.cs
 COLLECTION_SCRIPT_TAG = '<script src="/assets/collection-cards.js?v=4" defer></script>'
 VIEW_STYLE_TAG = '<link rel="stylesheet" href="/assets/template-view.css?v=6">'
 VIEW_SCRIPT_TAG = '<script src="/assets/template-view.js?v=2" defer></script>'
+# Desktop: let galleries, header and footer use almost the full screen width.
+WIDE_STYLE = """<style id="tw-wide">@media(min-width:1101px){
+html body main#top,html body .tw-wrap,html body header > div,html body .site-header .site-header-in,
+html body footer > div,html body footer#about > div,html body .site-footer .site-footer-inner,
+html body #favView{max-width:none!important;padding-left:32px!important;padding-right:32px!important}
+}</style>"""
 FOOTER_RE = re.compile(r"<footer\b[^>]*>.*?</footer\s*>", re.I | re.S)
 
 import subprocess
@@ -69,6 +75,7 @@ for page in sorted(OUT.rglob("*.html")):
     if ".tw-grid" in replaced and "assets/template-view.js" not in replaced:
         replaced = re.sub(r"</head\s*>", VIEW_STYLE_TAG + "\n</head>", replaced, count=1, flags=re.I)
         replaced = re.sub(r"</body\s*>", VIEW_SCRIPT_TAG + "\n</body>", replaced, count=1, flags=re.I)
+    replaced = replaced.replace("</head>", WIDE_STYLE + "\n</head>", 1)
     # Remove the old page-specific homepage footer stylesheet, if present.
     replaced = re.sub(r'<style\b[^>]*id=["\']footer-clear["\'][^>]*>.*?</style\s*>', "", replaced, flags=re.I | re.S)
     if "site-footer.css" not in replaced:
