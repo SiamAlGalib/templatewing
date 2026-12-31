@@ -5,10 +5,10 @@ compatibility_date = "2026-12-31"
 [[d1_databases]]
 binding = "DB"
 database_name = "templatewing-email-otp"
-database_id = "REPLACE_AFTER_CREATING_D1_DATABASE"
+database_id = "900f50d5-d4ec-4e1b-a90e-b96f0d55adb9"
 
 [vars]
 ALLOWED_ORIGINS = "https://templatewing.com,https://www.templatewing.com"
 MAIL_FROM = "TemplateWing <no-reply@templatewing.com>"
 FIREBASE_PROJECT_ID = "templatewing-a3da8"
-FIREBASE_API_KEY = "REPLACE_WITH_FIREBASE_WEB_API_KEY"
+FIREBASE_API_KEY = "AIzaSyCcQo2MIEAoo6BiGvkxcH8jn6-Jz5M7zxk"
