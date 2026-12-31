@@ -336,7 +336,8 @@ const PRIORITY_DRAFTS = [
   "Behind The Scenes",
   "Your Turn To Choose",
   "Keep Going",
-  "48 Hour Flash"
+  "48 Hour Flash",
+  "Top 3 Winners Announcement"
 ];
 const uniqueDrafts = [];
 const seenDraftTitles = new Set();
