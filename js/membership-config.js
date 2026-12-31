@@ -10,6 +10,9 @@ export const firebaseConfig = {
   appId: "1:473345778929:web:5f715a072f290260fc3550"
 };
 
+// Set this after deploying the Cloudflare Worker. Leave blank until deployment is complete.
+export const AUTH_API_BASE = "";
+
 // 2) Your plans. Order = lowest → highest. The first one must stay "free".
 export const TIERS = {
   free:    { name: "Free",    price: "$0",    period: "",       perks: ["Free templates", "Create an account", "Email support"] },
