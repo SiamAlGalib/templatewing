@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Cloudflare local files
+.wrangler/
+
+# Logs
+*.log

@@ -23,7 +23,7 @@ Firebase Cloud Functions are deliberately not used because they require the Fire
 - Email + password login uses Firebase Authentication.
 - Forgot password uses Firebase's password-reset email.
 - Google login remains available.
-- The older Firebase email-link sign-in remains available as a compatibility fallback.
+- The older email-link sign-in has been removed. Accounts that only used it can set a password with "Forgot password".
 
 ## Free-tier notes
 
@@ -170,7 +170,7 @@ Use a new test email address:
 7. Sign out and log in using the same email and password.
 8. Test forgot-password.
 9. Test Google sign-in.
-10. Test the old email-link flow for existing passwordless accounts.
+10. Confirm an old passwordless account can set a password with "Forgot password".
 11. Test a referral URL and confirm the existing referral tracking still works.
 12. Confirm resend cooldown, daily limits and expiry work.
 

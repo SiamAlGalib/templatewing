@@ -51,20 +51,33 @@ export async function requestSignupOtp(email, name) {
 }
 
 export async function completeSignupWithOtp({ email, name, password, code }) {
-  await postOtp("/verify-otp", {
-    email: String(email || "").trim().toLowerCase(),
-    name: String(name || "").trim(),
-    password,
-    code: String(code || "").trim()
-  });
+  let existing = null;
+  try {
+    await postOtp("/verify-otp", {
+      email: String(email || "").trim().toLowerCase(),
+      name: String(name || "").trim(),
+      password,
+      code: String(code || "").trim()
+    });
+  } catch (error) {
+    // An earlier attempt may have created the account before its reply was lost.
+    // The sign-in below only succeeds if the password matches.
+    if (error.code !== "email-already-in-use") throw error;
+    existing = error;
+  }
 
   // The Worker creates the Firebase account only after the OTP is verified.
   // Sign in through the normal Firebase SDK; no Firebase token is exposed by the Worker.
-  const credential = await signInWithEmailAndPassword(
-    auth,
-    String(email || "").trim().toLowerCase(),
-    password
-  );
+  let credential;
+  try {
+    credential = await signInWithEmailAndPassword(
+      auth,
+      String(email || "").trim().toLowerCase(),
+      password
+    );
+  } catch (error) {
+    throw existing || error;
+  }
   await ensureUserDoc(credential.user);
   await syncReferrals(credential.user);
   return credential.user;

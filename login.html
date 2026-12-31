@@ -38,13 +38,11 @@
     <button class="m-link" id="resend" type="button" hidden>Resend code</button>
   </div>
   <p class="m-sub" id="help" style="margin-top:14px">New accounts are verified using a six-digit code sent to your email.</p>
-  <button class="m-link" id="legacyLink" type="button" style="display:block;margin:0 auto 14px">Use the older email sign-in link</button>
   <div class="m-or" id="or">or</div>
   <button class="m-btn m-alt" id="google" type="button">Continue with Google</button>
 </div></div>
 <script type="module">
 import {
-  sendEmailSignInLink, completeEmailSignIn, isEmailSignInLink,
   googleLogin, friendlyError, auth, resetPassword
 } from "./js/membership.js";
 import {
@@ -59,7 +57,6 @@ let busy = false;
 let otpSent = false;
 let cooldownUntil = 0;
 let cooldownTimer = null;
-const emailLink = isEmailSignInLink();
 const next = new URLSearchParams(location.search).get("next");
 const go = () => location.href = (next && next.startsWith("/") && !next.startsWith("//")) ? next : PATHS.home;
 const say = (message, ok=false) => {
@@ -103,7 +100,6 @@ function setMode(value) {
   $("otpRow").hidden=true;
   $("forgot").hidden=value!=="login";
   $("resend").hidden=true;
-  $("legacyLink").hidden=value!=="login";
   $("password").autocomplete=value==="login"?"current-password":"new-password";
   $("title").textContent=value==="login"?"Welcome back":"Create your account";
   $("sub").textContent=value==="login"
@@ -164,42 +160,11 @@ async function finishSignup() {
   } catch(error) { say(error.message || friendlyError(error)); }
   finally { setBusy(false); }
 }
-async function finishLegacyLink() {
-  let savedEmail="",savedName="";
-  try {
-    savedEmail=localStorage.getItem("tw_email_link")||"";
-    savedName=localStorage.getItem("tw_email_link_name")||"";
-  } catch (_) {}
-  $("tabs").hidden=true; $("google").hidden=true; $("or").hidden=true;
-  $("forgot").hidden=true; $("legacyLink").hidden=true;
-  $("title").textContent="Finish signing in";
-  $("sub").textContent="Confirm the email address that received this sign-in link.";
-  $("help").textContent="Enter the same email address where you received the link.";
-  $("nameRow").hidden=false;
-  $("name").value=savedName;
-  $("passwordRow").hidden=true;
-  $("email").value=savedEmail;
-  $("submit").textContent="Complete sign in";
-  if(savedEmail) {
-    setBusy(true);
-    try { await completeEmailSignIn(savedEmail,savedName); go(); }
-    catch(error) { say(friendlyError(error)); setBusy(false); }
-  }
-}
 $("tabLogin").onclick=()=>setMode("login");
 $("tabSignup").onclick=()=>setMode("signup");
 $("form").addEventListener("submit",async event=>{
   event.preventDefault();
   if(busy)return;
-  if(emailLink) {
-    const email=$("email").value.trim();
-    if(!email)return say("Enter the email address that received the link.");
-    setBusy(true); say("");
-    try { await completeEmailSignIn(email,$("name").value.trim()); go(); }
-    catch(error) { say(friendlyError(error)); }
-    finally { setBusy(false); }
-    return;
-  }
   if(mode==="signup") {
     if(!otpSent) await sendOtp();
     else await finishSignup();
@@ -225,16 +190,6 @@ $("forgot").onclick=async()=>{
   } catch(error) { say(friendlyError(error)); }
   finally { setBusy(false); }
 };
-$("legacyLink").onclick=async()=>{
-  const email=$("email").value.trim();
-  if(!email)return say("Enter your email address first.");
-  setBusy(true); say("");
-  try {
-    await sendEmailSignInLink(email);
-    say("A sign-in link has been requested. Open it to continue.",true);
-  } catch(error) { say(friendlyError(error)); }
-  finally { setBusy(false); }
-};
 $("google").onclick=async()=>{
   if(busy)return;
   setBusy(true); say("");
@@ -243,8 +198,8 @@ $("google").onclick=async()=>{
   finally { setBusy(false); }
 };
 if(location.hash==="#signup")setMode("signup");
-if(emailLink)finishLegacyLink();
-onAuthStateChanged(auth,user=>{if(user&&!emailLink)go();});
+// Skip while a sign-in is running, so membership and referral writes finish before redirect.
+onAuthStateChanged(auth,user=>{if(user&&!busy)go();});
 </script>
 </body>
 </html>

@@ -11,7 +11,7 @@ export const firebaseConfig = {
 };
 
 // Set this after deploying the Cloudflare Worker. Leave blank until deployment is complete.
-export const AUTH_API_BASE = "";
+export const AUTH_API_BASE = "https://templatewing-email-otp.templatewing.workers.dev";
 
 // 2) Your plans. Order = lowest → highest. The first one must stay "free".
 export const TIERS = {
