@@ -491,6 +491,104 @@ DRAFTS.splice(0, DRAFTS.length, ...priorityDrafts,
   ...uniqueDrafts.filter(draft => !priorityTitles.has(draft[0])));
 
 
+// Redesigns of admin drafts: same names and place in the list, new artwork.
+{
+  const BR="'TW Brush', cursive", H="'TW Hand', cursive", HV="'TW Heavy', sans-serif", TL="'TW Tall', sans-serif",
+    EL="'TW Elegant', serif", C="'TW Clean', sans-serif", W="#ffffff";
+  const t=(s,x,y,z,c,f,at,an,rot)=>T(s,y,z,c,f,at,an||"fade",{x,rot:rot||0});
+  const a=(art,x,y,size,at,o)=>({...E("",x,y,size,at),art,anim:"fade",...(o||{})});
+  const ph=(x,y,w,h,at,o)=>P(x,y,w,h,at,{r:0,border:0,...(o||{})});
+  const print=(x,y,w,h,rot,at,mat)=>ph(x,y,w,h,at,{rot,border:22,mat:mat||"#fbf8f1"});
+  const tag=(x,y,w,h,c,at,rot)=>a("tag",x,y,w,at,{color:c,ratio:h/w,rot:rot||0});
+  const corners=(c,at)=>[[70,70,0],[1010,70,Math.PI/2],[1010,1850,Math.PI],[70,1850,-Math.PI/2]]
+    .map(([x,y,rot])=>a("corner",x,y,90,at,{rot,color:c,lw:7}));
+  const NEW={
+    // gym scoreboard: tall numerals, lime slab
+    "Training Log":()=>[[ph(540,1060,940,1060,.3,{r:24})],
+      [t("DAY",210,190,110,"#c8ff3d",TL,.2,"slide"),t("01",540,250,340,W,TL,.5,"zoom"),
+       tag(830,330,300,84,"#c8ff3d",1,-.08),t("LOGGED",830,330,52,"#0e0f0c",HV,1.1,"pop",-.08),
+       a("bar",540,1650,940,1.4,{ratio:.006,color:"#c8ff3d"}),
+       t("SETS",230,1720,40,"#9a9d92",C,1.6),t("REPS",540,1720,40,"#9a9d92",C,1.7),t("KG",850,1720,40,"#9a9d92",C,1.8),
+       t("5",230,1810,120,W,TL,1.9,"pop"),t("12",540,1810,120,W,TL,2,"pop"),t("60",850,1810,120,W,TL,2.1,"pop")],"#0e0f0c"],
+    // split poll: two tilted choices
+    "Your Turn To Choose":()=>[[print(300,800,440,640,-.07,.3),print(780,1140,440,640,.07,.7)],
+      [t("Your turn",540,190,170,"#1b1f3b",BR,.2,"zoom",-.06),t("to choose",600,340,120,"#e4462f",H,.6,"slide",-.06),
+       a("sweep",610,415,420,1,{color:"#e4462f",lw:12,ratio:.18}),
+       tag(260,1240,240,100,"#1b1f3b",1.4,-.07),t("THIS",260,1240,60,W,HV,1.5,"pop",-.07),
+       tag(820,690,240,100,"#e4462f",1.7,.07),t("THAT?",820,690,60,W,HV,1.8,"pop",.07),
+       t("Comment A or B",540,1740,80,"#1b1f3b",H,2.3,"pop"),E("👇",540,1840,80,2.6)],"#ffd84d"],
+    // sunrise poster
+    "Keep Going":()=>[[],
+      [a("rays3",540,390,240,.2,{color:"#fff1c9",lw:12,rot:-.8}),
+       t("keep",440,640,230,"#fff1c9",H,.4,"slide",-.1),t("GOING",540,900,340,W,TL,.8,"zoom"),
+       a("sweep",550,1070,760,1.3,{color:"#fff1c9",lw:16,ratio:.14,rot:-.04}),
+       t("small steps still count",540,1240,64,W,EL,1.7),
+       a("route",540,1540,820,2.1,{color:"#fff1c9",lw:6,ratio:.28}),
+       t("you are closer than yesterday",540,1790,44,W,C,2.6)],"linear-gradient(180deg, #2b1c5c, #c8416b 60%, #ff9f45)"],
+    // loud countdown ticket
+    "48 Hour Flash":()=>[[ph(540,1120,840,780,.5,{r:30,border:16,mat:"#111111"})],
+      [t("48",360,320,420,"#111111",TL,.1,"zoom"),t("HOUR",780,245,120,"#111111",HV,.5,"slide",-.06),
+       t("flash sale",760,400,120,W,BR,.9,"pop",-.08),a("flash",960,140,130,1.1,{color:W}),
+       tag(850,760,300,150,"#ffe11a",1.6,.14),t("40% OFF",850,760,66,"#111111",HV,1.7,"pop",.14),
+       tag(540,1660,900,170,"#111111",2),t("ENDS SUNDAY NIGHT",540,1660,70,"#ffe11a",TL,2.1,"slide"),
+       t("Tap the link to shop",540,1830,56,W,H,2.5)],"#ff4a1f"],
+    // podium: a photo for each winner
+    "Top 3 Winners Announcement":()=>[[ph(540,760,500,600,.8,{r:250,border:16,mat:"#f6c85f"}),
+        ph(220,1180,300,360,1.4,{r:150,border:12,mat:"#d8dde6"}),ph(860,1180,300,360,2,{r:150,border:12,mat:"#d99a6c"})],
+      [t("THE WINNERS",540,170,130,W,TL,.1,"slide"),t("top three",540,300,130,"#f6c85f",BR,.4,"zoom",-.06),
+       a("crown",540,420,150,1,{color:"#f6c85f",lw:10}),
+       tag(540,1110,220,90,"#f6c85f",1.1),t("1ST",540,1110,62,"#1a1440",HV,1.2,"pop"),
+       t("2ND  Name",220,1430,48,"#d8dde6",C,1.7),t("3RD  Name",860,1430,48,"#d99a6c",C,2.3),
+       t("1ST  Name",540,1550,70,"#f6c85f",C,2.5,"pop"),
+       t("Congratulations!",540,1750,110,W,H,2.9,"zoom"),...corners("#f6c85f",.2)],
+      "linear-gradient(170deg, #1a1440, #3b1d5e)"],
+    // magazine cover
+    "Birthday Editorial":()=>[[ph(540,960,1080,1920,0,{veil:true,fill:"#8d5a62",anim:"fade"})],
+      [t("BIRTHDAY",540,230,270,"#fff3e4",TL,.2,"slide"),t("THE SPECIAL ISSUE",540,400,34,"#fff3e4",C,.6),
+       t("one more",390,1380,110,"#ffd1c1",EL,1.2,"fade",-.05),t("trip around",520,1500,110,"#fff3e4",EL,1.4,"fade",-.05),
+       t("the sun",640,1620,150,"#ffd1c1",BR,1.7,"zoom",-.08),a("heart",920,1570,70,2.1,{lw:6}),
+       a("bar",540,1740,900,2.2,{ratio:.003,color:"#fff3e4"}),t("Name  /  Age  /  Date",540,1810,44,"#fff3e4",C,2.4),
+       ...corners("#fff3e4",.4)],"#4a2530"],
+    // real film strip
+    "Memory Film Strip":()=>[[430,900,1370].map((y,i)=>ph(540,y,660,420,.4+i*.5,{border:8,mat:"#111111",anim:"slide"})),
+      [...[230,850].flatMap(x=>Array.from({length:14},(_,i)=>tag(x===230?130:950,240+i*105,40,56,"#f4ead8",.2))),
+       t("the good old days",540,120,110,"#f4ead8",H,.2),t("roll 01  ·  frame 03",540,1650,40,"#e9a23b",C,2),
+       t("memories",540,1780,190,"#f4ead8",BR,2.3,"zoom",-.06),a("heart",900,1700,70,2.7,{color:"#e9a23b",lw:6})],"#171412"],
+    // pop sticker weekend
+    "Weekend Energy":()=>[[print(540,1010,760,920,-.05,.4,W)],
+      [t("WEEKEND",540,240,270,"#1536c9",TL,.1,"slide"),t("energy",620,420,190,"#ff4f8b",BR,.6,"zoom",-.1),
+       a("rays",150,420,90,1,{color:"#ff4f8b",lw:12}),
+       tag(270,1500,380,110,"#1536c9",1.4,-.1),t("no alarms",270,1500,66,W,H,1.5,"pop",-.1),
+       tag(780,560,320,100,"#ff4f8b",1.8,.1),t("SAT + SUN",780,560,56,W,HV,1.9,"pop",.1),
+       t("plans: absolutely none",540,1710,72,"#1536c9",H,2.3),E("😎",920,1500,140,2.6)],"#d9ff5a"],
+    // sealed-letter teaser
+    "A Little Announcement":()=>[[print(540,960,720,760,.03,.9,"#fffaf0")],
+      [a("stamp",880,230,220,.3,{lw:5,color:"#f7c6a3"}),
+       t("psst...",330,240,130,"#f7c6a3",H,.2,"fade",-.1),t("a little",460,390,140,"#fffaf0",EL,.6,"slide"),
+       t("announcement",540,500,118,"#fffaf0",BR,1,"zoom",-.04),
+       tag(540,575,260,18,"#e8785a",1.3,-.04),tag(320,590,250,70,"#f7c6a3",1.6,-.3),
+       t("something lovely is coming",540,1500,68,"#fffaf0",EL,2),
+       tag(540,1680,560,120,"#e8785a",2.4),t("SAVE THE DATE",540,1680,58,"#fffaf0",HV,2.5,"pop"),
+       t("00 . 00 . 2027",540,1820,46,"#f7c6a3",C,2.8)],"#1f4d4a"],
+    // thank-you note for small shops
+    "Made With Heart":()=>[[ph(540,760,800,880,.3,{r:400,border:18,mat:"#fff8ee"})],
+      [t("made with",540,190,130,"#7a2e1d",H,.1,"slide",-.05),
+       a("heartfill",540,1210,180,.9,{color:"#c2452d",anim:"pop"}),
+       t("Heart",540,1390,260,"#c2452d",BR,1.2,"zoom",-.07),
+       t("packed by hand, just for you",540,1580,58,"#7a2e1d",EL,1.8),
+       a("route",540,1690,700,2.1,{color:"#c2452d",lw:4,ratio:.08}),
+       t("thank you for supporting small",540,1800,44,"#7a2e1d",C,2.4),...corners("#c2452d",.5)],"#f4e3cd"],
+    // moonlit arch wedding
+    "Forever Starts Here":()=>[[ph(540,860,780,1120,.4,{r:390,border:6,mat:"#d9b878"})],
+      [a("oval",540,860,890,.9,{color:"#d9b878",lw:3,ratio:1.42}),
+       t("TOGETHER WITH OUR FAMILIES",540,80,34,"#d9b878",C,.2),
+       t("Forever",540,1500,250,"#f8efdc",BR,1.2,"zoom",-.06),t("starts here",600,1650,100,"#d9b878",EL,1.6,"slide"),
+       a("heart",250,1650,60,2,{color:"#d9b878",lw:5}),
+       t("Name  &  Name",540,1760,58,"#f8efdc",EL,2.2),t("00 . 00 . 2027   ·   Venue",540,1850,36,"#d9b878",C,2.6)],"#12261f"]
+  };
+  DRAFTS.forEach(d=>{if(NEW[d[0]]){const f=NEW[d[0]];d[2]=f;d[3]=8;}});
+}
+
 let current = null;
 // These live in the Layout panel instead of the Drafts list.
 const IN_LAYOUT = ["Fresh From The Kitchen", "Coffee Journal", "Behind The Scenes", "Leg Day",
