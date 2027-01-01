@@ -523,6 +523,17 @@ function addButton() {
   };
   document.getElementById("rail").appendChild(b);
 
+  // The same designs also sit at the top of the Layout panel, for the admin only.
+  const layout = window.openLayout;
+  window.openLayout = () => {
+    layout();
+    const picks = ["Fresh From The Kitchen", "Coffee Journal", "Behind The Scenes", "Leg Day"]
+      .map(name => DRAFTS.findIndex(d => d[0] === name)).filter(i => i >= 0);
+    document.querySelector("#card .lays").insertAdjacentHTML("afterend",
+      picks.map(i => `<button class="wide dark" data-pick="${i}">${DRAFTS[i][0]}</button>`).join(""));
+    document.querySelectorAll("[data-pick]").forEach(x => x.onclick = () => openDraft(+x.dataset.pick));
+  };
+
   // Fill in the draft's name and category on "Save template".
   const save = window.openSave;
   window.openSave = () => {
