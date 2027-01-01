@@ -23,6 +23,10 @@ document.querySelectorAll('.tv-card').forEach(function(c){watch.observe(c);});
 </script>"""
 
 BLURBS = {
+    "fresh-from-the-kitchen": "A chalkboard food story with three tilted photos, chef doodles and a Bon Appétit label.",
+    "coffee-journal": "A coffee break story with one full-screen photo and hand-written Good Coffee lettering.",
+    "behind-the-scenes": "A clean behind-the-scenes title over your own full-screen photo.",
+    "leg-day": "A gym story with a bold Leg Day title and a flip-counter over your workout photo.",
     "countdown-2027": "A 3, 2, 1 countdown into fireworks, then your photo and a Hello 2027 message.",
     "merry-christmas": "A Merry Christmas greeting with a photo in a white frame, a tree, Santa, gifts, snowflakes and your name.",
     "new-year-2027-wish": "A New Year 2027 wish with a photo, gold lettering, fireworks and a name line.",
