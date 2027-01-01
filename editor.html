@@ -297,6 +297,8 @@ addEventListener('resize',fit);
 function pt(e){const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]}
 // Coalesce rapid pointer events into one canvas redraw per display frame.
 let dragDrawRAF=0;
+// A pressed photo opens its panel only after a click or tap, never after a drag.
+let pend=null;
 function scheduleDragDraw(){if(dragDrawRAF)return;dragDrawRAF=requestAnimationFrame(()=>{dragDrawRAF=0;draw()})}
 cv.addEventListener('pointerdown',e=>{
   if(raf){stop();return}
@@ -307,9 +309,12 @@ cv.addEventListener('pointerdown',e=>{
     const was=sel;sel=h?h.id:null;
     if(!h||h.id!==panId)panId=null;
     g=h?{m:h.id===panId?'pan':'move',l:h,px:h.px||0,py:h.py||0,sx:p[0],sy:p[1],ox:h.x,oy:h.y,moved:false,again:h.id===was}:null;
-    if(sel!==was)ui();
+    pend=h&&h.type==='photo'&&sel!==was?{x:e.clientX,y:e.clientY,moved:false}:null;
+    if(pend){if(was)$('panel').style.setProperty('visibility','hidden','important')}
+    else if(sel!==was)ui();
     draw();
   }else if(ptrs.size===2&&layer(sel)){
+    if(pend)pend.moved=true;
     const[a,b]=[...ptrs.values()],l=layer(sel);
     g={m:'pinch',l,d0:Math.hypot(b[0]-a[0],b[1]-a[1])||1,a0:Math.atan2(b[1]-a[1],b[0]-a[0]),s0:snap(l),r0:l.rot||0};
   }
@@ -317,6 +322,7 @@ cv.addEventListener('pointerdown',e=>{
 cv.addEventListener('pointermove',e=>{
   if(!ptrs.has(e.pointerId))return;
   const p=pt(e);ptrs.set(e.pointerId,p);
+  if(pend&&Math.hypot(e.clientX-pend.x,e.clientY-pend.y)>8)pend.moved=true;
   if(!g)return;
   if(g.m==='pan'&&ptrs.size===1){
     const l=g.l,im=imgs[l.id];if(!im||!im.naturalWidth)return;
@@ -340,6 +346,10 @@ function endPtr(e){
   if(g&&g.m==='move'&&!g.moved&&g.again&&g.l.type==='photo'&&ptrs.size===1&&e.type==='pointerup')pickOne();
   ptrs.delete(e.pointerId);
   if(!ptrs.size||(g&&g.m==='pinch'))g=null;
+  if(pend&&!ptrs.size){
+    if(pend.moved||e.type!=='pointerup')sel=null;
+    pend=null;ui();draw();
+  }
 }
 cv.addEventListener('pointerup',endPtr);
 cv.addEventListener('pointercancel',endPtr);
@@ -1332,7 +1342,7 @@ function readImg(file,cb){
   fr.readAsDataURL(file);
 }
 function setPhoto(l,file,quiet){
-  readImg(file,url=>{delete l.px;delete l.py;delete l.pz;l.src=url;const i=new Image();i.onload=()=>{draw();ui()};i.src=url;imgs[l.id]=i});
+  readImg(file,url=>{delete l.px;delete l.py;delete l.pz;l.src=url;const i=new Image();i.onload=()=>{draw();if(!quiet||sel===l.id)ui()};i.src=url;imgs[l.id]=i});
 }
 $('one').onchange=e=>{const f=e.target.files[0],l=layer(sel);if(f&&l&&l.type==='photo')setPhoto(l,f);e.target.value=''};
 $('many').onchange=e=>{
@@ -2865,7 +2875,7 @@ window.addEventListener('load',function(){
   Promise.resolve(start()).then(()=>{ready=true});
 })();
 </script>
-<script src="js/more-emoji.js?v=1"></script><style id="polish2">html body #panel{padding:16px !important;border-radius:20px !important;border:1px solid rgba(255,255,255,.1) !important;box-shadow:0 18px 50px rgba(0,0,0,.35) !important}html body #panel .tb{display:flex !important;flex-wrap:wrap !important;gap:8px !important}html body #panel .tb>button:not(.wide):not(.red){border-radius:12px !important;background:#262830 !important;border:1px solid rgba(255,255,255,.1) !important}html body #panel .tb>button.red{order:99 !important;flex:0 0 100% !important;width:100% !important;height:auto !important;min-height:40px !important;padding:10px 14px !important;margin-top:6px !important;border-radius:12px !important;background:transparent !important;border:1px solid rgba(244,63,94,.45) !important;color:#fda4af !important;font-size:0 !important;line-height:0 !important}html body #panel .tb>button.red>*{display:none !important}html body #panel .tb>button.red::after{content:"\2715  Remove";font-size:13px !important;font-weight:700;line-height:1.2;letter-spacing:.2px}html body #panel .tb>button.red:hover{background:rgba(244,63,94,.14) !important}html body #panel label{color:#9ca3af !important;font-size:12px !important}html body #panel select{border-radius:10px !important}html body #panel input[type=range]{-webkit-appearance:none;appearance:none;height:4px !important;border-radius:999px;background:#3a3c45 !important;outline:none}html body #panel input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.5)}html body #panel input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:0}html body #panel button.wide[onclick="underPhotos()"],html body #panel button.wide[onclick="toFront()"]{display:inline-block !important;vertical-align:top;width:calc(50% - 4px) !important;margin:10px 0 0 !important;padding:9px 8px !important;font-size:12px !important;border-radius:12px !important}html body #panel button.wide[onclick="underPhotos()"]{margin-right:8px !important}</style><link rel="stylesheet" href="dark-editor.css?v=15"><link rel="stylesheet" href="dark-editor.css?v=2"><script src="js/layers-tool.js?v=14"></script><style id="tl-fit-css">
+<script src="js/more-emoji.js?v=1"></script><style id="polish2">html body #panel{padding:16px !important;border-radius:20px !important;border:1px solid rgba(255,255,255,.1) !important;box-shadow:0 18px 50px rgba(0,0,0,.35) !important}html body #panel .tb{display:flex !important;flex-wrap:wrap !important;gap:8px !important}html body #panel .tb>button:not(.wide):not(.red){border-radius:12px !important;background:#262830 !important;border:1px solid rgba(255,255,255,.1) !important}html body #panel .tb>button.red{order:99 !important;flex:0 0 100% !important;width:100% !important;height:auto !important;min-height:40px !important;padding:10px 14px !important;margin-top:6px !important;border-radius:12px !important;background:transparent !important;border:1px solid rgba(244,63,94,.45) !important;color:#fda4af !important;font-size:0 !important;line-height:0 !important}html body #panel .tb>button.red>*{display:none !important}html body #panel .tb>button.red::after{content:"\2715  Remove";font-size:13px !important;font-weight:700;line-height:1.2;letter-spacing:.2px}html body #panel .tb>button.red:hover{background:rgba(244,63,94,.14) !important}html body #panel label{color:#9ca3af !important;font-size:12px !important}html body #panel select{border-radius:10px !important}html body #panel input[type=range]{-webkit-appearance:none;appearance:none;height:4px !important;border-radius:999px;background:#3a3c45 !important;outline:none}html body #panel input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.5)}html body #panel input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:0}html body #panel button.wide[onclick="underPhotos()"],html body #panel button.wide[onclick="toFront()"]{display:inline-block !important;vertical-align:top;width:calc(50% - 4px) !important;margin:10px 0 0 !important;padding:9px 8px !important;font-size:12px !important;border-radius:12px !important}html body #panel button.wide[onclick="underPhotos()"]{margin-right:8px !important}</style><link rel="stylesheet" href="dark-editor.css?v=15"><link rel="stylesheet" href="dark-editor.css?v=2"><script src="js/layers-tool.js?v=15"></script><style id="tl-fit-css">
 html.tlfit #stage{overflow:hidden !important}
 html.tlfit #stage>*{min-height:0}
 html.tlfit #cv{width:auto !important;height:auto !important;max-width:100% !important;max-height:100% !important}

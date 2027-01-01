@@ -76,8 +76,14 @@
     var ps=st.layers.filter(function(l){return l.type==='photo'&&!l.hidden});
     var l=ps.find(function(x){return x.id===sel})||ps.find(function(x){return !x.src})||ps[0];
     if(!l){toast('No photo slot in this template');return}
-    setPhoto(l,u.file);sel=l.id;draw();ui();toast('Photo placed');
+    if(l.id===sel){setPhoto(l,u.file);draw();ui()}else placeQuiet(l,u.file);
+    toast('Photo placed');
   };
+  /* fill a slot without selecting it, and keep Media open for the next photo */
+  function placeQuiet(l,file){
+    var had=sel;sel=null;setPhoto(l,file,true);draw();
+    if(had){ui();window.openMedia()}
+  }
   window.mediaRender=function(){
     var g=document.getElementById('mediaGrid');if(!g)return;
     g.innerHTML='';
@@ -193,7 +199,7 @@
     var l=hit(p),u=byId(it.getAttribute('data-id'));
     if(!u)return;
     if(!l){readImg(u.file,window.setBgImg);return}
-    setPhoto(l,u.file);sel=l.id;draw();ui();toast('Photo placed');
+    placeQuiet(l,u.file);toast('Photo placed');
   },true);
 })();
 /* drag stickers from the list onto the canvas, and image files from the computer */
@@ -245,7 +251,7 @@
     e.preventDefault();
     var f=e.dataTransfer.files[0],p=at(e);if(!f||!p||f.type.indexOf('image/'))return;
     var l=st.layers.slice().reverse().find(function(x){return x.type==='photo'&&!x.hidden&&hit(x,p[0],p[1])});
-    if(l){setPhoto(l,f);sel=l.id;draw();ui()}else readImg(f,window.setBgImg);
+    if(l){sel=null;setPhoto(l,f,true);draw();ui()}else readImg(f,window.setBgImg);
   });
 })();
 /* mediaStrip: phones */
