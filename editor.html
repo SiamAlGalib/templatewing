@@ -1436,7 +1436,7 @@ function exportPNG(){draw(true);cv.toBlob(b=>{dl('story.png',b);draw()});}
 function openSave(){
   openSheet(`<h3>Save as template</h3>
   <label class="fl">Name<input id="sname" type="text" value="My template" maxlength="40"></label>
-  <label class="fl">Category<select id="scat"><option>Celebrations</option><option>Love &amp; Friends</option><option>Memories</option><option>Lifestyle</option></select></label>
+  <label class="fl">Category<select id="scat"><option>New Year</option><option>Christmas &amp; Winter</option><option>Birthday</option><option>Wedding</option><option>Love</option><option>Friends</option><option>Family &amp; Baby</option><option>Memories</option><option>Photo Collage</option><option>Travel</option><option>Nature</option><option>Fashion</option><option>Food &amp; Coffee</option><option>Fitness</option><option>Funny &amp; Memes</option><option>Quotes &amp; Mood</option><option>Business</option><option>Graduation</option><option>Eid &amp; Festivals</option></select></label>
   <label class="chk"><input id="sphotos" type="checkbox" checked> Keep my photos as the sample preview</label>
   <p class="muted" style="margin-top:12px">${mode==='video'?'Video':'Image'} template, 1080 \u00D7 1920. It is saved in this browser and also downloaded as a .json file.</p>
   ${mode==='video'?lenSel()+'<p class="muted">Video export is the next step. For now the animations are saved in the template and you can check them with Preview.</p>':''}
@@ -3617,7 +3617,7 @@ html body #cv{box-shadow:0 2px 12px rgba(0,0,0,.12)}
   });
 })();
 </script>
-<script src="js/coffee-art.js?v=7"></script><script src="js/story-layouts.js?v=1"></script><script type="module" src="js/drafts.js?v=15"></script><script src="js/panel-light.js?v=2"></script><script src="js/layers-panel.js?v=1"></script>
+<script src="js/coffee-art.js?v=7"></script><script src="js/story-layouts.js?v=1"></script><script type="module" src="js/drafts.js?v=16"></script><script src="js/panel-light.js?v=2"></script><script src="js/layers-panel.js?v=1"></script>
 <style>
 html body #sheet #card.bgx{background:#fff!important;color:#182033!important}
 html body #sheet #card.bgx h3{color:#182033!important;font-size:20px;margin:0 0 14px}

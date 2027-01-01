@@ -399,7 +399,7 @@ function buildFreshConcept(d, i) {
   return [photos, layers[0], backgrounds[preset%4]];
 }
 
-DRAFTS.push(["Meme Check-In", "Humor & Memes", () => {
+DRAFTS.push(["Meme Check-In", "Funny & Memes", () => {
   const F = "'TW Fun', cursive", H = "'TW Hand', cursive";
   const W1 = "#ffffff", GOLD = "#ffd43b", INK = "#221d1c", PAPER = "#f4f0ec";
   const tx = (t, x, y, z, c, f, rot, at, an) => T(t, y, z, c, f, at, an, { x, rot });
@@ -493,7 +493,8 @@ DRAFTS.splice(0, DRAFTS.length, ...priorityDrafts,
 
 let current = null;
 // These live in the Layout panel instead of the Drafts list.
-const IN_LAYOUT = ["Fresh From The Kitchen", "Coffee Journal", "Behind The Scenes", "Leg Day"];
+const IN_LAYOUT = ["Fresh From The Kitchen", "Coffee Journal", "Behind The Scenes", "Leg Day",
+  "Fashion Lookbook", "Time To Travel", "Meme Check-In"];
 function openDraft(i) {
   current = DRAFTS[i];
   setMode("video");

@@ -1,0 +1,86 @@
+{
+ "order": [
+  "New Year",
+  "Christmas & Winter",
+  "Birthday",
+  "Wedding",
+  "Love",
+  "Friends",
+  "Family & Baby",
+  "Memories",
+  "Photo Collage",
+  "Travel",
+  "Nature",
+  "Fashion",
+  "Food & Coffee",
+  "Fitness",
+  "Funny & Memes",
+  "Quotes & Mood",
+  "Business",
+  "Graduation",
+  "Eid & Festivals"
+ ],
+ "extra": {
+  "fashion-lookbook.json": [
+   "Friends"
+  ],
+  "meme-check-in.json": [
+   "Friends",
+   "Quotes & Mood"
+  ],
+  "fresh-from-the-kitchen.json": [
+   "Business",
+   "Photo Collage"
+  ],
+  "coffee-journal.json": [
+   "Quotes & Mood"
+  ],
+  "behind-the-scenes.json": [
+   "Memories"
+  ],
+  "2026-recap.json": [
+   "New Year",
+   "Photo Collage"
+  ],
+  "before-and-after.json": [
+   "Fitness"
+  ],
+  "travel-diary.json": [
+   "Photo Collage"
+  ],
+  "past-memories-2.json": [
+   "Photo Collage",
+   "Wedding"
+  ],
+  "wedding.json": [
+   "Love"
+  ],
+  "i-love-you.json": [
+   "Photo Collage"
+  ],
+  "good-vibes.json": [
+   "Love"
+  ],
+  "hello-winter.json": [
+   "Photo Collage",
+   "Nature"
+  ],
+  "little-angel.json": [
+   "Photo Collage"
+  ],
+  "travel-more-2.json": [
+   "Photo Collage"
+  ],
+  "good-memories.json": [
+   "Photo Collage",
+   "Family & Baby"
+  ],
+  "graduation.json": [
+   "Friends",
+   "Memories"
+  ],
+  "nature.json": [
+   "Travel"
+  ]
+ }
+}

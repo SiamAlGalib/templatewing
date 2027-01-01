@@ -1085,7 +1085,7 @@ try{var tw=JSON.parse(localStorage.getItem("tw_user")||"null");if(tw){
     <p class="mt-5 text-slate-600 text-[17px] leading-relaxed max-w-[460px]">Pick a template, add your photos, download.</p>
     <div class="hsearch" id="hero-search">
       <label class="hcat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg>
-        <select id="hcat" aria-label="Category"><option value="All">Templates</option><option value="Celebrations">Celebrations</option><option value="Love &amp; Friends">Love &amp; Friends</option><option value="Memories">Memories</option><option value="Lifestyle">Lifestyle</option></select>
+        <select id="hcat" aria-label="Category"><option value="All">Templates</option><option value="New Year">New Year</option><option value="Christmas &amp; Winter">Christmas &amp; Winter</option><option value="Birthday">Birthday</option><option value="Wedding">Wedding</option><option value="Love">Love</option><option value="Friends">Friends</option><option value="Family &amp; Baby">Family &amp; Baby</option><option value="Memories">Memories</option><option value="Photo Collage">Photo Collage</option><option value="Travel">Travel</option><option value="Nature">Nature</option><option value="Fashion">Fashion</option><option value="Food &amp; Coffee">Food &amp; Coffee</option><option value="Fitness">Fitness</option><option value="Funny &amp; Memes">Funny &amp; Memes</option><option value="Quotes &amp; Mood">Quotes &amp; Mood</option><option value="Business">Business</option><option value="Graduation">Graduation</option><option value="Eid &amp; Festivals">Eid &amp; Festivals</option></select>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></label>
       <input id="hsearch" type="search" placeholder="Search for templates" aria-label="Search templates" autocomplete="off">
       <button id="hgo" type="button" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
@@ -1392,13 +1392,7 @@ const T=[
 (function(){
   const grid=document.getElementById('grid'); if(!grid) return;
   document.getElementById('tfilter')?.remove(); document.getElementById('tempty')?.remove();
-  const CATS={
-    "Celebrations":["Happy New Year 2027","Happy Birthday","Eid Mubarak"],
-    "Love & Friends":["I Love You","Our Wedding","Best Friends Forever"],
-    "Memories":["Good Memories","My Journey","Little Angel","Graduation"],
-    "Lifestyle":["Travel More","Hello Winter","Fashion","Good Vibes","Nature"]
-  };
-  const catOf=n=>Object.keys(CATS).find(c=>CATS[c].includes(n))||"Other";
+  const ORDER=["New Year", "Christmas & Winter", "Birthday", "Wedding", "Love", "Friends", "Family & Baby", "Memories", "Photo Collage", "Travel", "Nature", "Fashion", "Food & Coffee", "Fitness", "Funny & Memes", "Quotes & Mood", "Business", "Graduation", "Eid & Festivals"];
   let cat="All", q="";
   const bar=document.createElement('div'); bar.id='tfilter';
   bar.innerHTML='<div class="frow"><label class="fsearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tsearch" type="search" placeholder="Search templates" aria-label="Search templates"></label><div class="fchips" id="tchips"></div></div>';
@@ -1406,22 +1400,23 @@ const T=[
   const empty=document.createElement('div'); empty.id='tempty'; empty.textContent='No templates match. Try another word or category.';
   grid.parentNode.insertBefore(empty,grid.nextSibling);
 
+  // each card carries its categories (set from templates/meta.json once it loads)
   const cards=[...grid.querySelectorAll('.tcard')];
-  const info=cards.map(c=>{const n=(c.querySelector('.tname')||c).textContent.trim();return {c,n,k:catOf(n)}});
-  // templates added later (not in the list above) join the filter with their own category
-  window.twAddCard=(c,n,k)=>{info.push({c,n,k:k||"Other"});apply()};
-  const names=["All",...Object.keys(CATS)];
+  const has=(c,k)=>k==="All"||(c.dataset.cats||"").split('|').includes(k);
+  window.twAddCard=c=>{cards.push(c);apply()};
+  window.twRefreshCards=()=>apply();
+  const names=["All",...ORDER];
   function chips(){
     document.getElementById('tchips').innerHTML=names.map(n=>{
-      const count=n==="All"?info.length:info.filter(i=>i.k===n).length;
+      const count=cards.filter(c=>has(c,n)).length;
       return '<button type="button" class="fchip'+(n===cat?' on':'')+'" data-cat="'+n+'">'+n+'<small>'+count+'</small></button>';
     }).join('');
   }
   function apply(){
     let shown=0;
-    info.forEach(i=>{
-      const ok=(cat==="All"||i.k===cat)&&i.n.toLowerCase().includes(q);
-      i.c.style.display=ok?'':'none'; if(ok) shown++;
+    cards.forEach(c=>{
+      const ok=has(c,cat)&&(c.querySelector('.tname')||c).textContent.trim().toLowerCase().includes(q);
+      c.style.display=ok?'':'none'; if(ok) shown++;
     });
     empty.style.display=shown?'none':'block';
     chips();
@@ -1491,8 +1486,10 @@ const T=[
       b.type='button'; b.className='tuse'; b.textContent='Use template →';
       b.style.cssText='width:100%;height:38px;border:0;border-radius:10px;background:#fff;color:#0f172a;font-weight:600';
       o.append(n,b); w.append(img,o); preview(w,img,f); card.replaceChildren(w); card.style.cursor='pointer'; card.dataset.tpl=f;
-      if(added&&window.twAddCard)window.twAddCard(card,t.name,t.cat);
+      card.dataset.cats=(t.cats||[t.cat]).join('|');
+      if(added&&window.twAddCard)window.twAddCard(card);
     }
+    if(window.twRefreshCards)window.twRefreshCards();
     // New Year designs lead the grid (listed last to first).
     ['2026-recap.json','happy-new-year-2027.json','new-year-2027-wish.json','countdown-2027.json'].forEach(f=>{
       const c=grid.querySelector('.tcard[data-tpl="'+f+'"]');if(c)grid.prepend(c);

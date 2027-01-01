@@ -23,6 +23,9 @@ document.querySelectorAll('.tv-card').forEach(function(c){watch.observe(c);});
 </script>"""
 
 BLURBS = {
+    "fashion-lookbook": "A camera-style fashion lookbook with a full-screen photo, a small preview shot and Style Your Way lettering.",
+    "meme-check-in": "A mood check-in story with a cool cat picture and six emoji moods your friends can pick from.",
+    "time-to-travel": "A travel story with an airplane window photo, two place tags and a flight route.",
     "fresh-from-the-kitchen": "A chalkboard food story with three tilted photos, chef doodles and a Bon Appétit label.",
     "coffee-journal": "A coffee break story with one full-screen photo and hand-written Good Coffee lettering.",
     "behind-the-scenes": "A clean behind-the-scenes title over your own full-screen photo.",
