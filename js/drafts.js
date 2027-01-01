@@ -206,10 +206,19 @@ const DRAFTS = [
     [P(540,930,900,700,.4,{r:0,border:8})],
     [T("THE",145,60,"#f4ead6",M,.1,"fade"),T("SPECIAL",250,145,"#e3b76c",G,.5,"zoom"),T("TODAY",420,75,"#f4ead6",I,.9,"slide"),T("FRESHLY PREPARED",1510,52,"#e3b76c",M,1.5,"fade"),T("Come hungry.",1650,82,"#f4ead6",S,2.1,"pop"),E("🍽️",160,550,115,2.5)],
     "#3d2924"], 8],
-  ["Behind The Scenes", "Creator", () => [
-    [P(270,780,420,540,.2,{r:14,border:10}),P(810,780,420,540,.6,{r:14,border:10}),P(540,1400,760,460,1.1,{r:14,border:10})],
-    [T("NOT JUST",150,70,"#f8f1e7",M,.1,"slide"),T("THE FINAL CUT",275,118,"#f2a77b",I,.5,"zoom"),T("the messy middle matters",1780,50,"#f8f1e7",G,1.8,"fade"),E("🎬",160,500,115,2.3),E("✂️",920,500,105,2.6)],
-    "#30313c"], 8],
+  ["Behind The Scenes", "Creator", () => {
+    const B = "'TW Sans Bold', sans-serif", S = "'TW Sans', sans-serif", I = "'TW Elegant', serif";
+    const W1 = "#ffffff";
+    const tx = (t, x, y, z, f, at, an) => T(t, y, z, W1, f, at, an, { x });
+    return [
+      // one full-screen photo from your own shoot
+      [P(540,960,1080,1920,0,{r:0,anim:"fade",fill:"#2f5f52"})],
+      [tx("Project 2025",535,800,26,S,.4,"fade"),
+       { ...tx("Béhin",505,944,136,B,.8,"slide"), track: -5 }, tx("d",710,948,180,I,1,"fade"),
+       tx("the",316,1054,152,I,1.3,"fade"), { ...tx("scenes",612,1050,126,B,1.5,"slide"), track: -5 },
+       tx("Product By TemplateWing",535,1162,26,S,2,"fade")],
+      "#183029"];
+  }, 8],
   ["Before / After Reveal", "Transformation", () => [
     [P(270,990,500,1040,.3,{r:0,border:12}),P(810,990,500,1040,.8,{r:0,border:12})],
     [T("BEFORE",155,78,"#f7eee5",I,.1,"slide"),T("→",540,150,"#f1bd65",I,.6,"pop"),T("AFTER",925,78,"#f7eee5",I,1,"zoom"),T("the difference is in the details",1740,48,"#f7eee5",G,2,"fade"),E("✦",540,450,95,2.5)],

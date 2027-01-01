@@ -1,6 +1,6 @@
-// Hand-drawn fonts and doodles used by the Coffee Journal, Fresh From The Kitchen, Fashion Lookbook, Time To Travel, Meme Check-In and Leg Day layouts.
+// Hand-drawn fonts and doodles used by the Coffee Journal, Fresh From The Kitchen, Fashion Lookbook, Time To Travel, Meme Check-In, Leg Day and Behind The Scenes layouts.
 (function(){
-  var F=[['TW Brush','kaushan-script-latin-400','Brush'],['TW Hand','caveat-latin-700','Handwritten'],['TW Clean','poppins-latin-400','Clean'],['TW Fun','chewy-latin-400','Playful'],['TW Heavy','montserrat-latin-800italic','Heavy italic'],['TW Tall','oswald-latin-500','Tall']];
+  var F=[['TW Brush','kaushan-script-latin-400','Brush'],['TW Hand','caveat-latin-700','Handwritten'],['TW Clean','poppins-latin-400','Clean'],['TW Fun','chewy-latin-400','Playful'],['TW Heavy','montserrat-latin-800italic','Heavy italic'],['TW Tall','oswald-latin-500','Tall'],['TW Sans Bold','inter-tight-latin-800','Bold sans'],['TW Sans','inter-tight-latin-500','Sans'],['TW Elegant','cormorant-garamond-latin-500italic','Elegant italic']];
   var css=document.createElement('style');
   // The wide weight range stops the canvas from adding fake bold to these faces.
   css.textContent=F.map(function(f){return "@font-face{font-family:'"+f[0]+"';src:url(assets/fonts/"+f[1]+"-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}"}).join('');
