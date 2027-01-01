@@ -492,6 +492,8 @@ DRAFTS.splice(0, DRAFTS.length, ...priorityDrafts,
 
 
 let current = null;
+// These live in the Layout panel instead of the Drafts list.
+const IN_LAYOUT = ["Fresh From The Kitchen", "Coffee Journal", "Behind The Scenes", "Leg Day"];
 function openDraft(i) {
   current = DRAFTS[i];
   setMode("video");
@@ -518,7 +520,7 @@ function addButton() {
   b.innerHTML = "<b>&#128221;</b><span>Drafts</span>";
   b.onclick = () => {
     openSheet('<h3>Drafts (only you can see this)</h3>' +
-      DRAFTS.map((d, i) => `<button class="wide" data-draft="${i}">${d[0]}</button>`).join(""));
+      DRAFTS.map((d, i) => IN_LAYOUT.includes(d[0]) ? "" : `<button class="wide" data-draft="${i}">${d[0]}</button>`).join(""));
     document.querySelectorAll("[data-draft]").forEach(x => x.onclick = () => openDraft(+x.dataset.draft));
   };
   document.getElementById("rail").appendChild(b);
@@ -527,7 +529,7 @@ function addButton() {
   const layout = window.openLayout;
   window.openLayout = () => {
     layout();
-    const picks = ["Fresh From The Kitchen", "Coffee Journal", "Behind The Scenes", "Leg Day"]
+    const picks = IN_LAYOUT
       .map(name => DRAFTS.findIndex(d => d[0] === name)).filter(i => i >= 0);
     document.querySelector("#card .lays").insertAdjacentHTML("afterend",
       picks.map(i => `<button class="wide dark" data-pick="${i}">${DRAFTS[i][0]}</button>`).join(""));
