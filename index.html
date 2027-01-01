@@ -1493,6 +1493,10 @@ const T=[
       o.append(n,b); w.append(img,o); preview(w,img,f); card.replaceChildren(w); card.style.cursor='pointer'; card.dataset.tpl=f;
       if(added&&window.twAddCard)window.twAddCard(card,t.name,t.cat);
     }
+    // New Year designs lead the grid (listed last to first).
+    ['2026-recap.json','happy-new-year-2027.json','new-year-2027-wish.json','countdown-2027.json'].forEach(f=>{
+      const c=grid.querySelector('.tcard[data-tpl="'+f+'"]');if(c)grid.prepend(c);
+    });
   }catch(err){
     console.warn('Template cards could not be initialized:',err);
   }finally{

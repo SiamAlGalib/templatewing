@@ -103,12 +103,21 @@ def build(root, out):
 {JS}
 </body></html>""", encoding="utf-8")
 
-    # Sitemap: add each template page with its image.
+    # Sitemap: add each template page with its image and preview video.
     path = out / "sitemap.xml"
     xml = path.read_text(encoding="utf-8").replace(
-        "<urlset ", '<urlset xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" ', 1)
-    urls = "".join(f"  <url><loc>{BASE}/template/{s}</loc><image:image><image:loc>{BASE}/templates/thumbs/{s}.webp"
-                   "</image:loc></image:image></url>\n" for s, *_ in items)
+        "<urlset ", '<urlset xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" '
+        'xmlns:video="http://www.google.com/schemas/sitemap-video/1.1" ', 1)
+    urls = ""
+    for s, name, *_ in items:
+        img = f"{BASE}/templates/thumbs/{s}.webp"
+        urls += f"  <url><loc>{BASE}/template/{s}</loc><image:image><image:loc>{img}</image:loc></image:image>"
+        if (root / f"templates/previews/{s}.mp4").is_file():
+            urls += (f"<video:video><video:thumbnail_loc>{img}</video:thumbnail_loc>"
+                     f"<video:title>{escape(name)} story template</video:title>"
+                     f"<video:description>{escape(BLURBS.get(s, f'{name} story video template.'))}</video:description>"
+                     f"<video:content_loc>{BASE}/templates/previews/{s}.mp4</video:content_loc></video:video>")
+        urls += "</url>\n"
     path.write_text(xml.replace("</urlset>", urls + "</urlset>"), encoding="utf-8")
 
     # Point collection-page cards at the new pages (the popup still works via data-tpl).
