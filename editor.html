@@ -1345,7 +1345,7 @@ function readImg(file,cb){
   fr.readAsDataURL(file);
 }
 function setPhoto(l,file,quiet){
-  readImg(file,url=>{delete l.px;delete l.py;delete l.pz;l.src=url;const i=new Image();i.onload=()=>{draw();if(!quiet||sel===l.id)ui()};i.src=url;imgs[l.id]=i});
+  readImg(file,url=>{delete l.keep;delete l.px;delete l.py;delete l.pz;l.src=url;const i=new Image();i.onload=()=>{draw();if(!quiet||sel===l.id)ui()};i.src=url;imgs[l.id]=i});
 }
 $('one').onchange=e=>{const f=e.target.files[0],l=layer(sel);if(f&&l&&l.type==='photo')setPhoto(l,f);e.target.value=''};
 $('many').onchange=e=>{
@@ -1445,9 +1445,9 @@ function openSave(){
 function saveTpl(){
   const name=($('sname').value.trim()||'My template'),cat=$('scat').value,keep=$('sphotos').checked;
   const layers=JSON.parse(JSON.stringify(st.layers));
-  if(!keep)layers.forEach(l=>{if(l.type==='photo')l.src=null});
+  if(!keep)layers.forEach(l=>{if(l.type==='photo'&&!l.keep)l.src=null});
   if(raf)stop();T=null;
-  sel=null;const hold=imgs,hbg=st.bgImg;if(!keep){imgs={};st.bgImg=undefined}draw(true);
+  sel=null;const hold=imgs,hbg=st.bgImg;if(!keep){imgs={};st.layers.forEach(l=>{if(l.keep)imgs[l.id]=hold[l.id]});st.bgImg=undefined}draw(true);
   const t=document.createElement('canvas');t.width=270;t.height=480;t.getContext('2d').drawImage(cv,0,0,270,480);
   const thumb=t.toDataURL('image/jpeg',.8);imgs=hold;st.bgImg=hbg;draw();ui();
   const tpl={app:'Templatewing',v:2,type:mode||'image',dur,id:'t'+Date.now(),name,cat,w:W,h:H,bg:st.bg,bgImg:keep?st.bgImg:undefined,bgFrame:keep?st.bgFrame:undefined,bgZ:keep?st.bgZ:undefined,bgX:keep?st.bgX:undefined,bgY:keep?st.bgY:undefined,layers,thumb};
@@ -3616,7 +3616,7 @@ html body #cv{box-shadow:0 2px 12px rgba(0,0,0,.12)}
   });
 })();
 </script>
-<script src="js/coffee-art.js?v=4"></script><script src="js/story-layouts.js?v=1"></script><script type="module" src="js/drafts.js?v=10"></script><script src="js/panel-light.js?v=2"></script><script src="js/layers-panel.js?v=1"></script>
+<script src="js/coffee-art.js?v=5"></script><script src="js/story-layouts.js?v=1"></script><script type="module" src="js/drafts.js?v=11"></script><script src="js/panel-light.js?v=2"></script><script src="js/layers-panel.js?v=1"></script>
 <style>
 html body #sheet #card.bgx{background:#fff!important;color:#182033!important}
 html body #sheet #card.bgx h3{color:#182033!important;font-size:20px;margin:0 0 14px}

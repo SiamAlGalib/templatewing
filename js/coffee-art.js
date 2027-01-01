@@ -1,6 +1,6 @@
-// Hand-drawn fonts and doodles used by the Coffee Journal, Fresh From The Kitchen, Fashion Lookbook and Time To Travel layouts.
+// Hand-drawn fonts and doodles used by the Coffee Journal, Fresh From The Kitchen, Fashion Lookbook, Time To Travel and Meme Check-In layouts.
 (function(){
-  var F=[['TW Brush','kaushan-script-latin-400','Brush'],['TW Hand','caveat-latin-700','Handwritten'],['TW Clean','poppins-latin-400','Clean']];
+  var F=[['TW Brush','kaushan-script-latin-400','Brush'],['TW Hand','caveat-latin-700','Handwritten'],['TW Clean','poppins-latin-400','Clean'],['TW Fun','chewy-latin-400','Playful']];
   var css=document.createElement('style');
   // The wide weight range stops the canvas from adding fake bold to these faces.
   css.textContent=F.map(function(f){return "@font-face{font-family:'"+f[0]+"';src:url(assets/fonts/"+f[1]+"-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}"}).join('');
@@ -132,8 +132,8 @@
     },
     waves:function(){[-33,-11,11,33].forEach(function(y){path('M-50 '+y+' q12.5 -10 25 0 t25 0 t25 0 t25 0')})},
     tag:function(l){
-      var h=100*l.ratio;cx.shadowColor='rgba(0,0,0,.3)';cx.shadowBlur=18;cx.shadowOffsetY=6;
-      cx.fillStyle=l.color;cx.beginPath();cx.roundRect(-50,-h/2,100,h,h*.18);cx.fill();
+      var h=100*l.ratio,rad=h*(l.rad||.18);cx.shadowColor='rgba(0,0,0,.3)';cx.shadowBlur=18;cx.shadowOffsetY=6;
+      cx.fillStyle=l.color;cx.beginPath();cx.roundRect(-50,-h/2,100,h,rad);cx.fill();
     },
     pin:function(l){fill('M0 50 C-10 30 -36 6 -36 -14 C-36 -62 36 -62 36 -14 C36 6 10 30 0 50Z',l.color);dot(0,-14,13,'#ffffff')},
     rays3:function(){path('M4 -44 L22 -12 M-38 -14 L0 6 M-46 40 L-6 36')},
@@ -141,6 +141,10 @@
       cx.setLineDash([2.6,2.2]);
       path('M-49 -14 C-44 -6 -30 6 -18 7 C-6 8 0 3 14 7 C28 11 34 18 49 12');
     },
+    curl:function(){path('M-20 -150 C40 -110 50 -20 12 40 C-10 78 -50 66 -34 40 C-20 20 14 48 -6 150')},
+    crown:function(){path('M-34 30 L-46 -30 L-18 -4 L0 -40 L18 -4 L46 -34 L34 24 Z M-32 40 L32 34')},
+    ticks:function(){path('M-30 -30 L-24 34 M10 -34 L34 26')},
+    oval:function(){path('M-8 -13.6 C22 -17 50 -10 49 1 C48 12 20 14.5 -6 14 C-34 13.5 -50 9 -49 -1 C-48 -11 -30 -14 2 -13')},
     pill:function(){
       cx.beginPath();cx.roundRect(-21.8,-3.8,43.6,7.6,3.8);cx.stroke();
       path('M-50 0 L-26 0 M26 0 L50 0');

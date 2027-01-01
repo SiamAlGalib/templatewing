@@ -390,10 +390,37 @@ function buildFreshConcept(d, i) {
   return [photos, layers[0], backgrounds[preset%4]];
 }
 
-DRAFTS.push(["Meme Check-In", "Humor & Memes", () => [
-  [P(540,930,820,1080,.35,{r:24,border:16})],
-  [T("ME TRYING",155,100,"#fff7e9",M,.1,"slide"),T("TO BE NORMAL",285,155,"#ffd36f",I,.5,"zoom"),T("the plot twist nobody asked for",1510,58,"#fff7e9",G,1.5,"fade"),T("ANYWAY 😂",1680,72,"#ffd36f",I,2.1,"pop"),E("🤣",160,540,120,2.5),E("💀",920,1370,110,2.8)],
-  "#342a48"], 8]);
+DRAFTS.push(["Meme Check-In", "Humor & Memes", () => {
+  const F = "'TW Fun', cursive", H = "'TW Hand', cursive";
+  const W1 = "#ffffff", GOLD = "#ffd43b", INK = "#221d1c", PAPER = "#f4f0ec";
+  const tx = (t, x, y, z, c, f, rot, at, an) => T(t, y, z, c, f, at, an, { x, rot });
+  const art = (kind, x, y, size, at, o) => ({ ...E("", x, y, size, at), art: kind, anim: "fade", ...(o || {}) });
+  const mood = ([emoji, label, x, y, w, rot, ex, ey, lx, ly], i) => {
+    const at = 2 + i * .25;
+    return [art("tag", x, y, w, at, { color: PAPER, ratio: 96 / w, rad: .34, rot, anim: "slide" }),
+      { ...E(emoji, ex, ey, 60, at + .1), anim: "slide" }, tx(label, lx, ly, 57, INK, H, rot, at + .1, "slide")];
+  };
+  return [
+    // the cat comes with the layout; visitors can swap in their own picture
+    [P(540,960,1080,1920,0,{r:0,anim:"none",src:"assets/drafts/meme-cat.jpg",keep:true,fill:"#6b625c"})],
+    [art("crown",482,112,142,.2,{color:GOLD,lw:9}),
+     art("rays3",155,276,100,.6,{color:GOLD,lw:10}), art("rays3",884,224,100,.6,{color:GOLD,lw:10,rot:1.5}),
+     tx("Meme",513,278,196,W1,F,-.08,.4,"zoom"), tx("Check-In",537,436,214,GOLD,F,-.08,.7,"zoom"),
+     art("sweep",609,519,440,1.1,{color:GOLD,lw:11,ratio:.22,rot:.05}),
+     tx("How are you today?",572,604,88,W1,H,-.11,1.4,"fade"),
+     art("swoosh",651,649,200,1.6,{lw:5,rot:-.1,ratio:.15}),
+     tx("?!",128,722,100,W1,F,-.12,1.8,"pop"), art("curl",709,1062,36,2.6,{lw:5,ratio:3}),
+     ...[["😎","Cool",889,861,246,-.035,826,861,927,861],
+         ["😁","Happy",901,987,264,-.035,829,990,943,985],
+         ["😴","Sleepy",894,1109,268,-.05,817,1119,935,1108],
+         ["😣","Stressed",903,1235,292,-.07,815,1243,941,1228],
+         ["🥱","Bored",892,1364,264,-.07,821,1368,933,1362],
+         ["❤️","In Love",895,1489,276,-.05,815,1492,933,1483]].map(mood).flat(),
+     art("ticks",999,1575,52,3.6,{color:GOLD,lw:9}),
+     art("oval",542,1708,676,3.8,{lw:5,ratio:.3,rot:-.015}),
+     tx("Drop your mood!",499,1708,78,W1,H,-.05,4,"pop"), { ...E("👇",778,1690,72,4.2), anim: "pop" }],
+    "#6b625c"];
+}, 8]);
 
 
 DRAFTS.push(["Top 3 Winners Announcement", "Winner Announcement", () => [
@@ -444,6 +471,14 @@ function openDraft(i) {
   st.layers = st.layers.filter(l => l.music);
   delete st.bgImg; st.bgFrame = false;
   nlBuild(photos, rest, bg, current[0] + " draft opened");
+  // load pictures that come with a layout
+  st.layers.forEach(l => {
+    if (l.type !== "photo" || !l.src || imgs[l.id]) return;
+    const i = new Image();
+    i.onload = () => draw();
+    i.src = l.src;
+    imgs[l.id] = i;
+  });
 }
 
 function addButton() {
