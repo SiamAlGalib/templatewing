@@ -1,4 +1,4 @@
-// Hand-drawn fonts and doodles used by the Coffee Journal and Fresh From The Kitchen layouts.
+// Hand-drawn fonts and doodles used by the Coffee Journal, Fresh From The Kitchen and Fashion Lookbook layouts.
 (function(){
   var F=[['TW Brush','kaushan-script-latin-400','Brush'],['TW Hand','caveat-latin-700','Handwritten'],['TW Clean','poppins-latin-400','Clean']];
   var css=document.createElement('style');
@@ -89,6 +89,28 @@
       var m=cx.createLinearGradient(-42,0,42,0);m.addColorStop(0,'#0d0b0a');m.addColorStop(.4,'#5a4c40');m.addColorStop(1,'#0d0b0a');
       fill('M-6 -70 L6 -70 L6 -30 C28 -24 40 -6 42 14 L-42 14 C-40 -6 -28 -24 -6 -30Z',m);
       cx.fillStyle='#ffd591';cx.beginPath();cx.ellipse(0,15,36,8,0,0,6.2832);cx.fill();
+    },
+    corner:function(){path('M-50 50 L-50 -18 Q-50 -50 -18 -50 L50 -50')},
+    focus:function(){path('M-50 50 L-50 -50 L50 -50')},
+    flash:function(l){fill('M10 -50 L-28 8 L-3 8 L-10 50 L28 -8 L3 -8Z',l.color)},
+    gear:function(){
+      cx.beginPath();
+      for(var i=0;i<32;i++){var a=i/32*6.2832,r=(i%4<2)?46:35;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}
+      cx.closePath();cx.stroke();cx.beginPath();cx.arc(0,0,15,0,6.2832);cx.stroke();
+    },
+    zoompill:function(){
+      cx.beginPath();cx.roundRect(-48,-25,96,50,25);cx.fillStyle='rgba(0,0,0,.28)';cx.fill();
+      cx.globalAlpha*=.6;cx.stroke();
+    },
+    sweep:function(){path('M-50 11 C-24 -1 12 -9 50 -11')},
+    curve:function(){path('M44 -66 C54 -10 14 40 -46 62 M-34 34 L-48 63 L-16 66')},
+    dot:function(l){dot(0,0,50,l.color)},
+    shutter:function(l){
+      var w=cx.lineWidth;cx.lineWidth=w*1.1;cx.beginPath();cx.arc(0,0,47,0,6.2832);cx.stroke();dot(0,0,40,l.color||'#ffffff');
+    },
+    swap:function(){
+      dot(0,0,50,'rgba(30,28,26,.62)');
+      path('M-21 -4 C-18 -26 12 -30 22 -10 M23 -23 L22 -9 L9 -11 M21 4 C18 26 -12 30 -22 10 M-23 23 L-22 9 L-9 11');
     },
     pill:function(){
       cx.beginPath();cx.roundRect(-21.8,-3.8,43.6,7.6,3.8);cx.stroke();

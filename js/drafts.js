@@ -38,10 +38,33 @@ const DRAFTS = [
     [P(540,920,820,1220,.3,{r:22,border:16})],
     [T("GREETINGS",170,70,"#ffffff",M,.1,"slide"),T("from",300,92,"#fff0c7",G,.5,"fade"),T("PARADISE",430,150,"#ffffff",I,.9,"zoom"),T("wish you were here",1630,72,"#ffffff",S,1.7,"slide"),T("24° 48' N  •  90° 24' E",1760,34,"#fff0c7",M,2.2,"fade"),E("✈️",900,570,110,2.5)],
     "#15566a"], 8],
-  ["Fashion Lookbook", "Fashion", () => [
-    [P(540,990,690,1200,.3,{r:12,border:12}),P(880,460,250,300,1.2,{r:18,frame:true})],
-    [T("STYLE",150,100,"#ffffff",I,.1,"zoom"),T("NOTES",265,66,"#e7c9a5",M,.5,"slide"),T("THE EVERYDAY EDIT",1580,58,"#ffffff",A,1.5,"fade"),T("LESS, BUT BETTER.",1690,48,"#e7c9a5",M,2.1,"slide"),E("✦",160,520,95,2.5)],
-    "#292727"], 8],
+  ["Fashion Lookbook", "Fashion", () => {
+    const BR = "'TW Brush', cursive", H = "'TW Hand', cursive", C = "'TW Clean', cursive";
+    const W1 = "#ffffff", GOLD = "#ffc814";
+    const tx = (t, x, y, z, c, f, rot, at, an) => T(t, y, z, c, f, at, an, { x, rot });
+    const art = (kind, x, y, size, at, o) => ({ ...E("", x, y, size, at), art: kind, anim: "fade", ...(o || {}) });
+    const Q = Math.PI / 2;
+    const frame = (kind, x1, y1, x2, y2, size, lw, at) => [[x1,y1,0],[x2,y1,Q],[x2,y2,2*Q],[x1,y2,-Q]]
+      .map(([x, y, rot]) => art(kind, x, y, size, at, { rot, lw }));
+    return [
+      // the small thumbnail copies the main photo until it gets its own
+      [P(540,960,1080,1920,0,{r:0,anim:"fade",fill:"#77716b",veil:true,role:"mid"}),
+       P(154,1767,114,112,1.6,{r:14,border:3,anim:"fade",fill:"#a59d95",role:"left"})],
+      [...frame("corner",110,104,974,1807,124,6,.2), ...frame("focus",325,749,757,1076,60,4,.6),
+       art("flash",126,101,56,.4,{color:W1}), art("gear",968,101,60,.4,{lw:5}),
+       art("zoompill",538,91,108,.4,{lw:3,ratio:.52}), tx("1×",538,93,32,W1,C,0,.4,"fade"),
+       tx("Fashion",545,282,226,W1,BR,-.12,.8,"zoom"),
+       art("sweep",577,399,623,1.3,{color:GOLD,lw:13,ratio:.22}),
+       tx("L o o k b o o k",752,408,62,W1,C,-.07,1.5,"slide"),
+       tx("Style",916,582,64,W1,H,-.14,2,"fade"), tx("Your Way",922,645,64,W1,H,-.14,2.1,"fade"),
+       art("swoosh",955,678,134,2.3,{lw:4,rot:-.07,ratio:.2}), art("curve",914,775,110,2.5,{lw:6,ratio:1.4}),
+       art("dot",539,1600,22,2.7,{color:GOLD}),
+       tx("SLO-MO",169,1642,32,W1,C,0,2.7,"fade"), tx("VIDEO",365,1642,32,W1,C,0,2.7,"fade"),
+       tx("PHOTO",539,1642,32,GOLD,C,0,2.7,"fade"), tx("PORTRAIT",746,1642,32,W1,C,0,2.7,"fade"),
+       tx("PANO",919,1642,32,W1,C,0,2.7,"fade"),
+       art("shutter",539,1774,166,2.9,{lw:6}), art("swap",925,1778,116,2.9,{lw:4})],
+      "#2b2825"];
+  }, 8],
   ["Memory Film Strip", "Memories", () => [
     [P(270,700,340,470,.2,{frame:true,rot:-.06}),P(810,700,340,470,.6,{frame:true,rot:.06}),P(270,1280,340,470,1,{frame:true,rot:.05}),P(810,1280,340,470,1.4,{frame:true,rot:-.05})],
     [T("THE GOOD",160,70,"#664c3e",M,.1,"slide"),T("old days",300,145,"#9b7158",S,.5,"zoom"),T("a little collection of forever",1810,48,"#664c3e",G,1.8,"fade"),E("♡",540,470,100,2.2)],
