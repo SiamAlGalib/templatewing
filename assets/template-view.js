@@ -12,10 +12,9 @@
       var meta=fetch("/templates/meta.json").then(function(r){if(!r.ok)throw 0;return r.json();});
       data=meta.then(function(m){
         import("/js/locked-templates.js").then(function(x){locked=x.LOCKED;if(current)draw(m);}).catch(function(){});
-        return Promise.all(Object.keys(m).map(function(f){
-          return fetch("/templates/"+encodeURIComponent(f)).then(function(r){return r.json();})
-            .then(function(t){m[f].cat=t.cat||"Other";}).catch(function(){m[f].cat="Other";});
-        })).then(function(){return m;});
+        // meta.json already has each category, so no template file is downloaded here.
+        Object.keys(m).forEach(function(f){m[f].cat=m[f].cat||"Other";});
+        return m;
       });
       data.catch(function(){data=null;});
     }
