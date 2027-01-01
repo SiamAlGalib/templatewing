@@ -187,6 +187,7 @@ function box(l){
   if(l.music)return l.hidden?{w:0,h:0}:{w:l.size*(l.look==='logo'?1.3:4.6),h:l.size*1.3};
   if(l.type==='photo')return{w:l.w,h:l.h};
   if(l.cal)return{w:l.size,h:l.size*1.25};
+  if(l.art)return{w:l.size,h:l.size*(l.ratio||1)};
   if(l.type==='sticker'){const big=l.core&&(l.emoji||l.dc||l.ed||l.gf||l.nt||l.spark||l.cflower||l.crescent)&&l.size<=500;const s=l.size*(l.tiny?.01:big?1.1:l.core?.15:1.2);return{w:s,h:s}}
   const m=tm(l);return{w:m.w,h:m.h};
 }
@@ -256,14 +257,14 @@ function draw(clean){
         const s=Math.max(l.w/im.naturalWidth,l.h/im.naturalHeight)*(l.pz||1),dw=im.naturalWidth*s,dh=im.naturalHeight*s,ox=(l.px||0)*(dw-l.w)/2,oy=(l.py||0)*(dh-l.h)/2;
         if(l.flip||l.flipv){cx.save();cx.scale(l.flip?-1:1,l.flipv?-1:1);cx.drawImage(im,-dw/2+(l.flip?-ox:ox),-dh/2+(l.flipv?-oy:oy),dw,dh);cx.restore()}else cx.drawImage(im,-dw/2+ox,-dh/2+oy,dw,dh);
       }else if(!clean){
-        cx.fillStyle='#dfe3e8';cx.fillRect(-hw,-hh,l.w,l.h);
+        cx.fillStyle=l.fill||'#dfe3e8';cx.fillRect(-hw,-hh,l.w,l.h);
         cx.fillStyle='#8a94a3';cx.textAlign='center';cx.textBaseline='middle';
         cx.font='300 120px sans-serif';cx.fillText('+',0,-20);
         cx.font='600 44px sans-serif';cx.fillText('Photo '+n,0,70);
       }
     }else if(l.music){if(!clean||$('aud').getAttribute('src')||!new URLSearchParams(location.search).get('t'))player(l)}else if(l.type==='sticker'){
       cx.font=l.size+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-      if(l.fw)fireworks(l);else if(l.wbf)wbutterfly(l);else if(l.sheart)softHeart(l);else if(l.iceglow)iceGlow(l);else if(l.snow)iceFlake(l);else if(l.wx)wxCard(l);else if(l.scrim)iceScrim(l);else if(l.flash)photoFlash(l);else if(l.crescent)crescent(l);else if(l.cflower)crystalFlower(l);else if(l.spark)sparkle(l);else if(l.shade)softShade(l);else if(l.tstreak)travelStreak(l);else if(l.tpath)travelPath(l);else if(l.tstamp)travelStamp(l);else if(l.dc)dcDraw(l);else if(l.ed)edDraw(l);else if(l.gf)gradFlower(l);else if(l.nt)natSoft(l);else if(l.glow)glowDot(l);else if(l.cal)calendar(l);else if(l.doodle)doodle(l);else{cx.textAlign='center';cx.textBaseline='middle';cx.fillText(l.emoji,0,0);}
+      if(l.art)window.drawArt&&drawArt(l);else if(l.fw)fireworks(l);else if(l.wbf)wbutterfly(l);else if(l.sheart)softHeart(l);else if(l.iceglow)iceGlow(l);else if(l.snow)iceFlake(l);else if(l.wx)wxCard(l);else if(l.scrim)iceScrim(l);else if(l.flash)photoFlash(l);else if(l.crescent)crescent(l);else if(l.cflower)crystalFlower(l);else if(l.spark)sparkle(l);else if(l.shade)softShade(l);else if(l.tstreak)travelStreak(l);else if(l.tpath)travelPath(l);else if(l.tstamp)travelStamp(l);else if(l.dc)dcDraw(l);else if(l.ed)edDraw(l);else if(l.gf)gradFlower(l);else if(l.nt)natSoft(l);else if(l.glow)glowDot(l);else if(l.cal)calendar(l);else if(l.doodle)doodle(l);else{cx.textAlign='center';cx.textBaseline='middle';cx.fillText(l.emoji,0,0);}
     }else{
       const m=tm(l);
       if(l.hl){cx.fillStyle=lum(l.color)>.6?'#111111':'#ffffff';cx.beginPath();cx.roundRect(-m.w/2,-m.h/2,m.w,m.h,l.size*.25);cx.fill()}
@@ -271,6 +272,7 @@ function draw(clean){
       const x=l.align==='left'?-m.w/2+m.pad:l.align==='right'?m.w/2-m.pad:0;
       m.ls.forEach((t,i)=>{const y=-m.h/2+m.pad+i*l.size*1.2;window.premText?premText(l,t,x,y):cx.fillText(t,x,y)});
     }
+    if(l.type==='photo'&&l.veil){const v=cx.createLinearGradient(0,-l.h/2,0,l.h/2);[[0,.4],[.3,.22],[.5,0],[.82,0],[1,.35]].forEach(a=>v.addColorStop(a[0],'rgba(0,0,0,'+a[1]+')'));cx.fillStyle=v;cx.fillRect(-l.w/2,-l.h/2,l.w,l.h)}
     if(l.type==='photo'&&l.wash){cx.fillStyle='rgba(255,255,255,'+l.wash+')';cx.fillRect(-l.w/2,-l.h/2,l.w,l.h)}
     if(l.type==='photo'&&l.band){cx.fillStyle='rgba(255,255,255,.45)';cx.fillRect(-l.w/2,-420,l.w,640)}
     cx.restore();
@@ -3613,7 +3615,7 @@ html body #cv{box-shadow:0 2px 12px rgba(0,0,0,.12)}
   });
 })();
 </script>
-<script src="js/story-layouts.js?v=1"></script><script type="module" src="js/drafts.js?v=6"></script><script src="js/panel-light.js?v=2"></script><script src="js/layers-panel.js?v=1"></script>
+<script src="js/coffee-art.js?v=1"></script><script src="js/story-layouts.js?v=1"></script><script type="module" src="js/drafts.js?v=7"></script><script src="js/panel-light.js?v=2"></script><script src="js/layers-panel.js?v=1"></script>
 <style>
 html body #sheet #card.bgx{background:#fff!important;color:#182033!important}
 html body #sheet #card.bgx h3{color:#182033!important;font-size:20px;margin:0 0 14px}

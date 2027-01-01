@@ -16,10 +16,24 @@ const DRAFTS = [
     [P(540, 920, 760, 980, .5, {r:32,border:18})],
     [T("A DAY",190,76,"#fff4dc",M,.1,"slide"),T("to celebrate",330,158,"#ffd58c",S,.5,"zoom"),T("YOU MAKE LIFE BRIGHTER",1570,48,"#fff4dc",A,1.5,"fade"),T("HAPPY BIRTHDAY",1690,72,"#ffffff",I,2.1,"pop"),E("🎂",155,480,120,1.8),E("✨",925,600,100,2.3),E("♡",170,1450,100,2.6)],
     "linear-gradient(135deg, #35133f, #a33d65)"], 8],
-  ["Coffee Journal", "Lifestyle", () => [
-    [P(540,930,900,1510,.25,{r:10,frame:true})],
-    [T("MONDAY MOOD",245,70,"#fff7e9",M,.1,"slide"),T("Coffee & relaxation",335,46,"#f2d8bd",G,.45,"fade"),T("a little pause for yourself",1650,48,"#f2d8bd",S,1.1,"fade"),T("SIP • PAUSE • REPEAT",1815,34,"#f7e8d7",M,1.7,"slide"),E("☕",900,520,112,2.1),E("✦",170,330,62,2.4),E("♡",910,1770,62,2.7)],
-    "#4a2d25"], 8],
+  ["Coffee Journal", "Lifestyle", () => {
+    const BR = "'TW Brush', cursive", H = "'TW Hand', cursive", C = "'TW Clean', cursive";
+    const W1 = "#ffffff", TAN = "#f2c785";
+    const tx = (t, x, y, z, c, f, rot, at, an) => T(t, y, z, c, f, at, an, { x, rot });
+    const art = (kind, x, y, size, at, o) => ({ ...E("", x, y, size, at), art: kind, ...(o || {}) });
+    return [
+      // one full-screen photo: replace it with your own background
+      [P(540,960,1080,1920,0,{r:0,anim:"fade",fill:"#75665a",veil:true})],
+      [tx("Good",528,244,182,W1,BR,-.13,.3,"slide"),tx("Coffee",535,442,214,TAN,BR,-.13,.7,"zoom"),
+       tx("Better Mood",764,526,44,W1,C,-.09,1.2,"fade"),
+       tx("Take",888,1092,98,W1,H,-.14,1.8,"slide"),tx("a break",902,1170,94,W1,H,-.14,2,"slide"),
+       tx("Good Vibes Only",540,1836,36,W1,C,0,2.6,"fade"),
+       art("cup",826,256,170,1,{lw:6}),art("rays",275,272,80,1.1,{lw:10}),art("rays2",176,818,84,1.5,{lw:10}),
+       art("swoosh",766,578,232,1.5,{color:TAN,lw:8,rot:-.24,ratio:.2}),
+       art("swoosh",908,1236,196,2.2,{color:TAN,lw:8,rot:-.24,ratio:.2}),
+       art("heart",938,1306,76,2.4,{lw:5}),art("pill",540,1836,934,2.6,{lw:3,ratio:.08})],
+      "#3b2f28"];
+  }, 8],
   ["Postcard From Somewhere", "Travel", () => [
     [P(540,920,820,1220,.3,{r:22,border:16})],
     [T("GREETINGS",170,70,"#ffffff",M,.1,"slide"),T("from",300,92,"#fff0c7",G,.5,"fade"),T("PARADISE",430,150,"#ffffff",I,.9,"zoom"),T("wish you were here",1630,72,"#ffffff",S,1.7,"slide"),T("24° 48' N  •  90° 24' E",1760,34,"#fff0c7",M,2.2,"fade"),E("✈️",900,570,110,2.5)],
