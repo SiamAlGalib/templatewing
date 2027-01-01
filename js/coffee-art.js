@@ -1,4 +1,4 @@
-// Hand-drawn fonts and doodles used by the Coffee Journal layout.
+// Hand-drawn fonts and doodles used by the Coffee Journal and Fresh From The Kitchen layouts.
 (function(){
   var F=[['TW Brush','kaushan-script-latin-400','Brush'],['TW Hand','caveat-latin-700','Handwritten'],['TW Clean','poppins-latin-400','Clean']];
   var css=document.createElement('style');
@@ -10,6 +10,31 @@
   Promise.all(F.map(function(f){return document.fonts.load("700 40px '"+f[0]+"'")})).then(function(){draw()});
 
   function path(d){cx.stroke(new Path2D(d))}
+  function fill(d,c){cx.fillStyle=c;cx.fill(new Path2D(d))}
+  function dot(x,y,r,c){cx.fillStyle=c;cx.beginPath();cx.arc(x,y,r,0,6.2832);cx.fill()}
+  function shine(x,y,r,a,b){var g=cx.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+  function leaf(x,y,s,turn){
+    cx.save();cx.translate(x,y);cx.rotate(turn);cx.scale(s/100,s/100);
+    var g=cx.createLinearGradient(-50,-20,50,20);g.addColorStop(0,'#2f5e1c');g.addColorStop(1,'#7cae3a');
+    fill('M-50 0 C-28 -34 18 -34 50 0 C18 34 -28 34 -50 0Z',g);
+    cx.strokeStyle='rgba(210,235,160,.55)';cx.lineWidth=1.6;
+    path('M-46 0 L42 0 M-22 0 L-6 -16 M-22 0 L-6 16 M2 0 L20 -14 M2 0 L20 14');
+    cx.restore();
+  }
+  // Seeded, so the chalkboard looks the same on every redraw and export.
+  var chalk=null;
+  window.chalkFill=function(){
+    if(!chalk){
+      var c=document.createElement('canvas');c.width=1080;c.height=1920;var x=c.getContext('2d'),n=7;
+      var rnd=function(){n=(n*16807)%2147483647;return n/2147483647};
+      x.fillStyle='#1d1b1a';x.fillRect(0,0,1080,1920);
+      for(var i=0;i<260;i++){var px=rnd()*1080,py=rnd()*1920,r=40+rnd()*160,g=x.createRadialGradient(px,py,0,px,py,r);
+        g.addColorStop(0,rnd()<.5?'rgba(255,255,255,.025)':'rgba(0,0,0,.12)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2)}
+      for(var j=0;j<9000;j++){x.fillStyle='rgba(255,255,255,'+(rnd()*.09).toFixed(3)+')';x.fillRect(rnd()*1080,rnd()*1920,1+rnd()*2,1+rnd()*2)}
+      chalk=cx.createPattern(c,'no-repeat');
+    }
+    return chalk;
+  };
   // Each shape is drawn in a 100-wide box centred on 0,0.
   var ART={
     cup:function(){
@@ -24,6 +49,47 @@
     rays2:function(){path('M-34 -6 L-12 16 M6 -34 L14 -4')},
     swoosh:function(){path('M-48 6 C-18 -3 16 -6 48 -5')},
     heart:function(){path('M0 38 C-16 22 -40 4 -36 -18 C-32 -40 -6 -36 0 -14 C8 -38 36 -38 38 -16 C40 4 16 22 0 38')},
+    hat:function(){
+      path('M-26 20 C-52 14 -46 -26 -18 -20 C-14 -44 20 -44 22 -20 C48 -28 52 12 28 20 L26 38 L-24 40 Z');
+      path('M-24 28 L26 26');
+    },
+    cloche:function(){
+      path('M-42 22 C-40 -30 40 -30 42 22 M-50 24 L50 22 M-44 34 L44 32 M-24 2 C-20 -8 -12 -14 -2 -16');
+      cx.beginPath();cx.arc(0,-24,6,0,6.2832);cx.stroke();
+    },
+    arrow:function(){path('M-26 -90 C30 -70 44 20 -20 72 M-22 46 L-24 76 L8 72')},
+    note:function(l){
+      cx.shadowColor='rgba(0,0,0,.45)';cx.shadowBlur=22;cx.shadowOffsetY=8;
+      fill('M-49 -27 L-36 -30 L-22 -27 L-6 -31 L12 -28 L28 -31 L49 -28 L47 -12 L50 4 L47 18 L49 29 L32 28 L18 31 L0 28 L-18 31 L-34 28 L-48 30 L-46 14 L-50 -2 L-47 -14 Z',l.color);
+    },
+    label:function(l){
+      fill('M-50 -11 L-40 -13 L-20 -12 L2 -14 L26 -12 L49 -13 L46 -8 L50 -5 L47 2 L50 8 L44 12 L20 11 L-4 14 L-28 12 L-48 13 L-45 7 L-50 3 L-46 -4 Z',l.color);
+    },
+    heartfill:function(l){fill('M0 38 C-16 22 -44 4 -40 -18 C-34 -40 -6 -36 0 -14 C8 -38 38 -36 42 -16 C44 4 16 22 0 38Z',l.color)},
+    leaf:function(){leaf(0,0,100,0)},
+    basil:function(){leaf(-14,-14,66,-2.3);leaf(20,-8,60,-.5);leaf(-10,20,62,2.5);leaf(16,20,70,.75);leaf(2,0,46,-1.5)},
+    tomato:function(){
+      cx.strokeStyle='#4c7a23';cx.lineWidth=3;path('M-56 -34 C-20 -44 10 -26 46 2');
+      [[-24,-6,23],[14,14,25],[-22,30,20]].forEach(function(t){
+        dot(t[0],t[1],t[2],shine(t[0],t[1],t[2],'#ff6a45','#8d0f0a'));
+        cx.save();cx.translate(t[0],t[1]-t[2]*.72);fill('M0 0 L-11 -3 L-3 -6 L0 -14 L4 -6 L12 -4 L4 0 L7 8 L0 3 L-7 8Z','#5d8c2a');cx.restore();
+      });
+    },
+    mill:function(){
+      var g=cx.createLinearGradient(-26,0,26,0);g.addColorStop(0,'#2a140a');g.addColorStop(.35,'#9a5a2c');g.addColorStop(1,'#2a140a');
+      fill('M-16 -60 C-34 -72 -28 -102 0 -102 C28 -102 34 -72 16 -60 C8 -50 12 -44 22 -34 C36 -14 14 8 18 30 C22 52 30 70 30 100 L-30 100 C-30 70 -22 52 -18 30 C-14 8 -36 -14 -22 -34 C-12 -44 -8 -50 -16 -60Z',g);
+      dot(0,-104,6,'#c9b089');
+    },
+    peppers:function(){
+      [[-44,2,6],[-28,-6,5],[-16,6,7],[0,-2,5],[12,8,4],[-36,12,4]].forEach(function(p){dot(p[0],p[1],p[2],shine(p[0],p[1],p[2],'#8a6a55','#1f130d'))});
+      [[22,0],[28,8],[35,-3],[42,6],[46,-6],[31,14],[18,12]].forEach(function(p){dot(p[0],p[1],1.4,'#eee')});
+    },
+    lamp:function(){
+      var g=cx.createRadialGradient(0,14,4,0,14,75);g.addColorStop(0,'rgba(255,170,60,.55)');g.addColorStop(1,'rgba(255,170,60,0)');dot(0,14,75,g);
+      var m=cx.createLinearGradient(-42,0,42,0);m.addColorStop(0,'#0d0b0a');m.addColorStop(.4,'#5a4c40');m.addColorStop(1,'#0d0b0a');
+      fill('M-6 -70 L6 -70 L6 -30 C28 -24 40 -6 42 14 L-42 14 C-40 -6 -28 -24 -6 -30Z',m);
+      cx.fillStyle='#ffd591';cx.beginPath();cx.ellipse(0,15,36,8,0,0,6.2832);cx.fill();
+    },
     pill:function(){
       cx.beginPath();cx.roundRect(-21.8,-3.8,43.6,7.6,3.8);cx.stroke();
       path('M-50 0 L-26 0 M26 0 L50 0');
@@ -34,6 +100,6 @@
     cx.save();cx.scale(l.size/100,l.size/100);
     cx.strokeStyle=l.color||'#ffffff';cx.lineCap='round';cx.lineJoin='round';
     cx.lineWidth=(l.lw||7)*100/l.size;
-    a();cx.restore();
+    a(l);cx.restore();
   };
 })();

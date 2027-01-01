@@ -70,10 +70,33 @@ const DRAFTS = [
     [],
     [T("DON'T",430,100,"#a9c6ff",M,.1,"slide"),T("STOP",590,220,"#ffffff",I,.5,"zoom"),T("when it gets hard.",820,76,"#dce7ff",G,1.1,"fade"),T("KEEP SHOWING UP.",1120,70,"#8eafff",I,1.7,"pop"),T("YOUR FUTURE SELF IS WATCHING",1570,38,"#c9d8ff",M,2.3,"slide"),E("✦",160,330,95,2.7),E("✦",920,1380,130,3)],
     "linear-gradient(145deg, #101a39, #354c83)"], 8],
-  ["Fresh From The Kitchen", "Food", () => [
-    [P(540,930,900,1280,.25,{r:12,frame:true})],
-    [T("THE DAILY",170,68,"#f8f1dc",M,.1,"slide"),T("fresh kitchen",275,145,"#f0c78d",S,.5,"zoom"),T("GOOD FOOD • GOOD MOOD",1580,48,"#f8f1dc",M,1.2,"fade"),T("simple ingredients, happy moments",1705,43,"#f0c78d",G,1.8,"slide"),T("MADE WITH LOVE",1850,32,"#f8f1dc",M,2.2,"fade"),E("🍋",145,460,92,2.4),E("🌿",930,480,90,2.7),E("✦",165,1640,54,3)],
-    "#294638"], 8],
+  ["Fresh From The Kitchen", "Food", () => {
+    const BR = "'TW Brush', cursive", H = "'TW Hand', cursive", C = "'TW Clean', cursive";
+    const W1 = "#fbf7ee", GOLD = "#ffc21c", INK = "#221d19", CREAM = "#efe6d2";
+    const tx = (t, x, y, z, c, f, rot, at, an) => T(t, y, z, c, f, at, an, { x, rot });
+    const art = (kind, x, y, size, at, o) => ({ ...E("", x, y, size, at), art: kind, ...(o || {}) });
+    const line = (x, y, w, at, rot) => art("swoosh", x, y, w, at, { color: GOLD, lw: 9, rot, ratio: .2 });
+    const shot = (x, y, w, h, rot, at) => P(x, y, w, h, at, { r: 0, border: 15, mat: CREAM, rot, fill: "#6d625a" });
+    return [
+      [shot(255,518,462,656,-.147,.2), shot(752,1061,538,548,.155,.6), shot(304,1500,532,662,-.172,1)],
+      [art("lamp",143,62,300,0),art("leaf",568,112,80,.4,{rot:.9}),art("basil",1040,70,250,.4),
+       art("hat",757,121,140,.9,{color:GOLD,lw:8}),art("rays2",858,140,60,1,{color:GOLD,lw:6,rot:.9}),
+       tx("Fresh",760,262,194,W1,BR,-.1,1.1,"zoom"),tx("from the",838,376,80,W1,H,-.1,1.4,"slide"),
+       tx("Kitchen",813,508,154,GOLD,BR,-.1,1.7,"zoom"),line(872,586,270,2,-.16),
+       tx("G O O D  F O O D  •  G O O D  M O O D",815,662,24,W1,C,-.01,2.2,"fade"),
+       art("arrow",962,815,80,2.4,{lw:5,ratio:2}),art("rays",146,302,62,1.2,{lw:7,rot:.35}),
+       art("basil",40,995,190,1.3),art("note",268,1012,336,1.8,{color:CREAM,ratio:.62}),
+       tx("Cooked",238,978,55,INK,H,-.08,2,"fade"),tx("with Passion",248,1038,52,INK,H,-.08,2.1,"fade"),
+       art("heartfill",388,1001,44,2.3,{color:INK}),line(272,1074,175,2.4,-.17),
+       art("mill",1062,1385,140,.5,{ratio:2.1}),
+       art("cloche",757,1450,132,2.5,{lw:5,rot:-.08}),art("rays2",962,1478,66,2.6,{color:GOLD,lw:7,rot:.35}),
+       tx("Simply",820,1545,100,W1,H,-.09,2.8,"slide"),tx("Delicious",884,1620,88,W1,H,-.09,3,"slide"),
+       line(884,1672,230,3.2,-.18),
+       art("label",862,1778,352,3.4,{color:GOLD,rot:-.07,ratio:.3}),
+       tx("Bon Appétit",832,1781,62,INK,H,-.07,3.5,"pop"),art("heart",996,1766,38,3.6,{color:INK,lw:5}),
+       art("tomato",70,1850,250,.3),art("peppers",462,1888,220,.6,{ratio:.25}),art("basil",1040,1885,200,.5)],
+      "chalk"];
+  }, 8],
   ["Training Log", "Fitness", () => [
     [P(540,960,700,1120,.3,{r:18,border:12}),P(880,480,230,300,1.2,{r:16,frame:true})],
     [T("DAY",150,65,"#d5ffe8",M,.1,"slide"),T("ONE",260,190,"#ffffff",I,.5,"zoom"),T("STRONGER THAN YESTERDAY",1550,52,"#d5ffe8",A,1.5,"fade"),T("REPEAT.",1670,95,"#ffffff",I,2.1,"pop"),E("⚡",160,540,115,2.5)],

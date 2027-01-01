@@ -215,6 +215,7 @@ function fx(l){
   return{a:Math.min(1,p*3),dy:0,s:Math.max(.001,b)};
 }
 function bgFill(b){
+  if(b==='chalk')return window.chalkFill?chalkFill():'#1d1b1a';
   const m=/^linear-gradient\(\s*(-?[\d.]+)deg\s*,\s*([^,]+?)\s*,\s*([^,)]+?)\s*\)$/.exec(b||'');
   if(!m)return b;
   const a=(parseFloat(m[1])-90)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),L=Math.abs(W*c)+Math.abs(H*s);
@@ -246,7 +247,7 @@ function draw(clean){
     if(l.type==='photo'){
       n++;const hw=l.w/2,hh=l.h/2;
       const ew=edgeOf(l);if(l.frame&&ew){cx.save();cx.shadowColor='rgba(0,0,0,.45)';cx.shadowBlur=30;cx.shadowOffsetY=14;cx.fillStyle='#fff';cx.fillRect(-hw-ew,-hh-ew,l.w+ew*2,l.h+ew+ew*100/28);cx.restore()}
-      if(!l.frame&&!l.ring&&ew){cx.save();cx.shadowColor='rgba(0,0,0,.35)';cx.shadowBlur=24;cx.shadowOffsetY=8;cx.fillStyle='#fff';cx.beginPath();cx.roundRect(-hw-ew,-hh-ew,l.w+ew*2,l.h+ew*2,Math.min(l.r,hw,hh)+ew);cx.fill();cx.restore()}
+      if(!l.frame&&!l.ring&&ew){cx.save();cx.shadowColor='rgba(0,0,0,.35)';cx.shadowBlur=24;cx.shadowOffsetY=8;cx.fillStyle=l.mat||'#fff';cx.beginPath();cx.roundRect(-hw-ew,-hh-ew,l.w+ew*2,l.h+ew*2,Math.min(l.r,hw,hh)+ew);cx.fill();cx.restore()}
       if(l.ring){cx.save();const rr=Math.min(l.r,hw,hh),R=Math.min(hw,hh);cx.shadowColor='rgba(0,0,0,.45)';cx.shadowBlur=26;cx.shadowOffsetY=8;cx.fillStyle='#fff';if(ew){cx.beginPath();cx.roundRect(-hw-ew,-hh-ew,l.w+ew*2,l.h+ew*2,rr+ew);cx.fill()}cx.shadowColor='transparent';
         if(rr>=R-1){cx.strokeStyle='rgba(255,255,255,.95)';cx.lineWidth=3;cx.lineCap='round';const N=Math.round(R*.26);for(let i=0;i<N;i++){const a=i/N*Math.PI*2,len=R*.09*(.7+.6*((i*7)%5)/4),r0=R+ew+2;cx.beginPath();cx.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);cx.lineTo(Math.cos(a+.3)*(r0+len),Math.sin(a+.3)*(r0+len));cx.stroke()}}
         cx.restore()}
@@ -3615,7 +3616,7 @@ html body #cv{box-shadow:0 2px 12px rgba(0,0,0,.12)}
   });
 })();
 </script>
-<script src="js/coffee-art.js?v=1"></script><script src="js/story-layouts.js?v=1"></script><script type="module" src="js/drafts.js?v=7"></script><script src="js/panel-light.js?v=2"></script><script src="js/layers-panel.js?v=1"></script>
+<script src="js/coffee-art.js?v=2"></script><script src="js/story-layouts.js?v=1"></script><script type="module" src="js/drafts.js?v=8"></script><script src="js/panel-light.js?v=2"></script><script src="js/layers-panel.js?v=1"></script>
 <style>
 html body #sheet #card.bgx{background:#fff!important;color:#182033!important}
 html body #sheet #card.bgx h3{color:#182033!important;font-size:20px;margin:0 0 14px}
