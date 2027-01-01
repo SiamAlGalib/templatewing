@@ -1,6 +1,6 @@
-// Hand-drawn fonts and doodles used by the Coffee Journal, Fresh From The Kitchen, Fashion Lookbook, Time To Travel and Meme Check-In layouts.
+// Hand-drawn fonts and doodles used by the Coffee Journal, Fresh From The Kitchen, Fashion Lookbook, Time To Travel, Meme Check-In and Leg Day layouts.
 (function(){
-  var F=[['TW Brush','kaushan-script-latin-400','Brush'],['TW Hand','caveat-latin-700','Handwritten'],['TW Clean','poppins-latin-400','Clean'],['TW Fun','chewy-latin-400','Playful']];
+  var F=[['TW Brush','kaushan-script-latin-400','Brush'],['TW Hand','caveat-latin-700','Handwritten'],['TW Clean','poppins-latin-400','Clean'],['TW Fun','chewy-latin-400','Playful'],['TW Heavy','montserrat-latin-800italic','Heavy italic'],['TW Tall','oswald-latin-500','Tall']];
   var css=document.createElement('style');
   // The wide weight range stops the canvas from adding fake bold to these faces.
   css.textContent=F.map(function(f){return "@font-face{font-family:'"+f[0]+"';src:url(assets/fonts/"+f[1]+"-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}"}).join('');
@@ -145,6 +145,22 @@
     crown:function(){path('M-34 30 L-46 -30 L-18 -4 L0 -40 L18 -4 L46 -34 L34 24 Z M-32 40 L32 34')},
     ticks:function(){path('M-30 -30 L-24 34 M10 -34 L34 26')},
     oval:function(){path('M-8 -13.6 C22 -17 50 -10 49 1 C48 12 20 14.5 -6 14 C-34 13.5 -50 9 -49 -1 C-48 -11 -30 -14 2 -13')},
+    bar:function(l){cx.fillStyle=l.color||'#ffffff';cx.fillRect(-50,-100*l.ratio/2,100,100*l.ratio)},
+    // four flip-clock tiles; the digits on top are ordinary text layers
+    tiles:function(){
+      [-50,-24.5,1,26.5].forEach(function(x){
+        cx.fillStyle='rgba(190,190,190,.55)';cx.beginPath();cx.roundRect(x,-18,23.5,36,3);cx.fill();
+        cx.fillStyle='rgba(40,40,40,.35)';cx.fillRect(x,-.6,23.5,1.2);
+      });
+      dot(-43,9,2.2,'#ffffff');
+    },
+    // plain cover picture for the song sticker
+    cover:function(){
+      var g=cx.createLinearGradient(-50,-50,50,50);g.addColorStop(0,'#b3141c');g.addColorStop(.55,'#3a0a0d');g.addColorStop(1,'#0c0c0e');
+      cx.fillStyle=g;cx.beginPath();cx.roundRect(-50,-55,100,110,8);cx.fill();
+      fill('M-6 -34 L18 -22 L6 -10 L26 4 L4 8 L14 34 L-8 14 L-24 24 L-14 0 L-28 -12 L-8 -14Z','rgba(245,245,245,.9)');
+    },
+    eq:function(l){cx.fillStyle=l.color||'#ffffff';[[-40,50],[-12,90],[16,60],[44,80]].forEach(function(b){cx.fillRect(b[0]-7,45-b[1],14,b[1])})},
     pill:function(){
       cx.beginPath();cx.roundRect(-21.8,-3.8,43.6,7.6,3.8);cx.stroke();
       path('M-50 0 L-26 0 M26 0 L50 0');

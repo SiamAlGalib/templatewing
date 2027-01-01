@@ -423,6 +423,26 @@ DRAFTS.push(["Meme Check-In", "Humor & Memes", () => {
 }, 8]);
 
 
+DRAFTS.push(["Leg Day", "Fitness", () => {
+  const F = "'TW Heavy', sans-serif", N = "'TW Tall', sans-serif", C = "'TW Clean', sans-serif";
+  const W1 = "#ffffff";
+  const tx = (t, x, y, z, f, at, an) => T(t, y, z, W1, f, at, an, { x });
+  const art = (kind, x, y, size, at, o) => ({ ...E("", x, y, size, at), art: kind, anim: "fade", ...(o || {}) });
+  return [
+    // no picture comes with this one: the visitor adds their own
+    [P(540,960,1080,1920,0,{r:0,anim:"fade",fill:"#1c1c1e"})],
+    [tx("Leg",405,616,160,F,.4,"slide"), tx("Day",700,750,190,F,.8,"slide"),
+     art("tiles",730,597,210,1.2,{ratio:.36}),
+     tx("7",704,602,62,N,1.4,"pop"), tx("4",758,602,62,N,1.5,"pop"), tx("6",811,602,62,N,1.6,"pop"),
+     art("bar",752,643,366,1.7,{ratio:.014}),
+     tx("<<<<<<<<<<",350,707,40,F,2,"fade"),
+     art("cover",522,1570,108,2.4,{ratio:1.1}), art("eq",488,1650,18,2.5),
+     tx("Song name",552,1644,16,C,2.5,"fade"), tx("Artist name",552,1664,15,C,2.5,"fade"),
+     tx("Your Song",540,1702,22,C,2.6,"fade"), tx("Artist",540,1728,19,C,2.6,"fade")],
+    "#1c1c1e"];
+}, 8]);
+
+
 DRAFTS.push(["Top 3 Winners Announcement", "Winner Announcement", () => [
   [P(540,930,820,1080,.35,{r:24,border:16})],
   [T("THE RESULTS ARE IN",145,95,"#fff7e9",M,.1,"slide"),T("TOP 3 WINNERS",285,155,"#ffd36f",I,.5,"zoom"),E("🏆",850,330,190,1.1),E("🥇",360,770,145,1.4),E("🥈",850,850,130,1.7),E("🥉",1340,920,120,2),T("1ST PLACE",530,85,"#ffd36f",M,2.2,"pop"),T("2ND PLACE",1010,85,"#e5e7eb",M,2.4,"fade"),T("3RD PLACE",1490,85,"#e9a875",M,2.6,"fade"),T("CONGRATULATIONS!",1690,72,"#fff7e9",G,3,"zoom"),T("YOU MADE IT HAPPEN",1850,52,"#ffd36f",I,3.4,"fade")],
@@ -440,6 +460,7 @@ const PRIORITY_DRAFTS = [
   "Time To Travel",
   "Meme Check-In",
   "Training Log",
+  "Leg Day",
   "Behind The Scenes",
   "Your Turn To Choose",
   "Keep Going",
