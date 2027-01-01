@@ -1,4 +1,4 @@
-// Hand-drawn fonts and doodles used by the Coffee Journal, Fresh From The Kitchen and Fashion Lookbook layouts.
+// Hand-drawn fonts and doodles used by the Coffee Journal, Fresh From The Kitchen, Fashion Lookbook and Time To Travel layouts.
 (function(){
   var F=[['TW Brush','kaushan-script-latin-400','Brush'],['TW Hand','caveat-latin-700','Handwritten'],['TW Clean','poppins-latin-400','Clean']];
   var css=document.createElement('style');
@@ -20,6 +20,14 @@
     cx.strokeStyle='rgba(210,235,160,.55)';cx.lineWidth=1.6;
     path('M-46 0 L42 0 M-22 0 L-6 -16 M-22 0 L-6 16 M2 0 L20 -14 M2 0 L20 14');
     cx.restore();
+  }
+  var PLANE='M0 -50 C5 -50 7 -43 7 -36 L7 -12 L48 12 L48 21 L7 9 L6 30 L18 39 L18 46 L0 41 L-18 46 L-18 39 L-6 30 L-7 9 L-48 21 L-48 12 L-7 -12 L-7 -36 C-7 -43 -5 -50 0 -50Z';
+  function arcText(t,r,mid,flip){
+    var step=8.6/r;
+    for(var i=0;i<t.length;i++){
+      var a=mid+(flip?-1:1)*(i-(t.length-1)/2)*step;
+      cx.save();cx.translate(Math.cos(a)*r,Math.sin(a)*r);cx.rotate(a+(flip?-1:1)*1.5708);cx.fillText(t[i],0,0);cx.restore();
+    }
   }
   // Seeded, so the chalkboard looks the same on every redraw and export.
   var chalk=null;
@@ -111,6 +119,27 @@
     swap:function(){
       dot(0,0,50,'rgba(30,28,26,.62)');
       path('M-21 -4 C-18 -26 12 -30 22 -10 M23 -23 L22 -9 L9 -11 M21 4 C18 26 -12 30 -22 10 M-23 23 L-22 9 L-9 11');
+    },
+    plane:function(l){fill(PLANE,l.color)},
+    stamp:function(l){
+      var w=cx.lineWidth;
+      [48,31].forEach(function(r){cx.beginPath();cx.arc(0,0,r,0,6.2832);cx.stroke();cx.lineWidth=w*.6});
+      cx.fillStyle=l.color||'#ffffff';cx.textAlign='center';cx.textBaseline='middle';
+      cx.font='700 11.5px Arial, sans-serif';
+      arcText('TRAVEL',39.5,-1.5708);arcText('MORE',39.5,1.5708,true);
+      cx.font='9px sans-serif';cx.fillText('\u2605',-39,3);cx.fillText('\u2605',39,3);
+      cx.save();cx.rotate(.65);cx.scale(.34,.34);fill(PLANE,l.color||'#ffffff');cx.restore();
+    },
+    waves:function(){[-33,-11,11,33].forEach(function(y){path('M-50 '+y+' q12.5 -10 25 0 t25 0 t25 0 t25 0')})},
+    tag:function(l){
+      var h=100*l.ratio;cx.shadowColor='rgba(0,0,0,.3)';cx.shadowBlur=18;cx.shadowOffsetY=6;
+      cx.fillStyle=l.color;cx.beginPath();cx.roundRect(-50,-h/2,100,h,h*.18);cx.fill();
+    },
+    pin:function(l){fill('M0 50 C-10 30 -36 6 -36 -14 C-36 -62 36 -62 36 -14 C36 6 10 30 0 50Z',l.color);dot(0,-14,13,'#ffffff')},
+    rays3:function(){path('M4 -44 L22 -12 M-38 -14 L0 6 M-46 40 L-6 36')},
+    route:function(){
+      cx.setLineDash([2.6,2.2]);
+      path('M-49 -14 C-44 -6 -30 6 -18 7 C-6 8 0 3 14 7 C28 11 34 18 49 12');
     },
     pill:function(){
       cx.beginPath();cx.roundRect(-21.8,-3.8,43.6,7.6,3.8);cx.stroke();

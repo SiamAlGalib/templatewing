@@ -34,10 +34,30 @@ const DRAFTS = [
        art("heart",938,1306,76,2.4,{lw:5}),art("pill",540,1836,934,2.6,{lw:3,ratio:.08})],
       "#3b2f28"];
   }, 8],
-  ["Postcard From Somewhere", "Travel", () => [
-    [P(540,920,820,1220,.3,{r:22,border:16})],
-    [T("GREETINGS",170,70,"#ffffff",M,.1,"slide"),T("from",300,92,"#fff0c7",G,.5,"fade"),T("PARADISE",430,150,"#ffffff",I,.9,"zoom"),T("wish you were here",1630,72,"#ffffff",S,1.7,"slide"),T("24° 48' N  •  90° 24' E",1760,34,"#fff0c7",M,2.2,"fade"),E("✈️",900,570,110,2.5)],
-    "#15566a"], 8],
+  ["Time To Travel", "Travel", () => {
+    const BR = "'TW Brush', cursive", H = "'TW Hand', cursive", C = "'TW Clean', cursive";
+    const W1 = "#ffffff", GOLD = "#ffd23f", NAVY = "#3a2f5c", PAPER = "#f6f1ee", PURPLE = "#6f2da8";
+    const tx = (t, x, y, z, c, f, rot, at, an) => T(t, y, z, c, f, at, an, { x, rot });
+    const art = (kind, x, y, size, at, o) => ({ ...E("", x, y, size, at), art: kind, anim: "fade", ...(o || {}) });
+    const Q = Math.PI / 2;
+    return [
+      [P(540,960,1080,1920,0,{r:0,anim:"fade",fill:"#61759c",veil:true})],
+      [...[[87,82,0],[996,82,Q],[996,1837,2*Q],[87,1837,-Q]].map(([x,y,rot]) => art("corner",x,y,100,.2,{rot,lw:8})),
+       art("stamp",847,181,244,.5,{lw:5}), art("waves",1018,172,112,.7,{lw:5}),
+       art("tag",218,835,326,1,{color:PAPER,ratio:.26,rot:-.05}), art("pin",104,841,46,1.1,{color:PURPLE}),
+       tx("NEW YORK",248,830,36,NAVY,"Arial, sans-serif",-.05,1.2,"fade"),
+       art("rays3",142,1058,100,1.6,{color:GOLD,lw:11}),
+       tx("Time To",505,978,123,W1,H,-.13,1.5,"slide"),
+       tx("Travel",545,1142,278,W1,BR,-.13,1.8,"zoom"),
+       art("sweep",548,1274,420,2.3,{color:GOLD,lw:13,ratio:.22,rot:.04}),
+       art("route",396,1353,640,2.6,{lw:4,ratio:.3}), art("plane",760,1401,96,2.9,{rot:.95,color:W1}),
+       art("tag",358,1560,516,3,{color:PAPER,ratio:.175,rot:-.025}), art("pin",147,1564,46,3.1,{color:PURPLE}),
+       tx("PARIS, THE CITY OF LOVE",390,1558,32,NAVY,"Arial, sans-serif",-.025,3.2,"fade"),
+       art("swoosh",370,1630,265,3.4,{lw:5,rot:-.08,ratio:.15}),
+       tx("Explore",852,1668,78,W1,H,-.15,3.6,"slide"), tx("The World",869,1742,74,W1,H,-.15,3.7,"slide"),
+       art("swoosh",849,1812,150,3.9,{lw:5,rot:-.18,ratio:.2}), art("heart",964,1791,46,4,{lw:5})],
+      "#3d5178"];
+  }, 8],
   ["Fashion Lookbook", "Fashion", () => {
     const BR = "'TW Brush', cursive", H = "'TW Hand', cursive", C = "'TW Clean', cursive";
     const W1 = "#ffffff", GOLD = "#ffc814";
@@ -390,7 +410,7 @@ const PRIORITY_DRAFTS = [
   "Coffee Journal",
   "Fresh From The Kitchen",
   "Fashion Lookbook",
-  "Postcard From Somewhere",
+  "Time To Travel",
   "Meme Check-In",
   "Training Log",
   "Behind The Scenes",
