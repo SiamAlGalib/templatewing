@@ -1407,10 +1407,13 @@ const T=[
   window.twRefreshCards=()=>apply();
   const names=["All",...ORDER];
   function chips(){
-    document.getElementById('tchips').innerHTML=names.map(n=>{
+    const ICON={"All":"✨","New Year":"🎆","Christmas & Winter":"🎄","Birthday":"🎂","Wedding":"💍","Love":"❤️","Friends":"🤝","Family & Baby":"👶","Memories":"📸","Photo Collage":"🖼️","Travel":"✈️","Nature":"🌿","Fashion":"👗","Food & Coffee":"☕","Fitness":"💪","Funny & Memes":"😂","Quotes & Mood":"💬","Business":"💼","Graduation":"🎓","Eid & Festivals":"🌙"};
+    const box=document.getElementById('tchips'), left=box.scrollLeft;
+    box.innerHTML=names.map(n=>{
       const count=cards.filter(c=>has(c,n)).length;
-      return '<button type="button" class="fchip'+(n===cat?' on':'')+'" data-cat="'+n+'">'+n+'<small>'+count+'</small></button>';
+      return '<button type="button" class="fchip'+(n===cat?' on':'')+'" data-cat="'+n+'" aria-pressed="'+(n===cat)+'"><span class="fico" aria-hidden="true">'+ICON[n]+'</span>'+n+'<small>'+count+'</small></button>';
     }).join('');
+    box.scrollLeft=left;
   }
   function apply(){
     let shown=0;
@@ -1739,6 +1742,20 @@ html body #tfilter .fchip.on small{
   color:#fff !important;-webkit-text-fill-color:#fff !important}
 </style>
 
+<style id="nice-chips">
+html body #tfilter .fchips{gap:10px !important}
+html body #tfilter .fchip{display:inline-flex !important;align-items:center;gap:8px;height:44px !important;padding:0 18px 0 14px !important;
+  background:#fff !important;border:1px solid #e7e7ee !important;box-shadow:0 1px 2px rgba(15,23,42,.05) !important;
+  transition:transform .18s,box-shadow .18s,border-color .18s !important}
+html body #tfilter .fchip .fico{font-size:17px;line-height:1;-webkit-text-fill-color:initial}
+html body #tfilter .fchip:hover{background:#fbfaff !important;border-color:#c4b5fd !important;transform:translateY(-2px) !important;box-shadow:0 8px 18px rgba(109,76,240,.16) !important}
+html body #tfilter .fchip.on{background:linear-gradient(90deg,#ff3d9a 0%,#a855f7 55%,#6d4cf0 100%) !important;border-color:transparent !important;box-shadow:0 8px 20px rgba(168,85,247,.35) !important}
+html body #tfilter .fchip:focus-visible{outline:2px solid #6d4cf0;outline-offset:2px}
+@media (max-width:640px){
+  html body #tfilter .fchips{gap:8px !important;padding:4px 2px 12px !important}
+  html body #tfilter .fchip{height:40px !important;padding:0 14px 0 11px !important}
+}
+</style>
 <style id="use-hover">
 html body #templates a[href^="editor.html"]::after, html body .tuse{background:rgba(255,255,255,.3) !important;-webkit-backdrop-filter:blur(8px) !important;backdrop-filter:blur(8px) !important;color:#fff !important;border:1px solid rgba(255,255,255,.55) !important;transition:none !important}
 html body #templates a[href^="editor.html"].use-on::after, html body .tuse:hover{background:#fff !important;color:#111 !important;border-color:#fff !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
