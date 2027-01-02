@@ -986,31 +986,31 @@ html body #about-templates ul a:hover{background:#0f172a !important;color:#fff}
 </style>
 <style id="boot-css">html.tw-boot main{visibility:hidden}</style>
 <script>document.documentElement.classList.add('tw-boot');setTimeout(function(){document.documentElement.classList.remove('tw-boot')},3000);</script>
-
 <style id="tw-pexels-category-groups">
-/* Pexels-inspired category selection: distinct Popular and Trending groups */
+/* Pexels-inspired category selection, preserving main-branch category data and filtering */
 html body #tfilter{margin:8px 0 28px !important;width:100%}
 html body #tfilter .frow{display:grid !important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;gap:14px !important;align-items:stretch !important}
-html body #tfilter .fsearch{display:none !important}
+html body #tfilter .fsearch{grid-column:1/-1;width:100%;max-width:440px}
 html body #tfilter .fchips{display:contents !important}
 html body #tfilter .fgroup{min-width:0;padding:15px 16px 16px;background:#fff;border:1px solid #e5e7eb;border-radius:20px;box-shadow:0 2px 8px rgba(15,23,42,.035)}
 html body #tfilter .fgroup h3{margin:0 0 12px;color:#111827;font:700 15px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em}
 html body #tfilter .fgroup-track{display:flex;align-items:center;gap:8px;min-width:0;overflow-x:auto;overflow-y:hidden;padding:1px 1px 4px;scrollbar-width:thin;scrollbar-color:#d1d5db transparent;-webkit-overflow-scrolling:touch}
 html body #tfilter .fchip{height:44px !important;flex:0 0 auto;display:inline-flex !important;align-items:center;gap:8px;padding:0 13px !important;border:1px solid #e5e7eb !important;border-radius:999px !important;background:#fff !important;color:#1f2937 !important;box-shadow:0 1px 2px rgba(15,23,42,.04) !important;font:600 13px/1 Inter,system-ui,sans-serif !important;white-space:nowrap;transition:background .18s,border-color .18s,color .18s,transform .18s !important}
 html body #tfilter .fchip:hover{background:#f8f7ff !important;border-color:#c4b5fd !important;color:#5b21b6 !important;transform:translateY(-1px)}
-html body #tfilter .fchip .ficon{width:27px;height:27px;flex:none;display:grid;place-items:center;border-radius:50%;background:#f3f0ff;font-size:14px}
+html body #tfilter .fchip .fico{width:27px;height:27px;flex:none;display:grid;place-items:center;border-radius:50%;background:#f3f0ff;font-size:14px}
 html body #tfilter .fchip small{display:inline !important;margin:0 0 0 1px !important;color:#9ca3af !important;font-size:11px !important;font-weight:600 !important}
 html body #tfilter .fchip.on{background:linear-gradient(115deg,#7c3aed,#a855f7) !important;border-color:#7c3aed !important;color:#fff !important;box-shadow:0 5px 13px -7px rgba(124,58,237,.65) !important}
-html body #tfilter .fchip.on .ficon{background:rgba(255,255,255,.18)}
+html body #tfilter .fchip.on .fico{background:rgba(255,255,255,.18)}
 html body #tfilter .fchip.on small{color:rgba(255,255,255,.78) !important}
 @media(max-width:760px){
  html body #tfilter .frow{grid-template-columns:minmax(0,1fr) !important;gap:10px !important}
+ html body #tfilter .fsearch{max-width:none}
  html body #tfilter .fgroup{padding:13px 12px 12px;border-radius:16px}
  html body #tfilter .fgroup h3{margin-bottom:9px;font-size:14px}
  html body #tfilter .fgroup-track{scrollbar-width:none}
  html body #tfilter .fgroup-track::-webkit-scrollbar{display:none}
  html body #tfilter .fchip{height:40px !important;padding:0 11px !important;font-size:12.5px !important}
- html body #tfilter .fchip .ficon{width:25px;height:25px;font-size:13px}
+ html body #tfilter .fchip .fico{width:25px;height:25px;font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){html body #tfilter .fchip{transition:none !important}}
 </style>
@@ -1114,7 +1114,7 @@ try{var tw=JSON.parse(localStorage.getItem("tw_user")||"null");if(tw){
     <p class="mt-5 text-slate-600 text-[17px] leading-relaxed max-w-[460px]">Pick a template, add your photos, download.</p>
     <div class="hsearch" id="hero-search">
       <label class="hcat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg>
-        <select id="hcat" aria-label="Category"><option value="All">Templates</option><option value="Celebrations">Celebrations</option><option value="Love &amp; Friends">Love &amp; Friends</option><option value="Memories">Memories</option><option value="Lifestyle">Lifestyle</option></select>
+        <select id="hcat" aria-label="Category"><option value="All">Templates</option><option value="New Year">New Year</option><option value="Christmas &amp; Winter">Christmas &amp; Winter</option><option value="Birthday">Birthday</option><option value="Wedding">Wedding</option><option value="Love">Love</option><option value="Friends">Friends</option><option value="Family &amp; Baby">Family &amp; Baby</option><option value="Memories">Memories</option><option value="Photo Collage">Photo Collage</option><option value="Travel">Travel</option><option value="Nature">Nature</option><option value="Fashion">Fashion</option><option value="Food &amp; Coffee">Food &amp; Coffee</option><option value="Fitness">Fitness</option><option value="Funny &amp; Memes">Funny &amp; Memes</option><option value="Quotes &amp; Mood">Quotes &amp; Mood</option><option value="Business">Business</option><option value="Graduation">Graduation</option><option value="Eid &amp; Festivals">Eid &amp; Festivals</option></select>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></label>
       <input id="hsearch" type="search" placeholder="Search for templates" aria-label="Search templates" autocomplete="off">
       <button id="hgo" type="button" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
@@ -1421,13 +1421,7 @@ const T=[
 (function(){
   const grid=document.getElementById('grid'); if(!grid) return;
   document.getElementById('tfilter')?.remove(); document.getElementById('tempty')?.remove();
-  const CATS={
-    "Celebrations":["Happy New Year 2027","Happy Birthday","Eid Mubarak"],
-    "Love & Friends":["I Love You","Our Wedding","Best Friends Forever"],
-    "Memories":["Good Memories","My Journey","Little Angel","Graduation"],
-    "Lifestyle":["Travel More","Hello Winter","Fashion","Good Vibes","Nature"]
-  };
-  const catOf=n=>Object.keys(CATS).find(c=>CATS[c].includes(n))||"Other";
+  const ORDER=["New Year", "Christmas & Winter", "Birthday", "Wedding", "Love", "Friends", "Family & Baby", "Memories", "Photo Collage", "Travel", "Nature", "Fashion", "Food & Coffee", "Fitness", "Funny & Memes", "Quotes & Mood", "Business", "Graduation", "Eid & Festivals"];
   let cat="All", q="";
   const bar=document.createElement('div'); bar.id='tfilter';
   bar.innerHTML='<div class="frow"><label class="fsearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tsearch" type="search" placeholder="Search templates" aria-label="Search templates"></label><div class="fchips" id="tchips"></div></div>';
@@ -1435,30 +1429,33 @@ const T=[
   const empty=document.createElement('div'); empty.id='tempty'; empty.textContent='No templates match. Try another word or category.';
   grid.parentNode.insertBefore(empty,grid.nextSibling);
 
+  // each card carries its categories (set from templates/meta.json once it loads)
   const cards=[...grid.querySelectorAll('.tcard')];
-  const info=cards.map(c=>{const n=(c.querySelector('.tname')||c).textContent.trim();return {c,n,k:catOf(n)}});
-  // templates added later (not in the list above) join the filter with their own category
-  window.twAddCard=(c,n,k)=>{info.push({c,n,k:k||"Other"});apply()};
-  const names=["All",...Object.keys(CATS)];
+  const has=(c,k)=>k==="All"||(c.dataset.cats||"").split('|').includes(k);
+  window.twAddCard=c=>{cards.push(c);apply()};
+  window.twRefreshCards=()=>apply();
+  const names=["All",...ORDER];
   function chips(){
+    const ICON={"All":"✨","New Year":"🎆","Christmas & Winter":"🎄","Birthday":"🎂","Wedding":"💍","Love":"❤️","Friends":"🤝","Family & Baby":"👶","Memories":"📸","Photo Collage":"🖼️","Travel":"✈️","Nature":"🌿","Fashion":"👗","Food & Coffee":"☕","Fitness":"💪","Funny & Memes":"😂","Quotes & Mood":"💬","Business":"💼","Graduation":"🎓","Eid & Festivals":"🌙"};
     const groups=[
-      {title:"Popular",items:["All","Celebrations","Love & Friends"]},
-      {title:"Trending",items:["Memories","Lifestyle"]}
+      {title:"Popular",items:["All","Birthday","Wedding","Love","Friends","Memories","Travel","Fashion"]},
+      {title:"Trending",items:["New Year","Christmas & Winter","Family & Baby","Photo Collage","Nature","Food & Coffee","Fitness","Funny & Memes","Quotes & Mood","Business","Graduation","Eid & Festivals"]}
     ];
-    const icons={"All":"✨","Celebrations":"🎉","Love & Friends":"💜","Memories":"📸","Lifestyle":"🌿"};
-    document.getElementById('tchips').innerHTML=groups.map(group=>{
-      const buttons=group.items.map(n=>{
-        const count=n==="All"?info.length:info.filter(i=>i.k===n).length;
-        return '<button type="button" class="fchip'+(n===cat?' on':'')+'" data-cat="'+n+'" aria-pressed="'+(n===cat)+'"><span class="ficon" aria-hidden="true">'+icons[n]+'</span><span class="flabel">'+n+'</span><small>'+count+'</small></button>';
+    const box=document.getElementById('tchips'), left=box.scrollLeft;
+    box.innerHTML=groups.map(group=>{
+      const buttons=group.items.filter(n=>names.includes(n)).map(n=>{
+        const count=cards.filter(c=>has(c,n)).length;
+        return '<button type="button" class="fchip'+(n===cat?' on':'')+'" data-cat="'+n+'" aria-pressed="'+(n===cat)+'"><span class="fico" aria-hidden="true">'+(ICON[n]||"✨")+'</span><span class="flabel">'+n+'</span><small>'+count+'</small></button>';
       }).join('');
       return '<section class="fgroup" aria-label="'+group.title+' categories"><h3>'+group.title+'</h3><div class="fgroup-track">'+buttons+'</div></section>';
     }).join('');
+    box.scrollLeft=left;
   }
   function apply(){
     let shown=0;
-    info.forEach(i=>{
-      const ok=(cat==="All"||i.k===cat)&&i.n.toLowerCase().includes(q);
-      i.c.style.display=ok?'':'none'; if(ok) shown++;
+    cards.forEach(c=>{
+      const ok=has(c,cat)&&(c.querySelector('.tname')||c).textContent.trim().toLowerCase().includes(q);
+      c.style.display=ok?'':'none'; if(ok) shown++;
     });
     empty.style.display=shown?'none':'block';
     chips();
@@ -1528,8 +1525,14 @@ const T=[
       b.type='button'; b.className='tuse'; b.textContent='Use template →';
       b.style.cssText='width:100%;height:38px;border:0;border-radius:10px;background:#fff;color:#0f172a;font-weight:600';
       o.append(n,b); w.append(img,o); preview(w,img,f); card.replaceChildren(w); card.style.cursor='pointer'; card.dataset.tpl=f;
-      if(added&&window.twAddCard)window.twAddCard(card,t.name,t.cat);
+      card.dataset.cats=(t.cats||[t.cat]).join('|');
+      if(added&&window.twAddCard)window.twAddCard(card);
     }
+    if(window.twRefreshCards)window.twRefreshCards();
+    // New Year designs lead the grid (listed last to first).
+    ['2026-recap.json','happy-new-year-2027.json','new-year-2027-wish.json','countdown-2027.json'].forEach(f=>{
+      const c=grid.querySelector('.tcard[data-tpl="'+f+'"]');if(c)grid.prepend(c);
+    });
   }catch(err){
     console.warn('Template cards could not be initialized:',err);
   }finally{
@@ -1775,6 +1778,22 @@ html body #tfilter .fchip.on small{
   color:#fff !important;-webkit-text-fill-color:#fff !important}
 </style>
 
+<style id="nice-chips">
+html body #tfilter .fchips{gap:10px !important}
+html body #tfilter .fchip{display:inline-flex !important;align-items:center;gap:8px;height:44px !important;padding:0 18px 0 14px !important;
+  background:#fff !important;border:1px solid #e7e7ee !important;box-shadow:0 1px 2px rgba(15,23,42,.05) !important;
+  transition:transform .18s,box-shadow .18s,border-color .18s !important}
+html body #tfilter .fchip .fico{font-size:17px;line-height:1;-webkit-text-fill-color:initial}
+html body #tfilter .fchip:hover{background:#fbfaff !important;border-color:#c4b5fd !important;transform:translateY(-2px) !important;box-shadow:0 8px 18px rgba(109,76,240,.16) !important}
+html body #tfilter .fchip.on{background:linear-gradient(90deg,#ff3d9a 0%,#a855f7 55%,#6d4cf0 100%) !important;border-color:transparent !important;box-shadow:0 8px 20px rgba(168,85,247,.35) !important}
+html body #tfilter .fchip:focus-visible{outline:2px solid #6d4cf0;outline-offset:2px}
+@media (max-width:640px){
+  html body #tfilter .fchips{flex-wrap:wrap !important;justify-content:center !important;overflow:visible !important;gap:6px !important;padding:4px 0 8px !important;width:100% !important;max-width:100% !important;min-width:0 !important;box-sizing:border-box}
+  html body #tfilter,html body #tfilter .frow{min-width:0 !important;max-width:100% !important}
+  html body #tfilter .fchip{height:34px !important;padding:0 10px 0 8px !important;gap:5px;font-size:12px !important}
+  html body #tfilter .fchip .fico{font-size:14px}
+}
+</style>
 <style id="use-hover">
 html body #templates a[href^="editor.html"]::after, html body .tuse{background:rgba(255,255,255,.3) !important;-webkit-backdrop-filter:blur(8px) !important;backdrop-filter:blur(8px) !important;color:#fff !important;border:1px solid rgba(255,255,255,.55) !important;transition:none !important}
 html body #templates a[href^="editor.html"].use-on::after, html body .tuse:hover{background:#fff !important;color:#111 !important;border-color:#fff !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
@@ -2002,7 +2021,7 @@ badges();
   set(false);
 })();
 </script>
-<script src="/assets/template-view.js?v=2" defer></script>
+<script src="/assets/template-view.js?v=3" defer></script>
 <style id="hero-single">
 html body section#hero{padding-top:20px !important;padding-bottom:12px !important}
 html body section#hero > div:first-child p{display:block !important}
