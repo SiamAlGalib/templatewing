@@ -1752,8 +1752,10 @@ html body #tfilter .fchip:hover{background:#fbfaff !important;border-color:#c4b5
 html body #tfilter .fchip.on{background:linear-gradient(90deg,#ff3d9a 0%,#a855f7 55%,#6d4cf0 100%) !important;border-color:transparent !important;box-shadow:0 8px 20px rgba(168,85,247,.35) !important}
 html body #tfilter .fchip:focus-visible{outline:2px solid #6d4cf0;outline-offset:2px}
 @media (max-width:640px){
-  html body #tfilter .fchips{gap:8px !important;padding:4px 2px 12px !important}
-  html body #tfilter .fchip{height:40px !important;padding:0 14px 0 11px !important}
+  html body #tfilter .fchips{flex-wrap:wrap !important;justify-content:center !important;overflow:visible !important;gap:6px !important;padding:4px 0 8px !important;width:100% !important;max-width:100% !important;min-width:0 !important;box-sizing:border-box}
+  html body #tfilter,html body #tfilter .frow{min-width:0 !important;max-width:100% !important}
+  html body #tfilter .fchip{height:34px !important;padding:0 10px 0 8px !important;gap:5px;font-size:12px !important}
+  html body #tfilter .fchip .fico{font-size:14px}
 }
 </style>
 <style id="use-hover">
