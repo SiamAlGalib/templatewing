@@ -55,3 +55,16 @@ html body .tw-wrap .tw-info .tw-related a:nth-child(5n+3){background:#1d4ed8}
 html body .tw-wrap .tw-info .tw-related a:nth-child(5n+4){background:#0f766e}
 html body .tw-wrap .tw-info .tw-related a:nth-child(5n+5){background:#c2410c}
 html body .tw-wrap .tw-info .tw-related a:hover{background:#0f172a}
+
+/* Media rendering polish: preserve source detail and avoid layout shifts. */
+.tw-grid .tw-card img,.tw-grid .tw-card video{
+  backface-visibility:hidden;
+  image-rendering:auto;
+  object-position:center center;
+}
+.tw-grid .tw-card img{height:100%;width:100%;display:block}
+.tw-grid .tw-card video{height:100%;width:100%;display:block}
+.tw-grid .tw-card{contain:paint}
+@media(prefers-reduced-motion:reduce){
+  .tw-grid .tw-card img,.tw-grid .tw-card video{transition:none!important}
+}
