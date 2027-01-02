@@ -1015,64 +1015,7 @@ html body #tfilter .fchip.on small{color:rgba(255,255,255,.78) !important}
 </style>
 
 
-<style id="tw-smooth-performance">
-/* Keep scrolling responsive: avoid costly paint effects on every card. */
-html {
-  scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
-  text-rendering: optimizeLegibility;
-}
-body {
-  overscroll-behavior-y: contain;
-}
-#grid, #templates, #hero {
-  isolation: isolate;
-}
-#grid .tcard, #templates .tcard, #templates .tg-card {
-  contain: layout paint style;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transition: transform 180ms cubic-bezier(.2,.7,.2,1), box-shadow 180ms ease !important;
-}
-#grid .tcard:hover, #grid .tcard:focus-visible,
-#templates .tcard:hover, #templates .tcard:focus-visible {
-  transform: translate3d(0,-3px,0);
-}
-#grid .tcard .tart, #templates .tcard .tart,
-#grid .tcard img, #grid .tcard video,
-#templates .tcard img, #templates .tcard video {
-  transform: translateZ(0);
-}
-#tfilter .fchip, #tfilter .fsearch input,
-#templates > div:first-child > button,
-#socials a.soc {
-  transition-duration: 160ms !important;
-}
-@media (max-width: 768px) {
-  html { scroll-behavior: auto; }
-  #grid .tcard, #templates .tcard, #templates .tg-card {
-    contain: layout paint style;
-    backface-visibility: visible;
-    -webkit-backface-visibility: visible;
-  }
-  #grid .tcard:hover, #templates .tcard:hover {
-    transform: none;
-    box-shadow: 0 1px 2px rgba(15,23,42,.10), 0 8px 22px -12px rgba(15,23,42,.35);
-  }
-  #grid .tcard video, #templates .tcard video {
-    filter: none !important;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto !important; }
-  *, *::before, *::after {
-    scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-  }
-}
-</style>
+
 
 </head>
 <body>
