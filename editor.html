@@ -1343,7 +1343,7 @@ function readImg(file,cb){
   fr.onload=()=>{const im=new Image();im.onload=()=>{
     const s=Math.min(1,2160/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
     c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
-    c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.92));
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.96));
   };im.src=fr.result};
   fr.readAsDataURL(file);
 }
@@ -1625,13 +1625,13 @@ if(q&&!q.includes('/'))fetch('templates/'+encodeURIComponent(q),{cache:'no-cache
     const exp=window.exportCanvas?(draw(true),exportCanvas()):{canvas:cv,copy(){}},out=exp.canvas;
     if(mode!=='video'||opt.fmt==='jpg'||opt.fmt==='png'){
       const jpg=opt.fmt==='jpg';box.hidden=false;
-      out.toBlob(b=>done(b,jpg?'story.jpg':'story.png',false),jpg?'image/jpeg':'image/png',opt.q==='small'?.75:.92);return
+      out.toBlob(b=>done(b,jpg?'story.jpg':'story.png',false),jpg?'image/jpeg':'image/png',opt.q==='small'?.82:.96);return
     }
     if(!window.MediaRecorder||!cv.captureStream){toast('This browser cannot export video');return}
-    const bitrate=opt.q==='small'?4000000:16000000, title=document.title;
+    const bitrate=opt.q==='small'?6000000:20000000, title=document.title;
     const show=p=>{$('xpct').textContent=p+'%';document.querySelector('#xbar i').style.width=p+'%';document.title=p+'% exporting'};
     box.hidden=false;
-    inner.innerHTML='<img class="media" src="'+cv.toDataURL('image/jpeg',.6)+'" alt=""><div id="xpct">0%</div><div id="xbar"><i></i></div><p id="xmsg">Exporting. You can switch tabs, but don\'t close this one.</p><button class="wide" id="xstop">Cancel</button>';
+    inner.innerHTML='<img class="media" src="'+cv.toDataURL('image/jpeg',.82)+'" alt=""><div id="xpct">0%</div><div id="xbar"><i></i></div><p id="xmsg">Exporting. You can switch tabs, but don\'t close this one.</p><button class="wide" id="xstop">Cancel</button>';
     T=0;draw(true);exp.copy();
     let stopped=false;
     $('xstop').onclick=()=>{stopped=true;T=null;draw();document.title=title;close();toast('Export cancelled')};
@@ -2021,7 +2021,7 @@ if(q&&!q.includes('/'))fetch('templates/'+encodeURIComponent(q),{cache:'no-cache
     if(busy)return;
     if(raf)stop();
     busy=true;sel=null;ui();label().textContent='Making\u2026';
-    const smooth=await smoothExport({canvas:cv,seconds:LEN,bitrate:12000000,
+    const smooth=await smoothExport({canvas:cv,seconds:LEN,bitrate:16000000,
       frame:t=>{T=Math.min(t,dur);draw(true)},progress:p=>label().textContent=Math.floor(p*100)+'%'});
     if(smooth){save(smooth);return}
     busy=false;label().textContent='Card video';
@@ -2031,7 +2031,7 @@ if(q&&!q.includes('/'))fetch('templates/'+encodeURIComponent(q),{cache:'no-cache
     T=0;draw(true);
     const stream=cv.captureStream(30);
     const type=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
-    const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:12000000}), parts=[];
+    const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:16000000}), parts=[];
     rec.ondataavailable=e=>parts.push(e.data);
     rec.onstop=()=>{if(raf)stop();save(new Blob(parts,{type}))};
     rec.start();play();

@@ -24,19 +24,21 @@
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;}
   function video(f,poster){
     var v=el("video");
-    v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute("playsinline","");
-    v.poster=poster;v.preload="none";v.dataset.src="/templates/previews/"+slug(f)+".mp4";
+    v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute("playsinline","");
+    v.setAttribute("webkit-playsinline","");v.poster=poster;v.preload="none";v.dataset.src="/templates/previews/"+slug(f)+".mp4";
     return v;
   }
-  function play(v){if(!v.src)v.src=v.dataset.src;var p=v.play();if(p)p.catch(function(){});}
+  function play(v){if(document.hidden||window.matchMedia("(prefers-reduced-motion: reduce)").matches||(navigator.connection&&navigator.connection.saveData))return;if(!v.src){v.src=v.dataset.src;v.load();}var p=v.play();if(p)p.catch(function(){});}
   // Play every card that is on screen; pause the ones scrolled away.
   var watch=new IntersectionObserver(function(list){list.forEach(function(e){
     var a=e.target, v=a.querySelector("video"), img=a.querySelector("img");
     if(!e.isIntersecting){if(v)v.pause();return;}
     if(!v){v=video(a.getAttribute("data-tv-file"),img.src);img.after(v);}
     play(v);
-  });});
+  });},{rootMargin:"180px 0px",threshold:0.01});
   function src(path){return /^(data:|https?:|\/)/.test(path)?path:"/"+path;}
+
+  document.addEventListener("visibilitychange",function(){if(document.hidden&&dlg)dlg.querySelectorAll("video").forEach(function(v){v.pause();});});
 
   function build(){
     dlg=el("dialog","tv");
@@ -71,7 +73,7 @@
       grid.textContent="";
       others.filter(function(k){return filter==="All"||m[k].cat===filter;}).forEach(function(k){
         var a=el("a","tv-card");a.href=editorUrl(k);a.setAttribute("data-tv-file",k);
-        var img=el("img");img.src=src(m[k].thumb);img.alt=m[k].name;img.loading="lazy";
+        var img=el("img");img.src=src(m[k].thumb);img.alt=m[k].name;img.loading="lazy";img.decoding="async";img.fetchPriority="low";
         a.append(img,el("span","",m[k].name));
         grid.appendChild(a);
         watch.observe(a);
