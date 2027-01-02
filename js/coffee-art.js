@@ -169,32 +169,6 @@
     },
     play:function(l){dot(0,0,50,l.color||'#ffffff');fill('M-13 -22 L24 0 L-13 22Z','#15121f')},
     skip:function(l){fill('M-40 -30 L0 0 L-40 30Z M0 -30 L40 0 L0 30Z M40 -30 L50 -30 L50 30 L40 30Z',l.color||'#ffffff')},
-    moon:function(l){fill('M14 -46 C-22 -50 -50 -22 -46 10 C-40 44 -2 58 28 40 C38 34 45 24 48 14 C22 30 -12 20 -20 -6 C-26 -24 -10 -42 14 -46Z',l.color||'#f5d58a')},
-    lantern:function(l){
-      var c=l.color||'#f5d58a';
-      cx.strokeStyle=c;cx.lineWidth=1.6;path('M0 -420 L0 -78');
-      var g=cx.createRadialGradient(0,0,4,0,0,90);g.addColorStop(0,'rgba(255,190,80,.5)');g.addColorStop(1,'rgba(255,190,80,0)');dot(0,0,90,g);
-      fill('M0 -80 L8 -66 L24 -48 L-24 -48 L-8 -66Z M-24 -46 L24 -46 L38 0 L24 46 L-24 46 L-38 0Z M-20 50 L20 50 L10 66 L-10 66Z',c);
-      fill('M-16 -36 L16 -36 L27 0 L16 36 L-16 36 L-27 0Z','#ffb84d');
-      cx.lineWidth=2.4;path('M0 -38 L0 38 M-26 0 L26 0');
-    },
-    star8:function(l){
-      cx.fillStyle=l.color||'#f5d58a';cx.beginPath();
-      for(var i=0;i<16;i++){var a=i*.3927,r=i%2?38.5:50;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}
-      cx.closePath();cx.fill();
-    },
-    // 100 wide, about 30 tall, sitting on its lower edge
-    skyline:function(l){
-      fill('M-50 15 L-50 2 L-43 2 L-43 -12 L-41.5 -17 L-40 -12 L-40 2 L-30 2 C-30 -6 -24 -8 -22 -11 C-20 -8 -14 -6 -14 2 L-11 2 C-14 -12 -4 -15 0 -22 C4 -15 14 -12 11 2 L14 2 C14 -6 20 -8 22 -11 C24 -8 30 -6 30 2 L40 2 L40 -12 L41.5 -17 L43 -12 L43 2 L50 2 L50 15Z',l.color||'#07091a');
-    },
-    sun:function(l){dot(0,0,50,l.color||'#ffd166')},
-    palm:function(l){
-      var c=l.color||'#12463f';
-      fill('M-6 50 C-2 20 -2 -4 4 -22 L9 -21 C5 -2 6 22 8 50Z',c);
-      fill('M6 -22 C-8 -44 -34 -40 -46 -20 C-26 -30 -10 -28 6 -22Z M6 -22 C6 -46 -14 -54 -32 -48 C-14 -42 -4 -34 6 -22Z M6 -22 C14 -48 36 -50 48 -36 C30 -38 16 -34 6 -22Z M6 -22 C26 -34 46 -20 48 0 C36 -18 22 -22 6 -22Z M6 -22 C-6 -18 -22 -10 -26 8 C-14 -8 -4 -16 6 -22Z',c);
-    },
-    // filled sea or sand: wavy top edge, 100 wide
-    surf:function(l){var h=100*l.ratio/2;fill('M-50 '+(-h+3)+' q12.5 -6 25 0 t25 0 t25 0 t25 0 L50 '+h+' L-50 '+h+'Z',l.color)},
     pill:function(){
       cx.beginPath();cx.roundRect(-21.8,-3.8,43.6,7.6,3.8);cx.stroke();
       path('M-50 0 L-26 0 M26 0 L50 0');
