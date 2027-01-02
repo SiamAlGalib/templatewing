@@ -503,6 +503,63 @@ DRAFTS.splice(0, DRAFTS.length, ...priorityDrafts,
   const corners=(c,at)=>[[70,70,0],[1010,70,Math.PI/2],[1010,1850,Math.PI],[70,1850,-Math.PI/2]]
     .map(([x,y,rot])=>a("corner",x,y,90,at,{rot,color:c,lw:7}));
   const NEW={
+    // dusk postcard with a big low sun
+    "Chasing The Light":()=>[[print(540,880,860,900,-.035,.5),print(880,1440,300,360,.1,1.2)],
+      [a("sun",930,150,250,.1,{color:"#ffd27a"}),
+       t("chasing",390,190,170,"#fff4e0",EL,.3,"slide"),t("the light",540,350,200,"#fff4e0",BR,.7,"zoom",-.07),
+       a("sweep",560,450,620,1.1,{color:"#ffd27a",lw:10,ratio:.14,rot:-.06}),
+       tag(280,1420,340,96,"#3a1830",1.6,-.06),t("6:42 PM",280,1420,58,"#ffd27a",HV,1.7,"pop",-.06),
+       t("golden hour, no filter needed",390,1570,58,"#fff4e0",H,2,"fade",-.03),
+       a("bar",540,1730,900,2.3,{ratio:.003,color:"#ffd27a"}),
+       t("f/1.8      1/500      ISO 100",540,1800,40,"#fff4e0",C,2.5)],"linear-gradient(180deg, #e8874f, #3a1830)"],
+    // music player with a record sliding out
+    "Now Playing":()=>[[a("disc",790,720,640,.1,{anim:"slide"}),ph(470,720,720,720,.3,{r:36})],
+      [t("NOW PLAYING",540,190,44,"#ff9a8d",C,.2),a("eq",540,290,90,.6,{color:"#ff9a8d"}),
+       t("Your Song Title",540,1210,92,W,HV,.9,"slide"),t("artist name",540,1320,62,"#b9b3cf",EL,1.2),
+       a("bar",540,1450,840,1.5,{ratio:.008,color:"#4a4363"}),a("bar",360,1450,480,1.7,{ratio:.014,color:"#ff6f61"}),a("dot",600,1450,34,1.7,{color:"#ffffff"}),
+       t("1:42",160,1515,34,"#b9b3cf",C,1.8),t("3:15",920,1515,34,"#b9b3cf",C,1.8),
+       a("skip",300,1650,90,2,{rot:Math.PI}),a("play",540,1650,180,2.1,{anim:"pop"}),a("skip",780,1650,90,2),
+       t("turn the volume up",540,1840,66,"#ff9a8d",H,2.5)],"linear-gradient(180deg, #2a2140, #0f0c19)"],
+    // quiet shop-window spotlight with callouts
+    "Product Story":()=>[[ph(540,900,780,1060,.4,{r:390}),ph(870,1360,300,300,1.5,{r:150,border:14,mat:"#ece6dc"})],
+      [t("NEW IN",540,130,46,"#8a6a4f",C,.2),t("The Detail",540,260,170,"#2b241d",EL,.4,"slide"),
+       a("dot",300,640,26,1.1,{color:"#ffffff"}),a("bar",200,640,190,1.1,{ratio:.012,color:"#ffffff"}),
+       tag(190,700,270,80,"#2b241d",1.2),t("soft finish",190,700,40,"#ece6dc",C,1.3),
+       a("dot",760,940,26,1.7,{color:"#ffffff"}),a("bar",860,940,190,1.7,{ratio:.012,color:"#ffffff"}),
+       tag(880,1000,290,80,"#2b241d",1.8),t("made to last",880,1000,40,"#ece6dc",C,1.9),
+       t("Product Name",360,1580,66,"#2b241d",HV,2.1,"slide"),t("$ 00",200,1670,60,"#8a6a4f",EL,2.3),
+       tag(540,1810,520,116,"#2b241d",2.6),t("SHOP NOW",540,1810,48,"#ece6dc",HV,2.7,"pop")],"#ece6dc"],
+    // lanterns over a night skyline
+    "Ramadan Nights":()=>[[ph(540,1070,640,780,.8,{r:320,border:10,mat:"#f5d58a"})],
+      [a("lantern",130,250,150,.2,{anim:"slide"}),a("lantern",970,260,120,.4,{anim:"slide"}),a("lantern",330,170,90,.6,{anim:"slide"}),
+       a("moon",730,190,170,.3),a("star8",610,120,36,.9),a("star8",860,130,22,1.1),a("star8",90,700,26,1.3),a("star8",1000,800,34,1.5),
+       t("Ramadan",540,470,230,"#f5d58a",BR,1,"zoom",-.05),t("K A R E E M",540,610,80,W,TL,1.4,"slide"),
+       a("skyline",540,1770,1100,1.8,{ratio:.3,anim:"slide"}),
+       t("may your nights be full of light",540,1550,60,"#fff3d6",EL,2.2),
+       t("from our home to yours",540,1860,40,"#f5d58a",C,2.6)],"linear-gradient(180deg, #0a1033, #4a347a)"],
+    // Eid greeting card with an eight point star
+    "Eid With Love":()=>[[a("star8",540,1000,940,.2,{color:"#0f5a46",anim:"zoom"}),ph(540,1000,700,700,.6,{r:350,border:14,mat:"#f7f0dc"})],
+      [a("star8",110,120,130,.3,{color:"#d8a63a"}),a("star8",970,120,130,.3,{color:"#d8a63a"}),
+       t("Eid",540,240,300,"#0f5a46",BR,.5,"zoom",-.07),t("MUBARAK",540,430,120,"#d8a63a",TL,.9,"slide"),
+       a("moon",850,240,120,1.1,{color:"#d8a63a"}),
+       t("with all our love",540,1570,90,"#0f5a46",H,1.8),
+       tag(540,1720,620,110,"#0f5a46",2.2),t("from  ·  your family",540,1720,46,"#f7f0dc",C,2.3),
+       a("star8",420,1850,34,2.6,{color:"#d8a63a"}),a("star8",540,1850,50,2.6,{color:"#d8a63a"}),a("star8",660,1850,34,2.6,{color:"#d8a63a"})],"#f7f0dc"],
+    // beach day: sun, palms and surf
+    "Summer State Of Mind":()=>[[a("sun",860,500,260,.3,{color:"#ffd166"}),ph(540,940,760,760,.6,{r:380,border:18,mat:"#fffaf0"})],
+      [t("SUMMER",540,230,300,"#fffaf0",TL,.2,"slide"),t("state of mind",560,420,130,"#12463f",BR,.8,"zoom",-.06),
+       a("surf",540,1640,1100,1.2,{color:"#1f9bb0",ratio:.52,anim:"slide"}),a("surf",540,1790,1100,1.5,{color:"#f3d9a4",ratio:.25,anim:"slide"}),
+       a("palm",130,1420,480,1.7),a("palm",980,1480,360,1.9,{rot:.12}),
+       t("out of office",540,1510,100,"#fffaf0",H,2.2),t("salt  ·  sun  ·  repeat",540,1830,48,"#12463f",HV,2.5)],"linear-gradient(180deg, #5cc8e0, #ffb38a)"],
+    // one frame for every month
+    "The Year In Frames":()=>{
+      const M12=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+      const at=(i)=>.5+i*.18, x=i=>200+(i%3)*340, y=i=>590+Math.floor(i/3)*330;
+      return [M12.map((m,i)=>ph(x(i),y(i),300,260,at(i),{r:10,border:10,mat:"#fbf8f1",anim:"pop"})),
+        [t("2026",420,210,310,"#f2b84b",TL,.1,"slide"),t("in frames",760,290,110,"#fbf8f1",BR,.4,"zoom",-.08),
+         ...M12.map((m,i)=>t(m,x(i),y(i)+172,36,"#f2b84b",HV,at(i))),
+         t("12 months, 12 little stories",540,1850,60,"#fbf8f1",H,2.9)],"#1d2440"];
+    },
     // gym scoreboard: tall numerals, lime slab
     "Training Log":()=>[[ph(540,1060,940,1060,.3,{r:24})],
       [t("DAY",210,190,110,"#c8ff3d",TL,.2,"slide"),t("01",540,250,340,W,TL,.5,"zoom"),
@@ -524,7 +581,7 @@ DRAFTS.splice(0, DRAFTS.length, ...priorityDrafts,
        a("sweep",550,1070,760,1.3,{color:"#fff1c9",lw:16,ratio:.14,rot:-.04}),
        t("small steps still count",540,1240,64,W,EL,1.7),
        a("route",540,1540,820,2.1,{color:"#fff1c9",lw:6,ratio:.28}),
-       t("you are closer than yesterday",540,1790,44,W,C,2.6)],"linear-gradient(180deg, #2b1c5c, #c8416b 60%, #ff9f45)"],
+       t("you are closer than yesterday",540,1790,44,W,C,2.6)],"linear-gradient(180deg, #2b1c5c, #c8416b)"],
     // loud countdown ticket
     "48 Hour Flash":()=>[[ph(540,1120,840,780,.5,{r:30,border:16,mat:"#111111"})],
       [t("48",360,320,420,"#111111",TL,.1,"zoom"),t("HOUR",780,245,120,"#111111",HV,.5,"slide",-.06),
@@ -563,7 +620,7 @@ DRAFTS.splice(0, DRAFTS.length, ...priorityDrafts,
        t("plans: absolutely none",540,1710,72,"#1536c9",H,2.3),E("😎",920,1500,140,2.6)],"#d9ff5a"],
     // sealed-letter teaser
     "A Little Announcement":()=>[[print(540,960,720,760,.03,.9,"#fffaf0")],
-      [a("stamp",880,230,220,.3,{lw:5,color:"#f7c6a3"}),
+      [a("rays3",870,240,150,.3,{lw:9,color:"#f7c6a3",rot:1.2}),a("heart",930,380,80,.5,{lw:6,color:"#e8785a"}),
        t("psst...",330,240,130,"#f7c6a3",H,.2,"fade",-.1),t("a little",460,390,140,"#fffaf0",EL,.6,"slide"),
        t("announcement",540,500,118,"#fffaf0",BR,1,"zoom",-.04),
        tag(540,575,260,18,"#e8785a",1.3,-.04),tag(320,590,250,70,"#f7c6a3",1.6,-.3),
@@ -576,12 +633,11 @@ DRAFTS.splice(0, DRAFTS.length, ...priorityDrafts,
        a("heartfill",540,1210,180,.9,{color:"#c2452d",anim:"pop"}),
        t("Heart",540,1390,260,"#c2452d",BR,1.2,"zoom",-.07),
        t("packed by hand, just for you",540,1580,58,"#7a2e1d",EL,1.8),
-       a("route",540,1690,700,2.1,{color:"#c2452d",lw:4,ratio:.08}),
+       a("route",540,1670,500,2.1,{color:"#c2452d",lw:4,ratio:.08}),
        t("thank you for supporting small",540,1800,44,"#7a2e1d",C,2.4),...corners("#c2452d",.5)],"#f4e3cd"],
     // moonlit arch wedding
     "Forever Starts Here":()=>[[ph(540,860,780,1120,.4,{r:390,border:6,mat:"#d9b878"})],
-      [a("oval",540,860,890,.9,{color:"#d9b878",lw:3,ratio:1.42}),
-       t("TOGETHER WITH OUR FAMILIES",540,80,34,"#d9b878",C,.2),
+      [t("TOGETHER WITH OUR FAMILIES",540,80,34,"#d9b878",C,.2),
        t("Forever",540,1500,250,"#f8efdc",BR,1.2,"zoom",-.06),t("starts here",600,1650,100,"#d9b878",EL,1.6,"slide"),
        a("heart",250,1650,60,2,{color:"#d9b878",lw:5}),
        t("Name  &  Name",540,1760,58,"#f8efdc",EL,2.2),t("00 . 00 . 2027   ·   Venue",540,1850,36,"#d9b878",C,2.6)],"#12261f"]
