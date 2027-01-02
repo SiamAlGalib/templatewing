@@ -668,7 +668,8 @@ let current = null;
 const IN_LAYOUT = ["Fresh From The Kitchen", "Coffee Journal", "Behind The Scenes", "Leg Day",
   "Fashion Lookbook", "Time To Travel", "Meme Check-In",
   "48 Hour Flash", "Birthday Editorial", "Keep Going", "Top 3 Winners Announcement",
-  "Training Log", "Your Turn To Choose"];
+  "Training Log", "Your Turn To Choose",
+  "A Little Announcement", "Chasing The Light", "Forever Starts Here", "Made With Heart", "Now Playing", "Product Story", "Summer State Of Mind", "The Year In Frames", "Weekend Energy"];
 function openDraft(i) {
   current = DRAFTS[i];
   setMode("video");

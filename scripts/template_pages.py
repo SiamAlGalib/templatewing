@@ -23,6 +23,15 @@ document.querySelectorAll('.tv-card').forEach(function(c){watch.observe(c);});
 </script>"""
 
 BLURBS = {
+    "weekend-energy": "A four-photo weekend collage story for your friends.",
+    "the-year-in-frames": "A year recap story with one photo frame for every month of 2026.",
+    "summer-state-of-mind": "A summer holiday story with a full-screen photo and three snapshots.",
+    "product-story": "A new product story with detail photos, price and a shop now button.",
+    "now-playing": "A music player story with a cover photo, song title and artist name.",
+    "made-with-heart": "A small business thank-you story with photo cards and floating hearts.",
+    "forever-starts-here": "A wedding announcement story with a full-screen photo, both names and the date.",
+    "chasing-the-light": "A golden hour photo story with a circle portrait and three scenic pictures.",
+    "a-little-announcement": "A soft baby announcement story with a circle photo, butterflies and your arrival date.",
     "your-turn-to-choose": "A this-or-that story with two photos your friends can vote on.",
     "training-log": "A workout log story with your gym photo, day number, sets, reps and weight.",
     "top-3-winners-announcement": "A winners announcement with three photo frames, names and a crown.",
