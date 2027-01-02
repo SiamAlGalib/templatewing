@@ -161,6 +161,7 @@ html.tc-loading::after{content:'';position:fixed;top:50%;left:50%;width:36px;hei
 <script>
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),W=1080,H=1920;
+cx.imageSmoothingQuality='high';
 const FONTS=[{n:'Classic',f:'Georgia, serif'},{n:'Modern',f:'Arial, sans-serif'},{n:'Strong',f:'Impact, sans-serif'},{n:'Script',f:"'Brush Script MT', cursive"},{n:'Mono',f:"'Courier New', monospace"}];
 const COLORS=['#ffffff','#111111','#ef4444','#f59e0b','#facc15','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#ec4899'];
 const BGS=['#f4efe8','#ffffff','#111111','#1e293b','#fde7a3','#fbcfe8','#c7d2fe','#bbf7d0','#fecaca','#0f3d33','#14213d','#f08a4b'];
@@ -1340,9 +1341,9 @@ function openFile(){$('jsonIn').click()}
 function readImg(file,cb){
   const fr=new FileReader();
   fr.onload=()=>{const im=new Image();im.onload=()=>{
-    const s=Math.min(1,1100/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    const s=Math.min(1,2160/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
     c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
-    c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.8));
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.92));
   };im.src=fr.result};
   fr.readAsDataURL(file);
 }
@@ -1627,7 +1628,7 @@ if(q&&!q.includes('/'))fetch('templates/'+encodeURIComponent(q),{cache:'no-cache
       out.toBlob(b=>done(b,jpg?'story.jpg':'story.png',false),jpg?'image/jpeg':'image/png',opt.q==='small'?.75:.92);return
     }
     if(!window.MediaRecorder||!cv.captureStream){toast('This browser cannot export video');return}
-    const bitrate=opt.q==='small'?3000000:8000000, title=document.title;
+    const bitrate=opt.q==='small'?4000000:16000000, title=document.title;
     const show=p=>{$('xpct').textContent=p+'%';document.querySelector('#xbar i').style.width=p+'%';document.title=p+'% exporting'};
     box.hidden=false;
     inner.innerHTML='<img class="media" src="'+cv.toDataURL('image/jpeg',.6)+'" alt=""><div id="xpct">0%</div><div id="xbar"><i></i></div><p id="xmsg">Exporting. You can switch tabs, but don\'t close this one.</p><button class="wide" id="xstop">Cancel</button>';
@@ -2020,7 +2021,7 @@ if(q&&!q.includes('/'))fetch('templates/'+encodeURIComponent(q),{cache:'no-cache
     if(busy)return;
     if(raf)stop();
     busy=true;sel=null;ui();label().textContent='Making\u2026';
-    const smooth=await smoothExport({canvas:cv,seconds:LEN,bitrate:3000000,
+    const smooth=await smoothExport({canvas:cv,seconds:LEN,bitrate:12000000,
       frame:t=>{T=Math.min(t,dur);draw(true)},progress:p=>label().textContent=Math.floor(p*100)+'%'});
     if(smooth){save(smooth);return}
     busy=false;label().textContent='Card video';
@@ -2030,7 +2031,7 @@ if(q&&!q.includes('/'))fetch('templates/'+encodeURIComponent(q),{cache:'no-cache
     T=0;draw(true);
     const stream=cv.captureStream(30);
     const type=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
-    const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:3000000}), parts=[];
+    const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:12000000}), parts=[];
     rec.ondataavailable=e=>parts.push(e.data);
     rec.onstop=()=>{if(raf)stop();save(new Blob(parts,{type}))};
     rec.start();play();
@@ -2146,8 +2147,8 @@ if(q&&!q.includes('/'))fetch('templates/'+encodeURIComponent(q),{cache:'no-cache
   $('pecan').onclick=close;
   $('peok').onclick=()=>{
     const l=L,c=document.createElement('canvas');
-    paint(c,1600);
-    const url=c.toDataURL('image/jpeg',.9), im=new Image();
+    paint(c,2160);
+    const url=c.toDataURL('image/jpeg',.92), im=new Image();
     im.onload=()=>{imgs[l.id]=im;l.src=url;l.edit={v:{...v},rot,flip};orig.get(l.id).c=url;draw();ui()};
     im.src=url;close();toast('Photo updated');
   };

@@ -158,7 +158,7 @@
   window.exportCanvas=function(){
     if(paid||admin)return {canvas:cv,copy(){}};
     const c=document.createElement('canvas');c.width=720;c.height=1280;
-    const g=c.getContext('2d');
+    const g=c.getContext('2d');g.imageSmoothingQuality='high';
     const copy=()=>g.drawImage(cv,0,0,720,1280);
     copy();
     return {canvas:c,copy};

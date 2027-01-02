@@ -18,11 +18,11 @@
     if(!im.src.startsWith('blob:')) return im.src;
     if(!cache.has(im)){
       if(!im.complete||!im.naturalWidth) return null;
-      const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));
+      const k=Math.min(1,2160/Math.max(im.naturalWidth,im.naturalHeight));
       const c=document.createElement('canvas');
       c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
       c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-      cache.set(im,c.toDataURL('image/webp',.9));
+      cache.set(im,c.toDataURL('image/webp',.92));
     }
     return cache.get(im);
   }
