@@ -23,6 +23,12 @@ document.querySelectorAll('.tv-card').forEach(function(c){watch.observe(c);});
 </script>"""
 
 BLURBS = {
+    "your-turn-to-choose": "A this-or-that story with two photos your friends can vote on.",
+    "training-log": "A workout log story with your gym photo, day number, sets, reps and weight.",
+    "top-3-winners-announcement": "A winners announcement with three photo frames, names and a crown.",
+    "keep-going": "A motivational story with hand-written Keep Going lettering over your photo.",
+    "birthday-editorial": "A magazine-cover birthday story with a full-screen photo and a name, age and date line.",
+    "48-hour-flash": "A bold flash sale story with a product photo, a discount tag and an end date.",
     "fashion-lookbook": "A camera-style fashion lookbook with a full-screen photo, a small preview shot and Style Your Way lettering.",
     "meme-check-in": "A mood check-in story with a cool cat picture and six emoji moods your friends can pick from.",
     "time-to-travel": "A travel story with an airplane window photo, two place tags and a flight route.",

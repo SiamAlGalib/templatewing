@@ -592,7 +592,9 @@ DRAFTS.splice(0, DRAFTS.length, ...priorityDrafts,
 let current = null;
 // These live in the Layout panel instead of the Drafts list.
 const IN_LAYOUT = ["Fresh From The Kitchen", "Coffee Journal", "Behind The Scenes", "Leg Day",
-  "Fashion Lookbook", "Time To Travel", "Meme Check-In"];
+  "Fashion Lookbook", "Time To Travel", "Meme Check-In",
+  "48 Hour Flash", "Birthday Editorial", "Keep Going", "Top 3 Winners Announcement",
+  "Training Log", "Your Turn To Choose"];
 function openDraft(i) {
   current = DRAFTS[i];
   setMode("video");
